@@ -216,9 +216,9 @@ export function useReviewPage() {
 
   const filterBySubmitter = (name: string) => setSearchQuery(name);
 
-  // Shared by bulk accept and the single "accept task" action: fetches the revision fresh, and
-  // replaces its document with the reviewer's local correction when there is one. structureId
-  // and fields come along unchanged in revisionRequest.revision.
+  // Accepts one row of a bulk accept: fetches the revision fresh, and replaces its document with
+  // the reviewer's local correction when there is one. structureId and fields come along
+  // unchanged in revisionRequest.revision.
   const acceptOneRow = async (row: ReviewTaskDto, editedDocument: MadocAnnotationDocumentDto | undefined) => {
     if (!row.revisionId || !row.originalTaskId) {
       throw new Error(t('review_bulk_error_no_revision'));
@@ -283,6 +283,13 @@ export function useReviewPage() {
       return next;
     });
     setOpenRowId(current => (current && ids.includes(current) ? null : current));
+    // Same delay as a release (see dismissedIds): Madoc closes the review task later, so a reload
+    // right now would still show the accepted rows. Failed rows stay, so they can be retried.
+    setDismissedIds(prev => {
+      const next = new Set(prev);
+      results.filter(result => result.success).forEach(result => next.add(result.id));
+      return next;
+    });
     await queryClient.invalidateQueries({ queryKey: reviewKeys.tasks() });
   };
 
