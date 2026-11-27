@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDay, formatDayMonth, formatTimeAgo } from '../../src/utility/format-date';
+import { formatDate, formatDay, formatDayMonth, formatTimeAgo, formatTimeUntil } from '../../src/utility/format-date';
+
+describe('formatTimeUntil', () => {
+  it('counts whole hours, rounded down', () => {
+    expect(formatTimeUntil(46.9 * 60 * 60 * 1000, 'en')).toBe('in 46 hours');
+  });
+
+  it('counts minutes within the hour, at least one', () => {
+    expect(formatTimeUntil(35.5 * 60 * 1000, 'en')).toBe('in 35 minutes');
+    expect(formatTimeUntil(0, 'en')).toBe('in 1 minute');
+  });
+});
 
 describe('formatDate', () => {
   it('shows date and time without seconds, also for milliseconds from Madoc', () => {

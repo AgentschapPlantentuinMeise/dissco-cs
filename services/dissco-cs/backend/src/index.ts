@@ -4,7 +4,9 @@ import { appConfig } from './config.js';
 import { DisscoCSDatabase } from './database/database.js';
 import { describeError } from './infrastructure/describe-error.js';
 import { reportBackgroundErrorsTo } from './infrastructure/cache/swr-cache.js';
+import { ClaimExpiryRepository } from './madoc-db/claim-expiry.repository.js';
 import { HonourBoardRepository } from './madoc-db/honour-board.repository.js';
+import { startClaimExpiry } from './services/claim-expiry.service.js';
 import { MadocDbPools } from './madoc-db/pools.js';
 import { StatsRepository } from './madoc-db/stats.repository.js';
 import { createDisscoCSApp } from './app.js';
@@ -62,6 +64,13 @@ export async function bootstrap(): Promise<void> {
         console.log(`DiSSCo CS API listening on http://${info.address}:${info.port}`);
       }
     );
+
+    // A background job: no request to attach its errors to.
+    startClaimExpiry(new ClaimExpiryRepository(madocDbPools), (err, details) => {
+      console.error('[claim-expiry] failed', details, err);
+      const { message, stack } = describeError(err);
+      void database.appLog.record({ level: 'error', source: 'backend', message: `[claim-expiry] ${message}`, stack, details });
+    });
 
     const shutdown = async () => {
       await database.close();

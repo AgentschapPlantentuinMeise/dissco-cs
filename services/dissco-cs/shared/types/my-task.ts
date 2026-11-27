@@ -1,5 +1,11 @@
 import { MadocInternationalString } from './common.js';
 
+/**
+ * How long a claimed task (status 0 opened, or 1 saved) stays reserved for its volunteer after
+ * its last change; after that the backend releases it, so the manifest is free for others again.
+ */
+export const CLAIM_EXPIRY_HOURS = 48;
+
 export type MyTaskProjectDto = {
   id: number;
   slug: string;

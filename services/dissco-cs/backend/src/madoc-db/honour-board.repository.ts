@@ -18,7 +18,8 @@ export class HonourBoardRepository {
     // it, which would move an accepted task into the quarter of its review. created_at never
     // changes, but Madoc reuses an open claim when the same user opens the object again
     // (getTaskFromClaim in create-resource-claim.ts), so this relies on saved drafts being released
-    // after 48 hours; until then an old draft counts in the quarter it was started in.
+    // after CLAIM_EXPIRY_HOURS (claim-expiry.service.ts); until then an old draft counts in the
+    // quarter it was started in.
     const { rows } = await this.pools.tasksApi.query<{
       assignee_id: string;
       assignee_name: string | null;

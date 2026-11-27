@@ -1,4 +1,4 @@
-import { MyTaskDto, MyTaskProjectDto } from '@dissco-cs/shared-types';
+import { CLAIM_EXPIRY_HOURS, MyTaskDto, MyTaskProjectDto } from '@dissco-cs/shared-types';
 import { localeText } from '../../utility/locale-text';
 import { taskDisplayName } from '../../utility/task-display-name';
 
@@ -217,6 +217,17 @@ export function nextMilestone(count: number): { previous: number; next: number }
   const next = MILESTONES.find(milestone => milestone > count) ?? 1000;
   const previous = MILESTONES.filter(milestone => milestone <= count).pop() ?? 0;
   return { previous, next };
+}
+
+/**
+ * How long a saved task stays reserved for the user: the backend releases it CLAIM_EXPIRY_HOURS
+ * after its last change, and saving again starts that time over.
+ * @param modifiedAt the task's last change, in milliseconds since 1970 (MyTaskDto.modifiedAt)
+ * @param now the current time, a parameter so it can be tested
+ * Returns: the milliseconds left, never below 0.
+ */
+export function msUntilRelease(modifiedAt: number, now: Date): number {
+  return Math.max(0, modifiedAt + CLAIM_EXPIRY_HOURS * 60 * 60 * 1000 - now.getTime());
 }
 
 // ---- "Institutions you helped" ----

@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { MyTaskDto } from '@dissco-cs/shared-types';
 import { HrefLink } from '../../utility/href-link';
 import { buildMyTaskLink } from '../../utility/build-task-link';
-import { formatTimeAgo } from '../../utility/format-date';
+import { formatTimeAgo, formatTimeUntil } from '../../utility/format-date';
 import { Button } from '../../components/ui/Button';
 import { IconButton } from '../../components/ui/IconButton';
 import { TaskRevisionView } from './TaskRevisionView';
 import { LuEye } from 'react-icons/lu';
 import { ImagePreviewPopup } from '../../components/iiif/ImagePreviewPopup';
-import { TaskTab, taskProjectName } from './dashboard-tasks';
+import { msUntilRelease, TaskTab, taskProjectName } from './dashboard-tasks';
 import { taskDisplayName } from '../../utility/task-display-name';
 import { rowHoverClass } from '../../components/ui/list-styles';
 
@@ -87,6 +87,11 @@ export function TaskTable({ tasks, userName, variant, onRelease }: {
                   </td>
                   <td className={`${tdClass} text-gray-500 whitespace-nowrap max-[600px]:text-[0.8rem]`}>
                     {task.modifiedAt ? formatTimeAgo(new Date(task.modifiedAt).toISOString(), i18n.language) : '—'}
+                    {variant === 'saved' && task.modifiedAt && (
+                      <span className="block text-[0.78rem] text-gray-400">
+                        {t('my_tasks_releases_in', { time: formatTimeUntil(msUntilRelease(task.modifiedAt, new Date()), i18n.language) })}
+                      </span>
+                    )}
                   </td>
                   <td className={`${tdClass} text-right max-[600px]:text-left`}>
                     {variant === 'saved' && onRelease && (

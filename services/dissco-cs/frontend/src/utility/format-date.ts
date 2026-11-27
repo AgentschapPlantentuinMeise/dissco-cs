@@ -32,6 +32,19 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 /**
+ * How long until something happens, in the site's language: "over 46 uur", "over 35 minuten".
+ * Rounded down, so it never promises more time than is left; at least one minute.
+ * @param ms the time left, in milliseconds
+ * @param language the language for the wording (i18n.language)
+ * Returns: the text.
+ */
+export function formatTimeUntil(ms: number, language: string): string {
+  const relative = new Intl.RelativeTimeFormat(language, { numeric: 'always', style: 'long' });
+  if (ms < HOUR) return relative.format(Math.max(1, Math.floor(ms / MINUTE)), 'minute');
+  return relative.format(Math.floor(ms / HOUR), 'hour');
+}
+
+/**
  * How long ago something happened, in the site's language: "5 min. geleden", "1 uur geleden",
  * "gisteren"; from a week on the plain date instead.
  * @param iso the moment, as an ISO string

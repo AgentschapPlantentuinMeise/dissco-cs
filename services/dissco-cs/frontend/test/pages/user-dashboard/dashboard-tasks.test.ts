@@ -6,6 +6,7 @@ import {
   bestMonth,
   firstContribution,
   monthlyCounts,
+  msUntilRelease,
   nextMilestone,
   shareOfTotal,
   sortTasks,
@@ -217,5 +218,19 @@ describe('tasksPerInstitution', () => {
       { institutionId: 9, count: 2 },
       { institutionId: 7, count: 1 },
     ]);
+  });
+});
+
+describe('msUntilRelease', () => {
+  const now = new Date('2026-11-27T12:00:00Z');
+  const hour = 60 * 60 * 1000;
+
+  it('gives the 48 hours after the last change', () => {
+    expect(msUntilRelease(now.getTime(), now)).toBe(48 * hour);
+    expect(msUntilRelease(now.getTime() - 2 * hour, now)).toBe(46 * hour);
+  });
+
+  it('never goes below 0 once the time is up', () => {
+    expect(msUntilRelease(now.getTime() - 50 * hour, now)).toBe(0);
   });
 });

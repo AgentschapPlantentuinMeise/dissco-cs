@@ -15,7 +15,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { DiscardDialog } from '../../components/ui/DiscardDialog';
 import { useDiscardGuard } from '../../hooks/use-discard-guard';
 import { useProjectManual } from '../../hooks/use-project-manual';
-import { ForumTopicInput, MadocBoxSelectorState } from '@dissco-cs/shared-types';
+import { CLAIM_EXPIRY_HOURS, ForumTopicInput, MadocBoxSelectorState } from '@dissco-cs/shared-types';
 import { AnnotateLayout } from './AnnotateLayout';
 import { OpenSeadragonViewer } from '../../components/iiif/OpenSeadragonViewer';
 import { CaptureModelForm } from '../../components/capture-model-form/CaptureModelForm';
@@ -117,7 +117,7 @@ export function AnnotateScreen() {
 
   // message: an own confirmation instead of "saved"/"submitted". It is a full sentence, so it
   // stays longer before the next task replaces it.
-  const handleSaveAndAdvance = async (status: 'draft' | 'submitted', message?: string) => {
+  const handleSaveAndAdvance = async ({ status, message }: { status: 'submitted'; message?: string } | { status: 'draft'; message: string }) => {
     setAdvancing(true);
     try {
       await autosave.save(status);
@@ -126,7 +126,7 @@ export function AnnotateScreen() {
       setAdvancing(false);
       return;
     }
-    setConfirmation(message ?? (status === 'draft' ? t('annotate_saved_draft') : t('annotate_submitted')));
+    setConfirmation(message ?? t('annotate_submitted'));
     await new Promise(resolve => setTimeout(resolve, message ? 4000 : 1200));
     if (returnTo) {
       await nav.handleLeave(returnTo);
@@ -143,7 +143,7 @@ export function AnnotateScreen() {
       // Already reported and shown by the global MutationCache handler.
       return;
     }
-    setConfirmation(t('annotate_saved_draft_24h'));
+    setConfirmation(t('annotate_saved_draft_reserved', { hours: CLAIM_EXPIRY_HOURS }));
   };
 
   // Posts the forum topic, then saves the task as draft and moves on like a normal draft save
@@ -154,7 +154,7 @@ export function AnnotateScreen() {
     onSuccess: () => {
       panel.close();
       queryClient.invalidateQueries({ queryKey: forumKeys.all });
-      void handleSaveAndAdvance('draft', t('annotate_forum_posted'));
+      void handleSaveAndAdvance({ status: 'draft', message: t('annotate_forum_posted', { hours: CLAIM_EXPIRY_HOURS }) });
     },
     meta: { errorMessage: 'error_send_failed' },
   });
@@ -242,7 +242,7 @@ export function AnnotateScreen() {
               document={doc.annotationDocument}
               onChange={handleChange}
               onSaveDraft={() => handleSaveDraft()}
-              onSubmit={() => handleSaveAndAdvance('submitted')}
+              onSubmit={() => handleSaveAndAdvance({ status: 'submitted' })}
               onActiveStructureChange={doc.setActiveStructure}
               saving={autosave.saving || advancing}
               confirmation={confirmation}
