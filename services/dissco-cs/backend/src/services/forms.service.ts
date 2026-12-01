@@ -9,6 +9,8 @@ import { MadocProjectStatus, madocProjectVisibility } from '@dissco-cs/shared-ty
 export type ProjectFormNames = {
   namesBySlug: Record<string, string>;
   statusBySlug: Record<string, MadocProjectStatus>;
+  // Keyed by the id as text: a route gets the project as id or slug, both as a path segment.
+  statusById: Record<string, MadocProjectStatus>;
 };
 
 // Public pages (a project's institution and manual, an institution's projects and numbers) need
@@ -19,6 +21,7 @@ function getProjectFormNames(siteId: number): Promise<ProjectFormNames> {
     return {
       namesBySlug: formNamesBySlug(projects, models),
       statusBySlug: Object.fromEntries(projects.map(project => [project.slug, project.status])),
+      statusById: Object.fromEntries(projects.map(project => [String(project.id), project.status])),
     };
   });
 }
@@ -32,6 +35,12 @@ async function loadNamesAndForms(formsRepository: FormsRepository, siteId: numbe
 export async function getProjectForm(formsRepository: FormsRepository, siteId: number, projectSlug: string): Promise<FormRow | null> {
   const name = (await getProjectFormNames(siteId)).namesBySlug[projectSlug];
   return name === undefined ? null : formsRepository.getForm(siteId, name);
+}
+
+// Undefined when the cached list does not know the project (unknown, or created within the last minute).
+export async function getProjectStatus(siteId: number, projectIdOrSlug: string): Promise<MadocProjectStatus | undefined> {
+  const { statusBySlug, statusById } = await getProjectFormNames(siteId);
+  return statusBySlug[projectIdOrSlug] ?? statusById[projectIdOrSlug];
 }
 
 // Unpublished projects (paused or prepared; every new project, a template too, starts paused) are

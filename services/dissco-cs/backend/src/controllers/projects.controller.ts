@@ -13,13 +13,14 @@ import {
   relayMadocResponse,
 } from '../madoc-client/client.js';
 import { collectAllPages } from '../madoc-client/pagination.js';
-import { getMadocProject } from '../madoc-client/projects.js';
+import { fetchSiteProject, getMadocProject } from '../madoc-client/projects.js';
 import { getMadocCollectionManifestThumbnails, getMadocProjectManifests } from '../madoc-client/collections.js';
 import { getMadocProjectTasks, getMadocTasksBySubjectAndType, resyncManifestTaskCounter } from '../madoc-client/tasks.js';
 import { InstitutionsRepository, toInstitutionDto } from '../repositories/institutions.repository.js';
 import { FormsRepository, toFormLayoutDto } from '../repositories/forms.repository.js';
 import { fromBigint } from '../database/bigint.js';
 import { getProjectForm, listInstitutionIdsBySlug } from '../services/forms.service.js';
+import { isProjectVisible } from '../services/project-visibility.service.js';
 import { sendFile } from '../infrastructure/file-http.js';
 import { caches } from '../infrastructure/cache/caches.js';
 import { safeSegment, siteLang, validateParams } from '../infrastructure/validate-params.js';
@@ -100,7 +101,7 @@ export function projectsController(
       return c.json({ error: 'Invalid slug' }, 400);
     }
 
-    return relayMadocResponse(await madocFetch(path, requestBearerToken(c)));
+    return relayMadocResponse(await fetchSiteProject(path, requestBearerToken(c)));
   });
 
   // ---- admin: project lifecycle (bulk create), forwarded as the admin ----
@@ -187,6 +188,11 @@ export function projectsController(
     }
 
     const { projectId } = c.req.valid('param');
+
+    // Checked before the cache: the cached numbers are the same for every caller.
+    if (!(await isProjectVisible(c, siteId, projectId))) {
+      return c.json({ error: 'Project not found' }, 404);
+    }
 
     // Only the project page lists the available manifests, live: it is where a volunteer picks
     // one. Project cards show just the numbers, so for them the thumbnails (a Madoc call per 24
@@ -285,17 +291,26 @@ export function projectsController(
 
   // ---- manual and institution: through the project's form (forms) ----
 
-  // Without a manual or an active institution the answer is null (200), not 404, as for the layout.
+  // Without a manual or an active institution, or for a project the caller may not see, the answer
+  // is null (200), not 404, as for the layout.
   app.get('/:projectId/manual', validateParams({ projectId: safeSegment }), async c => {
     const siteId = await requireSiteId(c);
     if (siteId instanceof Response) {
       return siteId;
     }
 
-    const manual = await manualOfProject(siteId, c.req.valid('param').projectId);
+    const { projectId } = c.req.valid('param');
+    if (!(await isProjectVisible(c, siteId, projectId))) {
+      return c.json(null);
+    }
+
+    const manual = await manualOfProject(siteId, projectId);
     return c.json(manual ? toManualDetailDto(manual, await manualsRepository.listAttachmentMeta(manual.id)) : null);
   });
 
+  // Not checked with isProjectVisible: the PDF is loaded by a plain link and by pdf.js, neither of
+  // which sends the visitor's token, so an admin could not open the manual of an unpublished
+  // project. Without the manual itself (/manual, which is checked) nobody learns the file exists.
   app.get('/:projectId/manual/attachment/:lang', validateParams({ projectId: safeSegment, lang: siteLang }), async c => {
     const siteId = await requireSiteId(c);
     if (siteId instanceof Response) {
@@ -324,7 +339,12 @@ export function projectsController(
       return siteId;
     }
 
-    const links = await getProjectForm(formsRepository, siteId, c.req.valid('param').projectId);
+    const { projectId } = c.req.valid('param');
+    if (!(await isProjectVisible(c, siteId, projectId))) {
+      return c.json(null);
+    }
+
+    const links = await getProjectForm(formsRepository, siteId, projectId);
     const institution = links?.institution_id ? await institutionsRepository.getInstitutionById(siteId, fromBigint(links.institution_id)) : null;
     return c.json(institution?.is_active ? toInstitutionDto(institution) : null);
   });

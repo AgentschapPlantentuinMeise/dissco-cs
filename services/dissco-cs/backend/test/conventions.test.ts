@@ -179,6 +179,34 @@ describe('backend conventions', () => {
     expect(missing, `A repository and its controller have the same name\nInstead: ${instead}\nFound:\n  ${missing.join('\n  ')}`).toEqual([]);
   });
 
+  // A public route about one project reads with the service token or from our own tables, so
+  // Madoc's "unpublished projects are for site admins only" does not hold there unless it asks.
+  it('A public route about one project checks isProjectVisible', () => {
+    const notChecked: Record<string, string> = {
+      '/:projectId/manual/attachment/:lang': 'loaded without the visitor token (plain link, pdf.js); only /manual reveals the file, and that one is checked',
+    };
+    const source = readFileSync(join(srcDir, 'controllers', 'projects.controller.ts'), 'utf8');
+    const missing = source
+      .split(/\bapp\.(?=(?:get|post|put|patch|delete)\()/)
+      .slice(1)
+      .filter(route => route.includes('requireSiteId(') && !route.includes('isProjectVisible('))
+      .map(route => route.match(/^\w+\(['`]([^'`]+)/)?.[1] ?? route.slice(0, 60))
+      .filter(path => !(path in notChecked));
+    const instead = 'if (!(await isProjectVisible(c, siteId, projectId))) answer 404 or null (services/project-visibility.service.ts)';
+    expect(missing, `A public route about one project checks isProjectVisible\nInstead: ${instead}\nFound:\n  ${missing.join('\n  ')}`).toEqual([]);
+  });
+
+  // Madoc's public project route answers a project the caller may not see with 200 and a
+  // placeholder (id -1), which only fetchSiteProject turns into a 404.
+  it("Madoc's public project route is read through fetchSiteProject", () => {
+    const missing = sourceFiles(srcDir)
+      .filter(path => /publicSitePath\([^)]*`\/projects\/\$\{/.test(readFileSync(path, 'utf8')))
+      .filter(path => !readFileSync(path, 'utf8').includes('fetchSiteProject('))
+      .map(path => relative(srcDir, path).split(sep).join('/'));
+    const instead = 'fetchSiteProject(path, userToken) from madoc-client/projects.ts';
+    expect(missing, `Madoc's public project route is read through fetchSiteProject\nInstead: ${instead}\nFound:\n  ${missing.join('\n  ')}`).toEqual([]);
+  });
+
   // pg returns a BIGSERIAL or BIGINT column as text ("5"), whatever the row type says, so an id
   // compared with === in the frontend never matches. The columns are read from the migrations, so a
   // new table is covered without changing this test.

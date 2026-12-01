@@ -2,11 +2,20 @@ import {
   MadocCollectionStructureItemDto,
   MadocCrowdsourcingTaskDto,
   MadocProjectConfig,
+  MadocProjectStatus,
   ProjectDebugDto,
   ProjectProgressWithManifestsDto,
+  madocProjectVisibility,
 } from '@dissco-cs/shared-types';
 
 const MANIFEST_URN_PREFIX = 'urn:madoc:manifest:';
+
+// Madoc shows a project that is not published (paused, prepared or archived) only to site admins.
+// The cached status cannot tell who asks, so for those projects, and for one the cache does not
+// know yet, Madoc itself has to be asked with the visitor's token.
+export function needsMadocVisibilityCheck(status: MadocProjectStatus | undefined): boolean {
+  return status === undefined || madocProjectVisibility(status) !== 'published';
+}
 
 /**
  * The manifest a volunteer task is about. A task points to a manifest itself (`subject`) when the

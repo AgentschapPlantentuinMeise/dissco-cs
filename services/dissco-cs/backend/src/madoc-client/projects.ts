@@ -1,4 +1,4 @@
-import { serviceJson } from './client.js';
+import { madocFetch, serviceJson } from './client.js';
 import { collectAllPages } from './pagination.js';
 import { madocPath } from './path-segment.js';
 import { MadocProjectDto, MadocProjectListPageDto } from '@dissco-cs/shared-types';
@@ -11,6 +11,33 @@ import { MadocProjectDto, MadocProjectListPageDto } from '@dissco-cs/shared-type
  */
 export function getMadocProject(siteId: number, projectId: string): Promise<MadocProjectDto> {
   return serviceJson(madocPath`/api/madoc/projects/${projectId}`, { siteId });
+}
+
+// Madoc's public project route (routes/site/site-project.ts) answers a project the caller may not
+// see -- unknown, or unpublished for someone who is not a site admin -- with 200 and this
+// placeholder id instead of a 404.
+const MADOC_PROJECT_NOT_FOUND_ID = -1;
+
+/**
+ * One project through Madoc's public site route, as the visitor: Madoc leaves out an unpublished
+ * project unless the token has the site.admin scope. Madoc's "not found" placeholder (200 with
+ * id -1) becomes a real 404 here.
+ * @param path publicSitePath(c, `/projects/${projectId}`), with a projectId checked by validateParams
+ * @param userToken the visitor's token, or undefined for an anonymous visitor
+ * Returns: Madoc's Response with the MadocProjectDto; 404 { error } when the caller may not see it;
+ * any other Madoc failure as Madoc sent it.
+ */
+export async function fetchSiteProject(path: string, userToken: string | undefined): Promise<Response> {
+  const response = await madocFetch(path, userToken);
+  if (!response.ok) {
+    return response;
+  }
+
+  const project = (await response.json()) as MadocProjectDto;
+  if (project.id === MADOC_PROJECT_NOT_FOUND_ID) {
+    return Response.json({ error: 'Project not found' }, { status: 404 });
+  }
+  return Response.json(project, { status: response.status });
 }
 
 /**

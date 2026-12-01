@@ -7,6 +7,7 @@ import {
   countVolunteers,
   groupTasksByManifestId,
   manifestUrnOfTask,
+  needsMadocVisibilityCheck,
   transcribedPercentage,
 } from '../../src/logic/projects.logic.js';
 
@@ -183,5 +184,19 @@ describe('computeTaskDebug', () => {
     expect(computeTaskDebug(manifests(1, 2, 3), tasks).transcribedPercentage).toBe(
       progress([1, 2, 3], tasks).transcribedPercentage
     );
+  });
+});
+
+describe('needsMadocVisibilityCheck', () => {
+  it('trusts the cached status of an active or completed project', () => {
+    expect(needsMadocVisibilityCheck(1)).toBe(false);
+    expect(needsMadocVisibilityCheck(2)).toBe(false);
+  });
+
+  it('asks Madoc for a paused, prepared, archived or unknown project', () => {
+    expect(needsMadocVisibilityCheck(0)).toBe(true);
+    expect(needsMadocVisibilityCheck(3)).toBe(true);
+    expect(needsMadocVisibilityCheck(4)).toBe(true);
+    expect(needsMadocVisibilityCheck(undefined)).toBe(true);
   });
 });

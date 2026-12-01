@@ -45,8 +45,8 @@ export const projectsApi = {
   /**
    * One project from Madoc's public site API.
    * @param projectId Madoc project id or slug
-   * Who: anyone; Madoc decides what an anonymous visitor may see.
-   * Returns: MadocProjectDto; Madoc's status passed through unchanged.
+   * Who: anyone; a project that is not published only for site admins (Madoc decides).
+   * Returns: MadocProjectDto; 404 when the project is unknown or the caller may not see it.
    */
   get: (projectId: string | number) => csFetch<MadocProjectDto>(withSite(urlPath`/projects/${projectId}`)),
 
@@ -166,8 +166,8 @@ export const projectsApi = {
    * project card; the project page uses getProgressWithManifests.
    * @param projectId Madoc project id or slug
    * @param signal optional, to cancel the request
-   * Who: anyone.
-   * Returns: ProjectProgressDto.
+   * Who: anyone; a project that is not published only for site admins.
+   * Returns: ProjectProgressDto; 404 when the project is unknown or the caller may not see it.
    */
   getProgress: (projectId: string | number, signal?: AbortSignal) =>
     csFetch<ProjectProgressDto>(withSite(urlPath`/projects/${projectId}/progress`), { signal }),
@@ -178,8 +178,8 @@ export const projectsApi = {
    * thumbnails.
    * @param projectId Madoc project id or slug
    * @param signal optional, to cancel the request
-   * Who: anyone.
-   * Returns: ProjectProgressWithManifestsDto.
+   * Who: anyone; a project that is not published only for site admins.
+   * Returns: ProjectProgressWithManifestsDto; 404 when the project is unknown or the caller may not see it.
    */
   getProgressWithManifests: (projectId: string | number, signal?: AbortSignal) =>
     csFetch<ProjectProgressWithManifestsDto>(withSite(urlPath`/projects/${projectId}/progress`, { manifests: true }), { signal }),
@@ -211,7 +211,8 @@ export const projectsApi = {
    * attachments per language.
    * @param projectSlug the project's slug
    * Who: anyone.
-   * Returns: ManualDetailDto; null when the project has no manual.
+   * Returns: ManualDetailDto; null when the project has no manual, or is not published and the caller
+   *   is not a site admin.
    */
   getManual: (projectSlug: string) =>
     csFetch<ManualDetailDto | null>(withSite(urlPath`/projects/${projectSlug}/manual`)),
@@ -231,7 +232,8 @@ export const projectsApi = {
    * The active institution of a project, through the project's form name.
    * @param projectSlug the project's slug
    * Who: anyone.
-   * Returns: InstitutionDto; null when there is none, or it is inactive.
+   * Returns: InstitutionDto; null when there is none, it is inactive, or the project is not published
+   *   and the caller is not a site admin.
    */
   getInstitution: (projectSlug: string) =>
     csFetch<InstitutionDto | null>(withSite(urlPath`/projects/${projectSlug}/institution`)),
