@@ -13,7 +13,7 @@ import { usePagedGrid } from '../../hooks/use-paged-grid';
 import { PageSection } from '../../components/layout/PageSection';
 import { Pagination } from '../../components/ui/Pagination';
 import { formatNumber } from '../../utility/format-number';
-import { localeText } from '../../utility/locale-text';
+import { projectLabel } from '../../utility/locale-text';
 import { projectImageUrl } from '../../utility/project-image-url';
 import { MadocProjectDto } from '@dissco-cs/shared-types';
 import { loadState } from '../../api/query-state';
@@ -64,7 +64,7 @@ export function Projects() {
           <HeaderMosaic
             items={mosaicProjects.map((project: MadocProjectDto) => ({
               href: `/explore/${project.slug}`,
-              label: localeText(project.label, i18n.language) || project.slug,
+              label: projectLabel(project, i18n.language),
               image: projectImageUrl(project),
             }))}
           />

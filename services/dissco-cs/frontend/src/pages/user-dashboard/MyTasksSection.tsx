@@ -5,7 +5,8 @@ import { Pagination } from '../../components/ui/Pagination';
 import { Tabs } from '../../components/ui/Tabs';
 import { TaskTable } from './TaskTable';
 import { TaskFilterBar } from './TaskFilterBar';
-import { TASKS_PER_PAGE, TaskTab } from './dashboard-tasks';
+import { TaskTab } from './dashboard-tasks';
+import { TABLE_PAGE_SIZE } from '../../utility/paging';
 import { UserDashboardState } from './use-user-dashboard';
 import { LoadingText } from '../../components/layout/LoadingText';
 import { EmptyText } from '../../components/layout/EmptyText';
@@ -28,7 +29,7 @@ export function MyTasksSection({ list, summary, userName, loading, onRelease }: 
       <span className={countClass}>{count}</span>
     </>
   );
-  const from = (list.page - 1) * TASKS_PER_PAGE + 1;
+  const from = (list.page - 1) * TABLE_PAGE_SIZE + 1;
 
   return (
     <PageSection title={t('dashboard_tasks_title')} intro={t('dashboard_tasks_intro')}>
@@ -47,8 +48,8 @@ export function MyTasksSection({ list, summary, userName, loading, onRelease }: 
           projectId={list.projectId}
           onProject={list.setProjectId}
           projectOptions={list.projectOptions}
-          sort={list.sort}
-          onSort={list.setSort}
+          sort={list.sort.key}
+          onSort={list.setSortColumn}
         />
 
         {loading ? (
@@ -59,7 +60,7 @@ export function MyTasksSection({ list, summary, userName, loading, onRelease }: 
           <EmptyText>{t('dashboard_tasks_filter_empty')}</EmptyText>
         ) : (
           <>
-            <TaskTable tasks={list.tasks} userName={userName} variant={list.tab} onRelease={onRelease} />
+            <TaskTable tasks={list.tasks} userName={userName} variant={list.tab} onRelease={onRelease} sort={list.sort} onSort={list.toggleSort} />
             <p className="m-0 text-sm text-gray-500">
               {t('dashboard_tasks_range', { from, to: from + list.tasks.length - 1, total: list.total })}
             </p>

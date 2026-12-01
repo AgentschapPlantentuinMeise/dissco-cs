@@ -1,18 +1,21 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuEye } from 'react-icons/lu';
+import { LuEye } from 'react-icons/lu';
 import { ReviewTaskDto } from '@dissco-cs/shared-types';
-import { localeText } from '../../utility/locale-text';
-import { SortKey, SortDir } from './use-review-page';
-import { reviewStatusKey, STATUS_BADGE_CLASSES, badgeClass, thClass, tdClass } from './review-table-styles';
+import { projectLabel } from '../../utility/locale-text';
+import { subjectLabel } from './review-task-label';
+import { SortKey } from './use-review-page';
+import { SortState } from '../../utility/table-sort';
+import { reviewStatusBadge } from './review-status';
 import { rowHoverClass } from '../../components/ui/list-styles';
+import { StatusBadge } from '../../components/ui/StatusBadge';
+import { SortableTh, Table, Td, Th } from '../../components/ui/Table';
 import { IconButton } from '../../components/ui/IconButton';
 import { formatDate } from '../../utility/format-date';
 
 interface ReviewTableProps {
   visibleRows: ReviewTaskDto[];
-  sortKey: SortKey;
-  sortDir: SortDir;
+  sort: SortState<SortKey>;
   toggleSort: (key: SortKey) => void;
   allVisibleSelected: boolean;
   toggleSelectAllVisible: () => void;
@@ -28,8 +31,7 @@ interface ReviewTableProps {
 
 export function ReviewTable({
   visibleRows,
-  sortKey,
-  sortDir,
+  sort,
   toggleSort,
   allVisibleSelected,
   toggleSelectAllVisible,
@@ -43,50 +45,30 @@ export function ReviewTable({
 }: ReviewTableProps) {
   const { t, i18n } = useTranslation('dissco-cs');
 
-  const sortIndicator = (key: SortKey) => (
-    <LuChevronDown
-      aria-hidden="true"
-      className={`inline-block ml-1 transition-transform ${sortKey === key ? 'opacity-100' : 'opacity-0'} ${
-        sortKey === key && sortDir === 'desc' ? 'rotate-180' : ''
-      }`}
-    />
-  );
-
   return (
-    <table className="w-full border-collapse">
-      <thead>
-        <tr className="text-left text-[0.7rem] uppercase tracking-wide text-gray-400">
-          <th className="px-4 py-3 w-8">
+    <Table
+      head={
+        <>
+          <Th className="w-8">
             <input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectAllVisible} aria-label={t('review_bulk_select_all')} />
-          </th>
-          <th className={thClass} onClick={() => toggleSort('project')}>
-            {t('review_col_project')}{sortIndicator('project')}
-          </th>
-          <th className={thClass} onClick={() => toggleSort('subject')}>
-            {t('review_col_subject')}{sortIndicator('subject')}
-          </th>
-          <th className={thClass} onClick={() => toggleSort('status')}>
-            {t('review_col_status')}{sortIndicator('status')}
-          </th>
-          <th className={thClass} onClick={() => toggleSort('submitter')}>
-            {t('review_col_submitter')}{sortIndicator('submitter')}
-          </th>
-          <th className={thClass} onClick={() => toggleSort('reviewer')}>
-            {t('review_col_reviewer')}{sortIndicator('reviewer')}
-          </th>
-          <th className={thClass} onClick={() => toggleSort('modifiedAt')}>
-            {t('review_col_modified')}{sortIndicator('modifiedAt')}
-          </th>
-          <th className="px-4 py-3" />
-        </tr>
-      </thead>
-      <tbody>
+          </Th>
+          <SortableTh column="project" sort={sort} onSort={toggleSort} label={t('review_col_project')} />
+          <SortableTh column="subject" sort={sort} onSort={toggleSort} label={t('review_col_subject')} />
+          <SortableTh column="status" sort={sort} onSort={toggleSort} label={t('review_col_status')} />
+          <SortableTh column="submitter" sort={sort} onSort={toggleSort} label={t('review_col_submitter')} />
+          <SortableTh column="reviewer" sort={sort} onSort={toggleSort} label={t('review_col_reviewer')} />
+          <SortableTh column="modifiedAt" sort={sort} onSort={toggleSort} label={t('review_col_modified')} />
+          <Th />
+        </>
+      }
+    >
         {visibleRows.map((row: ReviewTaskDto) => {
-          const projectLabel = localeText(row.project.label, i18n.language) || row.project.slug || '—';
-          const subjectLabel = localeText(row.subject.label, i18n.language) || row.id;
+          const projectName = projectLabel(row.project, i18n.language) || '—';
+          const subjectName = subjectLabel(row, i18n.language);
           const modified = row.modifiedAt ? formatDate(row.modifiedAt, i18n.language) : '—';
           const canPreview = !!row.subjectRaw;
           const isOpen = openRowId === row.id;
+          const badge = reviewStatusBadge(row.status);
 
           return (
             <React.Fragment key={row.id}>
@@ -95,22 +77,20 @@ export function ReviewTable({
                 onClick={() => onRowClick(row)}
                 className={`cursor-pointer border-l-4 ${rowHoverClass} ${isOpen ? 'bg-gray-50 border-l-cs-primary' : 'border-l-transparent'}`}
               >
-                <td className={tdClass} onClick={e => e.stopPropagation()}>
+                <Td onClick={e => e.stopPropagation()}>
                   <input
                     type="checkbox"
                     checked={selectedIds.has(row.id)}
                     onChange={() => toggleSelectRow(row.id)}
-                    aria-label={subjectLabel}
+                    aria-label={subjectName}
                   />
-                </td>
-                <td className={tdClass}>{projectLabel}</td>
-                <td className={tdClass}>{subjectLabel}</td>
-                <td className={tdClass}>
-                  <span className={`${badgeClass} ${STATUS_BADGE_CLASSES[row.status] ?? 'bg-gray-100 text-gray-600'}`}>
-                    {t(reviewStatusKey(row.status))}
-                  </span>
-                </td>
-                <td className={tdClass} onClick={e => e.stopPropagation()}>
+                </Td>
+                <Td>{projectName}</Td>
+                <Td>{subjectName}</Td>
+                <Td>
+                  <StatusBadge tone={badge.tone}>{t(badge.label)}</StatusBadge>
+                </Td>
+                <Td onClick={e => e.stopPropagation()}>
                   {row.submitter ? (
                     <button
                       onClick={() => filterBySubmitter(row.submitter as string)}
@@ -121,14 +101,14 @@ export function ReviewTable({
                   ) : (
                     '—'
                   )}
-                </td>
-                <td className={`${tdClass} ${row.status === 2 ? 'font-semibold text-gray-900' : ''}`}>{row.reviewer ?? '—'}</td>
-                <td className={tdClass}>{modified}</td>
-                <td className={`${tdClass} text-right`} onClick={e => e.stopPropagation()}>
+                </Td>
+                <Td className={row.status === 2 ? 'font-semibold text-gray-900' : ''}>{row.reviewer ?? '—'}</Td>
+                <Td>{modified}</Td>
+                <Td className="text-right" onClick={e => e.stopPropagation()}>
                   {canPreview && (
                     <IconButton icon={LuEye} label={t('review_view_image')} onClick={() => onPreview(row)} />
                   )}
-                </td>
+                </Td>
               </tr>
               {renderRowExpansion && isOpen && (
                 <tr data-expansion-row-id={row.id}>
@@ -140,7 +120,6 @@ export function ReviewTable({
             </React.Fragment>
           );
         })}
-      </tbody>
-    </table>
+    </Table>
   );
 }

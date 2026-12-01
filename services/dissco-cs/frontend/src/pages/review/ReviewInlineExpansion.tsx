@@ -7,7 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { IconButton } from '../../components/ui/IconButton';
 import { SectionLoadError } from '../../components/layout/SectionLoadError';
 import { useReviewRevisionDocument } from './use-review-revision-document';
-import { localeText } from '../../utility/locale-text';
+import { subjectLabel } from './review-task-label';
 import { LuTrash2 } from 'react-icons/lu';
 import { loadState } from '../../api/query-state';
 import { LoadingText } from '../../components/layout/LoadingText';
@@ -72,7 +72,7 @@ export function ReviewInlineExpansion({
 }: ReviewInlineExpansionProps) {
   const { t, i18n } = useTranslation('dissco-cs');
   const [confirmingRelease, setConfirmingRelease] = useState(false);
-  const title = localeText(row.subject.label, i18n.language) || row.id;
+  const title = subjectLabel(row, i18n.language);
   const subtitle = row.submitter
     ? `${t('review_detail_submitted_by', { name: row.submitter })}${row.modifiedAt ? ` — ${formatDate(row.modifiedAt, i18n.language)}` : ''}`
     : '';

@@ -7,12 +7,13 @@ import { tasksApi } from '../../../api/cs-client/tasks';
 import { projectsApi } from '../../../api/cs-client/projects';
 import { HrefLink } from '../../../utility/href-link';
 import { buildTaskLink } from '../../../utility/build-task-link';
-import { localeText } from '../../../utility/locale-text';
+import { localeText, projectLabel } from '../../../utility/locale-text';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { Button } from '../../../components/ui/Button';
 import { MadocCrowdsourcingTaskDto } from '@dissco-cs/shared-types';
 import { reportClientError } from '../../../api/cs-client/client-errors';
 import { rowHoverClass } from '../../../components/ui/list-styles';
+import { Table, Td, Th } from '../../../components/ui/Table';
 import { loadState } from '../../../api/query-state';
 import { LoadingText } from '../../../components/layout/LoadingText';
 import { SectionLoadError } from '../../../components/layout/SectionLoadError';
@@ -76,94 +77,80 @@ export function StuckTasksSubview() {
       )}
 
       {tasks.length > 0 && (
-        <div className="bg-white border-t border-gray-200 mb-8">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="text-left text-[0.7rem] uppercase tracking-wide text-gray-400">
-                <th className="px-4 py-3 font-bold">{t('sm_stuck_tasks_col_manifest')}</th>
-                <th className="px-4 py-3 font-bold">{t('sm_stuck_tasks_col_project')}</th>
-                <th className="px-4 py-3 font-bold">{t('sm_stuck_tasks_col_assignee')}</th>
-                <th className="px-4 py-3 font-bold">{t('sm_stuck_tasks_col_status')}</th>
-                <th className="px-4 py-3 font-bold">{t('sm_stuck_tasks_col_modified')}</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody>
+        <Table className="mb-8" head={<>
+                <Th>{t('sm_stuck_tasks_col_manifest')}</Th>
+                <Th>{t('sm_stuck_tasks_col_project')}</Th>
+                <Th>{t('sm_stuck_tasks_col_assignee')}</Th>
+                <Th>{t('sm_stuck_tasks_col_status')}</Th>
+                <Th>{t('sm_stuck_tasks_col_modified')}</Th>
+                <Th />
+              </>}>
               {tasks.map(task => {
                 const manifestLabel = localeText(task.metadata?.subject?.label, i18n.language) || task.subject || task.id;
-                const projectLabel = localeText(task.metadata?.project?.label, i18n.language) || task.metadata?.project?.slug || '—';
+                const projectName = projectLabel(task.metadata?.project, i18n.language) || '—';
                 const modified = task.modified_at ? formatDate(task.modified_at, i18n.language) : '—';
                 return (
                   <tr key={task.id} className={rowHoverClass}>
-                    <td className="px-4 py-3 border-t border-gray-100">
+                    <Td>
                       <HrefLink href={buildTaskLink(task)} className="text-cs-primary no-underline font-medium hover:underline">
                         {manifestLabel}
                       </HrefLink>
-                    </td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-500">{projectLabel}</td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-500">
+                    </Td>
+                    <Td>{projectName}</Td>
+                    <Td>
                       {task.assignee?.name ?? '—'}
-                    </td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-500">
+                    </Td>
+                    <Td>
                       {t(statusLabelKey(task.status))}
-                    </td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-500">{modified}</td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-right whitespace-nowrap">
+                    </Td>
+                    <Td>{modified}</Td>
+                    <Td className="text-right whitespace-nowrap">
                       <Button variant="text" size="sm" onClick={() => setConfirmTask(task)} loading={isReleasing(task)}>
                         {t('sm_stuck_tasks_release')}
                       </Button>
-                    </td>
+                    </Td>
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
+            </Table>
       )}
 
       {manifestCounters.length > 0 && (
         <>
           <h2 className="text-xl text-cs-primary mb-2">{t('sm_stuck_tasks_counters_title')}</h2>
           <p className="text-sm text-gray-600 mb-4">{t('sm_stuck_tasks_counters_intro')}</p>
-          <div className="bg-white border-t border-gray-200">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="text-left text-[0.7rem] uppercase tracking-wide text-gray-400">
-                  <th className="px-4 py-3 font-bold">{t('sm_stuck_tasks_col_manifest')}</th>
-                  <th className="px-4 py-3 font-bold">{t('sm_stuck_tasks_col_project')}</th>
-                  <th className="px-4 py-3 font-bold">{t('sm_stuck_tasks_col_count')}</th>
-                  <th className="px-4 py-3 font-bold">{t('sm_stuck_tasks_col_modified')}</th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody>
+          <Table head={<>
+                  <Th>{t('sm_stuck_tasks_col_manifest')}</Th>
+                  <Th>{t('sm_stuck_tasks_col_project')}</Th>
+                  <Th>{t('sm_stuck_tasks_col_count')}</Th>
+                  <Th>{t('sm_stuck_tasks_col_modified')}</Th>
+                  <Th />
+                </>}>
                 {manifestCounters.map(counter => {
                   const manifestLabel = counter.name || counter.subject || counter.id;
-                  const projectLabel = localeText(counter.metadata?.project?.label, i18n.language) || counter.metadata?.project?.slug || '—';
+                  const projectName = projectLabel(counter.metadata?.project, i18n.language) || '—';
                   const modified = counter.modified_at ? formatDate(counter.modified_at, i18n.language) : '—';
                   return (
                     <tr key={counter.id} className={rowHoverClass}>
-                      <td className="px-4 py-3 border-t border-gray-100">
+                      <Td>
                         <HrefLink href={buildTaskLink(counter)} className="text-cs-primary no-underline font-medium hover:underline">
                           {manifestLabel}
                         </HrefLink>
-                      </td>
-                      <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-500">{projectLabel}</td>
-                      <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-500">
+                      </Td>
+                      <Td>{projectName}</Td>
+                      <Td>
                         {counter.validCount} / {counter.maxContributors}
-                      </td>
-                      <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-500">{modified}</td>
-                      <td className="px-4 py-3 border-t border-gray-100 text-right whitespace-nowrap">
+                      </Td>
+                      <Td>{modified}</Td>
+                      <Td className="text-right whitespace-nowrap">
                         <Button variant="text" size="sm" onClick={() => resync.mutate(counter)} loading={isResyncing(counter)}>
                           {t('sm_stuck_tasks_resync')}
                         </Button>
-                      </td>
+                      </Td>
                     </tr>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </Table>
         </>
       )}
 

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-// Page buttons below a card grid: previous, every page number, next. Hidden with a single page.
+// Page buttons below a card grid or a table: previous, every page number, next. Hidden with a single page.
 export function Pagination({ currentPage, totalPages, onChange, label }: {
   currentPage: number;
   totalPages: number;

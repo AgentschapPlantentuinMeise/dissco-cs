@@ -5,6 +5,7 @@ import { ForumTopicDto } from '@dissco-cs/shared-types';
 import { DeleteIconButton } from '../../components/ui/DeleteIconButton';
 import { Button } from '../../components/ui/Button';
 import { CardStat } from '../../components/ui/CardStat';
+import { Tag } from '../../components/ui/Tag';
 import { formatDate, formatTimeAgo } from '../../utility/format-date';
 import { LuCheck } from 'react-icons/lu';
 
@@ -42,7 +43,7 @@ export function ForumTopicCard({ topic, unread, isExpanded, canModerate, onToggl
         <h3 className={`m-0 text-base text-cs-primary flex flex-wrap items-center gap-x-2 gap-y-1 ${unread ? 'font-bold' : 'font-medium'}`}>
           {topic.title}
           {closed && (
-            <span className="text-[0.68rem] font-semibold text-gray-500 bg-gray-100 rounded px-1.5 py-0.5">{t('forum_closed_badge')}</span>
+            <Tag>{t('forum_closed_badge')}</Tag>
           )}
         </h3>
         {/* Fixed order (who, when, which project, which task), so every row reads the same. */}

@@ -1,6 +1,8 @@
 import { CLAIM_EXPIRY_HOURS, MyTaskDto, MyTaskProjectDto } from '@dissco-cs/shared-types';
-import { localeText } from '../../utility/locale-text';
+import { projectLabel } from '../../utility/locale-text';
+import { StatusBadgeTone } from '../../components/ui/StatusBadge';
 import { taskDisplayName } from '../../utility/task-display-name';
+import { SortDir, sortRows } from '../../utility/table-sort';
 
 export interface ProjectTaskCount {
   id: string;
@@ -71,7 +73,6 @@ export function shareOfTotal(userDoneCount: number, siteTotal: number): number |
 export type TaskTab = 'saved' | 'done';
 export type TaskSort = 'date' | 'name' | 'project';
 export const TASK_SORTS: TaskSort[] = ['date', 'name', 'project'];
-export const TASKS_PER_PAGE = 10;
 
 /**
  * The name of a task's project in the given language, falling back to its slug.
@@ -80,8 +81,7 @@ export const TASKS_PER_PAGE = 10;
  * Returns: the name, or '' when the task has no project.
  */
 export function taskProjectName(task: MyTaskDto, language: string): string {
-  const project = task.project;
-  return project ? localeText(project.label, language) || project.slug : '';
+  return projectLabel(task.project, language);
 }
 
 /**
@@ -110,23 +110,32 @@ export function filterTasks(
   });
 }
 
+// The direction of a first click on a column: the newest date first, names A to Z.
+export const TASK_SORT_FIRST_DIR: Record<TaskSort, SortDir> = { date: 'desc', name: 'asc', project: 'asc' };
+
 /**
- * The tasks in the chosen order: 'date' most recently modified first; 'name' and 'project'
- * alphabetically, in the site language's order.
+ * The tasks in the chosen order: 'date' on the last change; 'name' and 'project' alphabetically,
+ * in the site language's order. Tasks without a date or project come last.
  * @param tasks the tasks to sort (not changed)
- * @param sort the order
+ * @param sort the column
  * @param language the site language, for comparing names
  * @param userName the user's name, stripped from the task names
+ * @param dir the direction; by default the column's first direction (TASK_SORT_FIRST_DIR)
  * Returns: a new, sorted array.
  */
-export function sortTasks(tasks: MyTaskDto[], sort: TaskSort, language: string, userName: string): MyTaskDto[] {
-  const compare = new Intl.Collator(language).compare;
-  const sorted = tasks.slice();
-  if (sort === 'date') {
-    return sorted.sort((a, b) => (b.modifiedAt ?? 0) - (a.modifiedAt ?? 0));
-  }
-  const key = sort === 'name' ? (task: MyTaskDto) => taskDisplayName(task, userName) : (task: MyTaskDto) => taskProjectName(task, language);
-  return sorted.sort((a, b) => compare(key(a), key(b)));
+export function sortTasks(
+  tasks: MyTaskDto[],
+  sort: TaskSort,
+  language: string,
+  userName: string,
+  dir: SortDir = TASK_SORT_FIRST_DIR[sort]
+): MyTaskDto[] {
+  const valueOf: Record<TaskSort, (task: MyTaskDto) => string | number | null> = {
+    date: task => task.modifiedAt,
+    name: task => taskDisplayName(task, userName),
+    project: task => taskProjectName(task, language),
+  };
+  return sortRows(tasks, valueOf[sort], dir, language);
 }
 
 /**
@@ -217,6 +226,19 @@ export function nextMilestone(count: number): { previous: number; next: number }
   const next = MILESTONES.find(milestone => milestone > count) ?? 1000;
   const previous = MILESTONES.filter(milestone => milestone <= count).pop() ?? 0;
   return { previous, next };
+}
+
+/**
+ * The badge for one of the user's tasks: submitted (2), accepted (3) and 5 count as done, a
+ * rejected or released task (-1) as rejected, anything else (0 opened, 1 saved, 4 changes
+ * requested) as still in progress.
+ * @param status the task's Madoc status (MyTaskDto.status)
+ * Returns: the translation key and the badge tone.
+ */
+export function taskStatusBadge(status: number): { label: string; tone: StatusBadgeTone } {
+  if (status === 3 || status === 2 || status === 5) return { label: 'my_tasks_status_done', tone: 'done' };
+  if (status === -1) return { label: 'my_tasks_status_rejected', tone: 'rejected' };
+  return { label: 'my_tasks_status_draft', tone: 'waiting' };
 }
 
 /**

@@ -6,7 +6,7 @@ import { ActiveToggleField } from '../../../components/ui/ActiveToggleField';
 import { Select } from '../../../components/ui/Select';
 import { LanguageTabs } from '../../../components/ui/LanguageTabs';
 import { MarkdownToolbar } from '../../../components/ui/MarkdownToolbar';
-import { localeText } from '../../../utility/locale-text';
+import { projectLabel } from '../../../utility/locale-text';
 import {
   MAX_ANNOUNCEMENT_DESCRIPTION_LENGTH,
   MAX_ANNOUNCEMENT_TITLE_LENGTH,
@@ -125,7 +125,7 @@ export function AnnouncementForm({ draft, setDraft, selectedLang, onSelectLang, 
             <option value="">{t('sm_announcements_select_project')}</option>
             {projects.map(project => (
               <option key={project.id} value={project.slug}>
-                {localeText(project.label, i18n.language) || project.slug}
+                {projectLabel(project, i18n.language)}
               </option>
             ))}
           </Select>

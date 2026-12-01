@@ -13,7 +13,26 @@ import {
   summarizeTasks,
   taskProjectOptions,
   tasksPerInstitution,
+  taskStatusBadge,
 } from '../../../src/pages/user-dashboard/dashboard-tasks';
+
+describe('taskStatusBadge', () => {
+  it('counts submitted, accepted and 5 as done', () => {
+    for (const status of [2, 3, 5]) {
+      expect(taskStatusBadge(status)).toEqual({ label: 'my_tasks_status_done', tone: 'done' });
+    }
+  });
+
+  it('shows a rejected or released task as rejected', () => {
+    expect(taskStatusBadge(-1)).toEqual({ label: 'my_tasks_status_rejected', tone: 'rejected' });
+  });
+
+  it('shows the rest as still in progress', () => {
+    for (const status of [0, 1, 4]) {
+      expect(taskStatusBadge(status)).toEqual({ label: 'my_tasks_status_draft', tone: 'waiting' });
+    }
+  });
+});
 
 const fungi = { id: 1, slug: 'fungi' };
 const birds = { id: 2, slug: 'birds' };
@@ -124,6 +143,17 @@ describe('sortTasks', () => {
   it('leaves the original list alone', () => {
     sortTasks(list, 'name', 'nl', 'Jan');
     expect(list.map(t => t.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('turns around with the other direction', () => {
+    expect(sortTasks(list, 'date', 'nl', 'Jan', 'asc').map(t => t.id)).toEqual(['b', 'c', 'a']);
+    expect(sortTasks(list, 'name', 'nl', 'Jan', 'desc').map(t => t.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('puts tasks without a date or project last, in both directions', () => {
+    const withEmpty = [...list, task({ id: 'x', modifiedAt: null, project: null })];
+    expect(sortTasks(withEmpty, 'date', 'nl', 'Jan').at(-1)?.id).toBe('x');
+    expect(sortTasks(withEmpty, 'project', 'nl', 'Jan', 'desc').at(-1)?.id).toBe('x');
   });
 });
 

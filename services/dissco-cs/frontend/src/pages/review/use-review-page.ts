@@ -8,14 +8,13 @@ import { feedbackApi } from '../../api/cs-client/feedback';
 import { ReviewTaskDto, MadocAnnotationDocumentDto } from '@dissco-cs/shared-types';
 import { reportClientError } from '../../api/cs-client/client-errors';
 import { captureModelsApi } from '../../api/cs-client/capture-models';
-import { localeText } from '../../utility/locale-text';
+import { projectLabel } from '../../utility/locale-text';
+import { subjectLabel } from './review-task-label';
 import { loadState } from '../../api/query-state';
-import { pageCount, pageOfItem, pageSlice } from '../../utility/paging';
-
-const ROWS_PER_PAGE = 25;
+import { useTableRows } from '../../hooks/use-table-rows';
+import { SortValue } from '../../utility/table-sort';
 
 export type SortKey = 'project' | 'subject' | 'status' | 'submitter' | 'reviewer' | 'modifiedAt';
-export type SortDir = 'asc' | 'desc';
 export type BulkResult = { id: string; label: string; success: boolean; error?: string };
 
 // Only the submitter: used to check, before a recipient is chosen, that a selection or batch
@@ -50,9 +49,6 @@ export function useReviewPage() {
   const load = loadState(tasksQuery);
 
   const [searchQuery, setSearchQueryState] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [sortKey, setSortKey] = useState<SortKey>('modifiedAt');
-  const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [confirmingAccept, setConfirmingAccept] = useState(false);
   const [bulkRunning, setBulkRunning] = useState(false);
@@ -83,84 +79,56 @@ export function useReviewPage() {
   const incomplete = data?.incomplete ?? false;
   const retry = () => queryClient.invalidateQueries({ queryKey: reviewKeys.tasks() });
 
-  // A new search or sort starts again on page 1.
-  const setSearchQuery = (query: string) => {
-    setSearchQueryState(query);
-    setCurrentPage(1);
-  };
-
-  const toggleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortDir(dir => (dir === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortKey(key);
-      setSortDir('asc');
-    }
-    setCurrentPage(1);
-  };
-
-  const visibleRows = useMemo(() => {
+  const filteredRows = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    const filtered = rows.filter(row => {
+    return rows.filter(row => {
       if (!query) return true;
-      const projectLabel = localeText(row.project.label, i18n.language) || row.project.slug || '';
-      const subjectLabel = localeText(row.subject.label, i18n.language) || row.id;
       return (
-        projectLabel.toLowerCase().includes(query) ||
-        subjectLabel.toLowerCase().includes(query) ||
+        projectLabel(row.project, i18n.language).toLowerCase().includes(query) ||
+        subjectLabel(row, i18n.language).toLowerCase().includes(query) ||
         (row.reviewer ?? '').toLowerCase().includes(query) ||
         (row.submitter ?? '').toLowerCase().includes(query)
       );
     });
+  }, [rows, searchQuery, i18n.language]);
 
-    const sorted = filtered.slice().sort((a, b) => {
-      let result = 0;
-      switch (sortKey) {
-        case 'project':
-          result = (localeText(a.project.label, i18n.language) || a.project.slug || '').localeCompare(
-            localeText(b.project.label, i18n.language) || b.project.slug || ''
-          );
-          break;
-        case 'subject':
-          result = (localeText(a.subject.label, i18n.language) || a.id).localeCompare(
-            localeText(b.subject.label, i18n.language) || b.id
-          );
-          break;
-        case 'status':
-          result = a.status - b.status;
-          break;
-        case 'submitter':
-          result = (a.submitter ?? '').localeCompare(b.submitter ?? '');
-          break;
-        case 'reviewer':
-          result = (a.reviewer ?? '').localeCompare(b.reviewer ?? '');
-          break;
-        case 'modifiedAt':
-          result = (a.modifiedAt ?? 0) - (b.modifiedAt ?? 0);
-          break;
-      }
-      return sortDir === 'asc' ? result : -result;
-    });
-
-    return sorted;
-  }, [rows, searchQuery, sortKey, sortDir, i18n.language]);
-
-  const totalPages = pageCount(visibleRows.length, ROWS_PER_PAGE);
-  // Capped, not reset: accepting the last rows of the last page moves you one page back.
-  const page = Math.min(currentPage, totalPages);
-  const pageRows = pageSlice(visibleRows, page, ROWS_PER_PAGE);
-
+  const sortValue = useMemo<Record<SortKey, (row: ReviewTaskDto) => SortValue>>(
+    () => ({
+      project: row => projectLabel(row.project, i18n.language),
+      subject: row => subjectLabel(row, i18n.language),
+      status: row => row.status,
+      submitter: row => row.submitter,
+      reviewer: row => row.reviewer,
+      modifiedAt: row => row.modifiedAt,
+    }),
+    [i18n.language],
+  );
   // The page follows the open row: the arrow keys and "next row" after ticking or releasing can
   // move it onto another page. Choosing a page by hand closes the open row instead, otherwise the
   // next change to the list would pull the page back to it.
-  useEffect(() => {
-    if (!openRowId) return;
-    const openPage = pageOfItem(visibleRows, row => row.id === openRowId, ROWS_PER_PAGE);
-    if (openPage !== null) setCurrentPage(openPage);
-  }, [openRowId, visibleRows]);
+  const table = useTableRows(filteredRows, {
+    // Oldest first: the review queue is worked through in the order it came in.
+    initialSort: { key: 'modifiedAt', dir: 'asc' },
+    valueOf: sortValue,
+    follow: { id: openRowId, idOf: row => row.id },
+  });
+  const { sort, sortedRows: visibleRows, pageRows, currentPage: page, totalPages, setCurrentPage } = table;
   const goToPage = (nextPage: number) => {
     setCurrentPage(nextPage);
+    setOpenRowId(null);
+  };
+
+  // A new search or sort starts again on page 1 and closes the open row: the page only follows the
+  // open row when the page it is on changes, so a row that stays on page 2 would be left out of view.
+  const setSearchQuery = (query: string) => {
+    setSearchQueryState(query);
+    setCurrentPage(1);
+    setOpenRowId(null);
+  };
+
+  const toggleSort = (key: SortKey) => {
+    table.toggleSort(key);
     setOpenRowId(null);
   };
 
@@ -251,7 +219,7 @@ export function useReviewPage() {
     const acceptedTasks: BatchSubmitterRef[] = [];
     for (const id of ids) {
       const row = rows.find(r => r.id === id);
-      const label = row ? localeText(row.subject.label, i18n.language) || row.id : id;
+      const label = row ? subjectLabel(row, i18n.language) : id;
       setBulkProgress(prev => ({ ...prev, current: prev.current + 1 }));
 
       if (!row || !row.revisionId || !row.originalTaskId) {
@@ -410,8 +378,7 @@ export function useReviewPage() {
     retry,
     searchQuery,
     setSearchQuery,
-    sortKey,
-    sortDir,
+    sort,
     toggleSort,
     selectedIds,
     allVisibleSelected,

@@ -11,7 +11,8 @@ const SORT_LABELS: Record<TaskSort, string> = {
   project: 'my_tasks_col_project',
 };
 
-// Search, project and order above the user's task list.
+// Search and project above the user's task list. The order is chosen with the column headers; below
+// 600px the table hides them (each row becomes a small card), so there a sort list takes their place.
 export function TaskFilterBar({ query, onQuery, projectId, onProject, projectOptions, sort, onSort }: {
   query: string;
   onQuery: (value: string) => void;
@@ -24,7 +25,7 @@ export function TaskFilterBar({ query, onQuery, projectId, onProject, projectOpt
   const { t } = useTranslation('dissco-cs');
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1fr)] gap-2.5">
+    <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)] gap-2.5">
       <label className={labelClass}>
         {t('dashboard_tasks_search')}
         <span className="relative">
@@ -49,7 +50,7 @@ export function TaskFilterBar({ query, onQuery, projectId, onProject, projectOpt
           ))}
         </Select>
       </label>
-      <label className={labelClass}>
+      <label className={`${labelClass} min-[601px]:hidden`}>
         {t('dashboard_tasks_sort')}
         <Select className={filterFieldClass} value={sort} onChange={e => onSort(e.target.value as TaskSort)}>
           {TASK_SORTS.map(option => (

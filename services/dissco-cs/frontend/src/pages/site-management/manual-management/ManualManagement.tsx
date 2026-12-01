@@ -18,14 +18,19 @@ import { ListWithPanel } from '../../../components/layout/ListWithPanel';
 import { useItemEditor } from '../../../hooks/use-item-editor';
 import { EMPTY_MANUAL_DRAFT, ManualDraft, ManualForm } from './ManualForm';
 import { manualHasContent } from '../../../components/manuals/manual-content';
-import { localeText } from '../../../utility/locale-text';
-import { siteLangText } from '../../../utility/site-lang-text';
+import { projectLabel } from '../../../utility/locale-text';
+import { manualLabel } from '../../../utility/site-lang-text';
 import { ManualSummaryDto, SITE_PAGE_LANGS, SitePageLang, manualSaveSchema } from '@dissco-cs/shared-types';
 import { rowHoverClass, savedRowClass } from '../../../components/ui/list-styles';
+import { SortableTh, Table, Td, Th } from '../../../components/ui/Table';
+import { useTableRows } from '../../../hooks/use-table-rows';
+import { Pagination } from '../../../components/ui/Pagination';
 import { SavedNotice } from '../../../components/ui/SavedNotice';
 import { useSavedFlash } from '../../../hooks/use-saved-flash';
 import { EmptyText } from '../../../components/layout/EmptyText';
 import { formatDay } from '../../../utility/format-date';
+
+type ManualSort = 'title' | 'linked' | 'updated';
 
 export function ManualManagement() {
   const { t, i18n } = useTranslation('dissco-cs');
@@ -54,12 +59,28 @@ export function ManualManagement() {
   });
   const editingManual = manuals.find(manual => manual.id === editingId);
 
-  const projectLabel = (slug: string) => {
+  const projectLabelOfSlug = (slug: string) => {
     const project = projects.find(p => p.slug === slug);
-    return project ? localeText(project.label, i18n.language) || slug : slug;
+    return project ? projectLabel(project, i18n.language) : slug;
+  };
+
+  // A first click on "updated" shows the newest first; on "linked" the fewest, so the manuals
+  // without a project come to the top.
+  const sortValue: Record<ManualSort, (manual: ManualSummaryDto) => string | number> = {
+    title: manual => manualLabel(manual, i18n.language),
+    linked: manual => manual.linkedProjectSlugs.length,
+    updated: manual => Date.parse(manual.updatedAt),
   };
 
   const queryClient = useQueryClient();
+  const { savedId, flash } = useSavedFlash<number>();
+  // A saved manual can move to another page (a new title), so the list goes to the page it is on.
+  const { sort, toggleSort, pageRows, currentPage, totalPages, setCurrentPage } = useTableRows(manuals, {
+    initialSort: { key: 'title', dir: 'asc' },
+    valueOf: sortValue,
+    firstDesc: ['updated'],
+    follow: { id: savedId, idOf: manual => manual.id },
+  });
   // The admin list and a linked project's public manual popup.
   const onWritten = () =>
     Promise.all([
@@ -81,7 +102,6 @@ export function ManualManagement() {
 
   // One request with the text and every picked file: the server saves all of it or none, so on a
   // failure the form stays open with everything still in it.
-  const { savedId, flash } = useSavedFlash<number>();
   const { mutate: saveManual, isPending: saving } = useMutation({
     mutationFn: async ({ id, draft: saved }: { id: number | null; draft: ManualDraft }) => {
       const input = manualSaveSchema.parse({
@@ -128,7 +148,7 @@ export function ManualManagement() {
       <ListWithPanel
         panelKey={editingId}
         onClose={cancelForm}
-        panelTitle={editingManual ? siteLangText(editingManual.title, i18n.language, `#${editingManual.id}`) : t('sm_manuals_new')}
+        panelTitle={editingManual ? manualLabel(editingManual, i18n.language) : t('sm_manuals_new')}
         panel={isFormOpen ? (
           <ManualForm
             key={editingId ?? 'new'}
@@ -144,18 +164,18 @@ export function ManualManagement() {
           />
         ) : null}
         list={
-      <div className="bg-white border-t border-gray-200">
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="text-left text-[0.7rem] uppercase tracking-wide text-gray-400">
-            <th className="px-4 py-3 font-bold">{t('sm_manuals_table_title')}</th>
-            <th className="px-4 py-3 font-bold">{t('sm_manuals_table_linked')}</th>
-            <th className="px-4 py-3 font-bold">{t('sm_manuals_table_updated')}</th>
-            <th className="px-4 py-3" />
-          </tr>
-        </thead>
-        <tbody>
-          {manuals.map(manual => (
+      <>
+      <Table
+        head={
+          <>
+            <SortableTh column="title" sort={sort} onSort={toggleSort} label={t('sm_manuals_table_title')} />
+            <SortableTh column="linked" sort={sort} onSort={toggleSort} label={t('sm_manuals_table_linked')} />
+            <SortableTh column="updated" sort={sort} onSort={toggleSort} label={t('sm_manuals_table_updated')} />
+            <Th />
+          </>
+        }
+      >
+          {pageRows.map(manual => (
               <tr
                 key={manual.id}
                 className={`${rowHoverClass} ${
@@ -168,35 +188,35 @@ export function ManualManagement() {
                         : ''
                 }`}
               >
-                <td className="px-4 py-3 border-t border-gray-100">
-                  <b>{siteLangText(manual.title, i18n.language, `#${manual.id}`)}</b>
+                <Td className="text-gray-900">
+                  <b>{manualLabel(manual, i18n.language)}</b>
                   {manual.linkedProjectSlugs.length === 0 && (
                     <div className="text-xs font-semibold text-attention-700 mt-0.5">{t('sm_manuals_orphan_note')}</div>
                   )}
                   {!manualHasContent(manual) && (
                     <div className="text-xs font-semibold text-danger-700 mt-0.5">{t('sm_manuals_empty_note')}</div>
                   )}
-                </td>
-                <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-500">
+                </Td>
+                <Td>
                   {manual.linkedProjectSlugs.length > 0
-                    ? manual.linkedProjectSlugs.map(projectLabel).join(', ')
+                    ? manual.linkedProjectSlugs.map(projectLabelOfSlug).join(', ')
                     : t('sm_manuals_orphan_linked_empty')}
-                </td>
-                <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-500">
+                </Td>
+                <Td>
                   {formatDay(manual.updatedAt, i18n.language)}
-                </td>
-                <td className="px-4 py-3 border-t border-gray-100 text-right whitespace-nowrap">
+                </Td>
+                <Td className="text-right whitespace-nowrap">
                   <div className="flex items-center justify-end gap-4">
                     {savedId === manual.id && <SavedNotice />}
                     <IconButton icon={LuPencil} label={t('common_edit')} onClick={() => startEdit(manual)} />
                     <DeleteIconButton onClick={() => setPendingDeleteId(manual.id)} />
                   </div>
-                </td>
+                </Td>
               </tr>
           ))}
-        </tbody>
-      </table>
-      </div>
+      </Table>
+      <Pagination currentPage={currentPage} totalPages={totalPages} onChange={setCurrentPage} label={t('sm_manuals_pagination_label')} />
+      </>
         }
       />
       )}

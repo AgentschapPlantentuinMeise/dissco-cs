@@ -4,7 +4,7 @@ import { PageLoadError } from '../../components/layout/PageLoadError';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Button } from '../../components/ui/Button';
 import { LuMail } from 'react-icons/lu';
-import { localeText } from '../../utility/locale-text';
+import { subjectLabel } from './review-task-label';
 import { ImagePreviewPopup } from '../../components/iiif/ImagePreviewPopup';
 import { ReviewCountSummary } from './ReviewCountSummary';
 import { FeedbackModal } from './FeedbackModal';
@@ -155,11 +155,11 @@ export function Review() {
         )}
 
         {c.load === 'ready' && c.rows.length > 0 && (
-          <div className="bg-white border-t border-gray-200">
+          // White behind the pagination too; the table brings its own top border.
+          <div className="bg-white">
             <ReviewTable
               visibleRows={c.pageRows}
-              sortKey={c.sortKey}
-              sortDir={c.sortDir}
+              sort={c.sort}
               toggleSort={c.toggleSort}
               allVisibleSelected={c.allVisibleSelected}
               toggleSelectAllVisible={c.toggleSelectAllVisible}
@@ -208,7 +208,7 @@ export function Review() {
       {c.previewRow?.subjectRaw && (
         <ImagePreviewPopup
           subject={c.previewRow.subjectRaw}
-          label={localeText(c.previewRow.subject.label, i18n.language) || c.previewRow.id}
+          label={subjectLabel(c.previewRow, i18n.language)}
           onClose={() => c.setPreviewRow(null)}
         />
       )}

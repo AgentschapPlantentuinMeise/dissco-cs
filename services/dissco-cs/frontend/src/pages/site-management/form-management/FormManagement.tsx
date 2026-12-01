@@ -10,14 +10,21 @@ import { ManageLoadError } from '../ManageLoadError';
 import { IconButton } from '../../../components/ui/IconButton';
 import { SavedNotice } from '../../../components/ui/SavedNotice';
 import { rowHoverClass, savedRowClass } from '../../../components/ui/list-styles';
+import { SortableTh, Table, Td, Th } from '../../../components/ui/Table';
+import { useTableRows } from '../../../hooks/use-table-rows';
+import { Pagination } from '../../../components/ui/Pagination';
+import { projectLabel } from '../../../utility/locale-text';
 import { EmptyText } from '../../../components/layout/EmptyText';
 import { LoadingText } from '../../../components/layout/LoadingText';
 import { loadState } from '../../../api/query-state';
-import { siteLangText } from '../../../utility/site-lang-text';
+import { institutionLabel, manualLabel } from '../../../utility/site-lang-text';
 import { MadocProjectAdminLink } from '../../../components/projects/MadocProjectAdminLink';
 import { useFormEditor } from './use-form-editor';
 import { FormProjectCounts } from './FormProjectCounts';
 import { FormEditor } from './FormEditor';
+import { FormDto } from '@dissco-cs/shared-types';
+
+type FormSort = 'form' | 'projects' | 'template' | 'layout' | 'institution' | 'manual';
 
 // Everything a project gets through its form name: one row per form, with its layout, institution
 // and manual. An opened form replaces the list, because the layout editor needs the full width for
@@ -30,6 +37,34 @@ export function FormManagement() {
   const institutions = institutionsQuery.data ?? [];
   const manuals = manualsQuery.data ?? [];
   const forms = editor.formsQuery.data ?? [];
+  const institutionOf = (form: FormDto) => institutions.find(inst => inst.id === form.institutionId);
+  const manualOf = (form: FormDto) => manuals.find(m => m.id === form.manualId);
+  const templateOf = (form: FormDto) => form.projects.find(project => project.id === form.templateProjectId);
+
+  const sortValue: Record<FormSort, (form: FormDto) => string | number | undefined> = {
+    form: form => form.formName,
+    projects: form => form.projects.length,
+    template: form => {
+      const template = templateOf(form);
+      return template && projectLabel(template, i18n.language);
+    },
+    layout: form => t(form.layout ? 'sm_forms_layout_own' : 'sm_forms_layout_default'),
+    institution: form => {
+      const institution = institutionOf(form);
+      return institution && institutionLabel(institution, i18n.language);
+    },
+    manual: form => {
+      const manual = manualOf(form);
+      return manual && manualLabel(manual, i18n.language);
+    },
+  };
+  // A saved form can land on another page of the list, so the list goes to the page it is on.
+  const paged = useTableRows(forms, {
+    initialSort: { key: 'form', dir: 'asc' },
+    valueOf: sortValue,
+    follow: { id: editor.savedFormName, idOf: form => form.formName },
+  });
+  const { sort, toggleSort } = paged;
 
   const state = loadState(editor.formsQuery, institutionsQuery, manualsQuery);
   if (state === 'failed') return <ManageLoadError />;
@@ -55,58 +90,56 @@ export function FormManagement() {
       {forms.length === 0 ? (
         <EmptyText>{t('sm_form_layouts_empty')}</EmptyText>
       ) : (
-        <div className="bg-white border-t border-gray-200 overflow-x-auto">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="text-left text-[0.7rem] uppercase tracking-wide text-gray-400">
-                <th className="px-4 py-3 font-bold">{t('sm_form_layouts_table_form')}</th>
-                <th className="px-4 py-3 font-bold">{t('sm_form_layouts_table_projects')}</th>
-                <th className="px-4 py-3 font-bold">{t('sm_forms_template_label')}</th>
-                <th className="px-4 py-3 font-bold">{t('sm_form_layouts_table_layout')}</th>
-                <th className="px-4 py-3 font-bold">{t('sm_project_institution_label')}</th>
-                <th className="px-4 py-3 font-bold">{t('sm_project_manual_label')}</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody>
-              {forms.map(form => {
-                const institution = institutions.find(inst => inst.id === form.institutionId);
-                const manual = manuals.find(m => m.id === form.manualId);
-                const template = form.projects.find(project => project.id === form.templateProjectId);
+        <Table
+          head={
+            <>
+              <SortableTh column="form" sort={sort} onSort={toggleSort} label={t('sm_form_layouts_table_form')} />
+              <SortableTh column="projects" sort={sort} onSort={toggleSort} label={t('sm_form_layouts_table_projects')} />
+              <SortableTh column="template" sort={sort} onSort={toggleSort} label={t('sm_forms_template_label')} />
+              <SortableTh column="layout" sort={sort} onSort={toggleSort} label={t('sm_form_layouts_table_layout')} />
+              <SortableTh column="institution" sort={sort} onSort={toggleSort} label={t('sm_project_institution_label')} />
+              <SortableTh column="manual" sort={sort} onSort={toggleSort} label={t('sm_project_manual_label')} />
+              <Th />
+            </>
+          }
+        >
+              {paged.pageRows.map(form => {
+                const institution = institutionOf(form);
+                const manual = manualOf(form);
+                const template = templateOf(form);
                 const isSaved = editor.savedFormName === form.formName;
                 return (
                   <tr key={form.formName} className={`${rowHoverClass} ${isSaved ? savedRowClass : ''}`}>
-                    <td className="px-4 py-3 border-t border-gray-100 font-semibold">{form.formName}</td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-500">
+                    <Td className="font-semibold text-gray-900">{form.formName}</Td>
+                    <Td>
                       <FormProjectCounts projects={form.projects} />
-                    </td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm">
+                    </Td>
+                    <Td>
                       {/* Madoc's project page has "Duplicate this project", which picks the right
                           create route itself (tabular projects use another one). */}
                       {template ? <MadocProjectAdminLink project={template} title={t('sm_forms_template_open')} /> : noneText}
-                    </td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm">
+                    </Td>
+                    <Td>
                       {form.layout ? t('sm_forms_layout_own') : <span className="text-gray-400">{t('sm_forms_layout_default')}</span>}
-                    </td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm">
-                      {institution ? siteLangText(institution.name, i18n.language, `#${institution.id}`) : noneText}
-                    </td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm">
-                      {manual ? siteLangText(manual.title, i18n.language, `#${manual.id}`) : noneText}
-                    </td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-right whitespace-nowrap">
+                    </Td>
+                    <Td>
+                      {institution ? institutionLabel(institution, i18n.language) : noneText}
+                    </Td>
+                    <Td>
+                      {manual ? manualLabel(manual, i18n.language) : noneText}
+                    </Td>
+                    <Td className="text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-4">
                         {isSaved && <SavedNotice />}
                         <IconButton icon={LuPencil} label={t('common_edit')} onClick={() => editor.open(form)} />
                       </div>
-                    </td>
+                    </Td>
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
+        </Table>
       )}
+      <Pagination currentPage={paged.currentPage} totalPages={paged.totalPages} onChange={paged.setCurrentPage} label={t('sm_forms_pagination_label')} />
     </div>
   );
 }

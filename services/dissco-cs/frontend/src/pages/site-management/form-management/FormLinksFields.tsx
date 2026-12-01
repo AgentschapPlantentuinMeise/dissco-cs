@@ -4,8 +4,8 @@ import { FormProjectDto, InstitutionDto, ManualSummaryDto } from '@dissco-cs/sha
 import { Select } from '../../../components/ui/Select';
 import { FormField } from '../../../components/ui/FormField';
 import { inputClass } from '../../../components/ui/input-styles';
-import { siteLangText } from '../../../utility/site-lang-text';
-import { localeText } from '../../../utility/locale-text';
+import { institutionLabel, manualLabel } from '../../../utility/site-lang-text';
+import { projectLabel } from '../../../utility/locale-text';
 import { manualHasContent } from '../../../components/manuals/manual-content';
 import { FormDraft } from './use-form-editor';
 
@@ -34,7 +34,7 @@ export function FormLinksFields({ draft, setDraft, projects, institutions, manua
           <option value="">{t('sm_manuals_chip_none')}</option>
           {projects.map(project => (
             <option key={project.id} value={project.id}>
-              {localeText(project.label, i18n.language) || project.slug}
+              {projectLabel(project, i18n.language)}
             </option>
           ))}
         </Select>
@@ -48,7 +48,7 @@ export function FormLinksFields({ draft, setDraft, projects, institutions, manua
           <option value="">{t('sm_project_filter_institution_none')}</option>
           {institutions.map(inst => (
             <option key={inst.id} value={inst.id}>
-              {siteLangText(inst.name, i18n.language, `#${inst.id}`)}
+              {institutionLabel(inst, i18n.language)}
             </option>
           ))}
         </Select>
@@ -64,7 +64,7 @@ export function FormLinksFields({ draft, setDraft, projects, institutions, manua
             const hasContent = manualHasContent(manual);
             return (
               <option key={manual.id} value={manual.id} disabled={!hasContent}>
-                {siteLangText(manual.title, i18n.language, `#${manual.id}`)}
+                {manualLabel(manual, i18n.language)}
                 {!hasContent
                   ? ` — ${t('sm_manuals_empty_note')}`
                   : manual.linkedProjectSlugs.length > 0

@@ -5,12 +5,11 @@ import { withQuery } from '../../api/url';
 import { PageSection, PageSectionTone } from '../../components/layout/PageSection';
 import { CardStat } from '../../components/ui/CardStat';
 import { rowHoverClass } from '../../components/ui/list-styles';
+import { Tag } from '../../components/ui/Tag';
 import { formatTimeAgo } from '../../utility/format-date';
 import { HrefLink } from '../../utility/href-link';
 
 const SHOWN = 5;
-
-const badgeClass = 'text-[0.68rem] font-semibold text-gray-500 bg-gray-100 rounded px-1.5 py-0.5';
 
 // The latest forum questions about this project, at the bottom of its page; each opens in the forum.
 // Only for logged-in users, like the forum itself. Without questions the section is left out.
@@ -35,7 +34,7 @@ export function ProjectForumTopics({ projectSlug, tone }: { projectSlug: string;
             <span className="min-w-0 flex flex-col gap-0.5">
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.92rem] font-medium text-cs-primary">
                 {topic.title}
-                {topic.closedAt && <span className={badgeClass}>{t('forum_closed_badge')}</span>}
+                {topic.closedAt && <Tag>{t('forum_closed_badge')}</Tag>}
               </span>
               <span className="text-[0.78rem] text-gray-500">
                 {topic.authorName} · {formatTimeAgo(topic.lastActivity, i18n.language)}
@@ -45,7 +44,7 @@ export function ProjectForumTopics({ projectSlug, tone }: { projectSlug: string;
               {topic.replyCount > 0 ? (
                 <CardStat value={topic.replyCount} label={t('forum_reply_count', { count: topic.replyCount })} />
               ) : (
-                <span className={badgeClass}>{t('forum_filter_unanswered')}</span>
+                <Tag>{t('forum_filter_unanswered')}</Tag>
               )}
             </span>
           </HrefLink>

@@ -7,7 +7,7 @@ import { projectsApi } from '../../../api/cs-client/projects';
 import { iiifApi } from '../../../api/cs-client/iiif';
 import { Select } from '../../../components/ui/Select';
 import { Button } from '../../../components/ui/Button';
-import { localeText } from '../../../utility/locale-text';
+import { localeText, projectLabel } from '../../../utility/locale-text';
 import { defaultLang } from '../../../utility/site-lang-text';
 import { MadocProjectDto, slugify } from '@dissco-cs/shared-types';
 import { reportActionError } from '../../../api/error-toast';
@@ -116,7 +116,7 @@ export function BulkCreateProjectsSubview({ projects }: { projects: MadocProject
             <option value="">{t('sm_bulk_source_none')}</option>
             {projects.map(project => (
               <option key={project.slug} value={project.slug}>
-                {localeText(project.label, i18n.language) || project.slug}
+                {projectLabel(project, i18n.language)}
               </option>
             ))}
           </Select>

@@ -4,9 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { projectQueries } from '../../../api/queries/projects';
 import { Select } from '../../../components/ui/Select';
 import { useAutoSelectFirstSlug } from './use-auto-select-first-slug';
-import { localeText } from '../../../utility/locale-text';
+import { localeText, projectLabel } from '../../../utility/locale-text';
 import { MadocProjectDto } from '@dissco-cs/shared-types';
 import { rowHoverClass } from '../../../components/ui/list-styles';
+import { Table, Td, Th } from '../../../components/ui/Table';
 import { inputClass } from '../../../components/ui/input-styles';
 import { FormField } from '../../../components/ui/FormField';
 import { loadState } from '../../../api/query-state';
@@ -56,7 +57,7 @@ export function TaskDebugSubview({ projects }: { projects: MadocProjectDto[] }) 
         >
           {projects.map(project => (
             <option key={project.slug} value={project.slug}>
-              {localeText(project.label, i18n.language) || project.slug}
+              {projectLabel(project, i18n.language)}
             </option>
           ))}
         </Select>
@@ -72,23 +73,18 @@ export function TaskDebugSubview({ projects }: { projects: MadocProjectDto[] }) 
             <div><span className="font-semibold">Computed percentage:</span> {data.transcribedPercentage}%</div>
           </div>
 
-          <div className="bg-white border-t border-gray-200">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="text-left text-[0.7rem] uppercase tracking-wide text-gray-400">
-                  <th className="px-4 py-3 font-bold">Manifest</th>
-                  <th className="px-4 py-3 font-bold">Tasks</th>
-                  <th className="px-4 py-3 font-bold">Counts towards %</th>
-                </tr>
-              </thead>
-              <tbody>
+          <Table head={<>
+                  <Th>Manifest</Th>
+                  <Th>Tasks</Th>
+                  <Th>Counts towards %</Th>
+                </>}>
                 {data.manifests.map(manifest => (
                   <tr key={manifest.manifestId} className={`${rowHoverClass} ${manifest.countsAsTranscribed ? 'bg-success-50' : ''}`}>
-                    <td className="px-4 py-3 border-t border-gray-100">
+                    <Td>
                       {localeText(manifest.label, i18n.language) || `#${manifest.manifestId}`}
                       <span className="text-xs text-gray-400 ml-1">#{manifest.manifestId}</span>
-                    </td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm text-gray-600">
+                    </Td>
+                    <Td>
                       {manifest.tasks.length === 0 ? (
                         <span className="text-gray-400">No tasks</span>
                       ) : (
@@ -103,19 +99,17 @@ export function TaskDebugSubview({ projects }: { projects: MadocProjectDto[] }) 
                           ))}
                         </ul>
                       )}
-                    </td>
-                    <td className="px-4 py-3 border-t border-gray-100 text-sm">
+                    </Td>
+                    <Td>
                       {manifest.countsAsTranscribed ? (
                         <span className="text-success-700 font-semibold">Yes</span>
                       ) : (
                         <span className="text-gray-400">No</span>
                       )}
-                    </td>
+                    </Td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </Table>
         </>
       )}
     </div>

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -128,6 +128,35 @@ const rules: ConventionRule[] = [
     name: 'A management form sits in panelClass',
     pattern: /border border-gray-200 rounded-\[10px\] p-6/,
     instead: 'panelClass from components/ui/panel-styles.ts, or <ListWithPanel> for a form beside a list',
+  },
+  {
+    name: 'Every table is built with <Table>, <Th> and <Td>',
+    pattern: /<table\b/,
+    instead: '<Table head={...}> with <Th> and <Td> (components/ui/Table.tsx), so all tables share one look',
+    allowedIn: { 'components/ui/Table.tsx': 'Table itself' },
+  },
+  {
+    name: 'A status pill is a <StatusBadge>',
+    pattern: /rounded-\[12px\]/,
+    instead: '<StatusBadge tone={...}> (components/ui/StatusBadge.tsx), with a small status -> { label, tone } function per kind of task',
+    allowedIn: { 'components/ui/StatusBadge.tsx': 'StatusBadge itself' },
+  },
+  {
+    name: 'A small grey property label is a <Tag>',
+    pattern: /bg-gray-100 rounded px-1\.5 py-0\.5/,
+    instead: '<Tag> (components/ui/Tag.tsx)',
+    allowedIn: { 'components/ui/Tag.tsx': 'Tag itself' },
+  },
+  {
+    name: 'A header that sorts its table is a <SortableTh>',
+    pattern: /aria-sort|<Th\b[^>]*onClick/,
+    instead: '<SortableTh column sort onSort label /> (components/ui/Table.tsx), with nextSort and sortRows from utility/table-sort.ts',
+    allowedIn: { 'components/ui/Table.tsx': 'SortableTh itself' },
+  },
+  {
+    name: 'A table cell takes its text size and colour from <Table>',
+    pattern: /<Td\b[^>]*\btext-(sm|gray-[56]00)\b/,
+    instead: 'nothing: <Table> sets text-sm text-gray-600 once, and cells inherit it; only a cell that differs sets its own class',
   },
   {
     name: 'A save is confirmed with <SavedNotice>',
@@ -400,6 +429,32 @@ const rules: ConventionRule[] = [
       'hooks/use-project-progress.ts': 'builds its own query around a request queue, with only the key taken from the factory',
     },
   },
+  {
+    name: 'A table sorts and pages through one hook',
+    pattern: /\b(nextSort|sortRows)\(/,
+    instead: 'useTableRows (hooks/use-table-rows.ts): sort state, the page reset on a new sort and the paging in one place',
+    allowedIn: {
+      'hooks/use-table-rows.ts': 'the hook itself',
+      'utility/table-sort.ts': 'defines them',
+      'pages/user-dashboard/dashboard-tasks.ts': 'the dashboard keeps its sort in the URL (?sort=&dir=), not in component state',
+      'pages/user-dashboard/use-user-dashboard.ts': 'the dashboard keeps its sort in the URL (?sort=&dir=), not in component state',
+    },
+  },
+  {
+    name: "Site management shows an institution's name or a manual's title through one helper",
+    pattern: /siteLangText\([^)]*`#\$\{/,
+    instead: 'institutionLabel(institution, lang) or manualLabel(manual, lang) (utility/site-lang-text.ts), so a sorted column matches its text',
+    allowedIn: { 'utility/site-lang-text.ts': 'the helpers themselves' },
+  },
+  {
+    name: "A project's name and a review task's subject go through one helper",
+    pattern: /localeText\([\w?.]*\b(project\??|template|subject)\.label/,
+    instead: 'projectLabel(project, lang) (utility/locale-text.ts) or subjectLabel(task, lang) (pages/review/review-task-label.ts), so a sorted or searched column matches its text',
+    allowedIn: {
+      'utility/locale-text.ts': 'projectLabel itself',
+      'pages/review/review-task-label.ts': 'subjectLabel itself',
+    },
+  },
 ];
 
 // A key is in use when it occurs as a quoted string, when it is a plural form (key_one, key_other) of
@@ -439,6 +494,23 @@ describe('frontend conventions', () => {
   it.each(commentRules.map(rule => [rule.name, rule] as const))('%s', (_name, rule) => {
     const violations = findCommentViolations(srcDir, rule);
     expect(violations, violationMessage(rule, violations)).toEqual([]);
+  });
+
+  it('Every table is paged', () => {
+    const notPaged: Record<string, string> = {
+      'components/ui/Table.tsx': 'the Table component itself',
+      'pages/review/ReviewTable.tsx': 'paged in Review.tsx, which holds the page buttons',
+      'pages/user-dashboard/TaskTable.tsx': 'paged in MyTasksSection.tsx, which holds the page buttons',
+      'pages/site-management/project-management/StuckTasksSubview.tsx': 'a diagnostic tool: every row on one page, searchable with Ctrl+F',
+      'pages/site-management/project-management/TaskDebugSubview.tsx': 'a diagnostic tool: every row on one page, searchable with Ctrl+F',
+    };
+    const unpaged = sourceFiles(srcDir)
+      .filter(path => path.endsWith('.tsx'))
+      .map(path => ({ file: relative(srcDir, path).replace(/\\/g, '/'), source: readFileSync(path, 'utf8') }))
+      .filter(({ file, source }) => !(file in notPaged) && /<Table\b/.test(source) && !/<Pagination\b/.test(source))
+      .map(({ file }) => file);
+    const instead = 'useTableRows (hooks/use-table-rows.ts) and a <Pagination> below the table';
+    expect(unpaged, `Every table is paged\nInstead: ${instead}\nFound:\n  ${unpaged.join('\n  ')}`).toEqual([]);
   });
 
   it('Every call to the backend or Madoc has a contract (JSDoc)', () => {

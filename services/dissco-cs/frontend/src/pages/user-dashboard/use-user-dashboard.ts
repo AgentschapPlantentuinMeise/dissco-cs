@@ -11,7 +11,8 @@ import { taskKeys, taskQueries } from '../../api/queries/tasks';
 import { statsQueries } from '../../api/queries/stats';
 import { tasksApi } from '../../api/cs-client/tasks';
 import { useCurrentUser } from '../../hooks/use-current-user';
-import { pageCount, pageSlice, parsePageParam } from '../../utility/paging';
+import { TABLE_PAGE_SIZE, pageCount, pageSlice, parsePageParam } from '../../utility/paging';
+import { nextSort, SortDir, SortState } from '../../utility/table-sort';
 import {
   filterTasks,
   firstContribution,
@@ -19,10 +20,10 @@ import {
   shareOfTotal,
   sortTasks,
   summarizeTasks,
+  TASK_SORT_FIRST_DIR,
   TASK_SORTS,
   TaskSort,
   TaskTab,
-  TASKS_PER_PAGE,
   taskProjectOptions,
   tasksPerInstitution,
 } from './dashboard-tasks';
@@ -69,7 +70,10 @@ export function useUserDashboard() {
   const query = searchParams.get('q') ?? '';
   const projectId = searchParams.get('project') ?? '';
   const sortParam = searchParams.get('sort') as TaskSort | null;
-  const sort: TaskSort = sortParam && TASK_SORTS.includes(sortParam) ? sortParam : 'date';
+  const sortKey: TaskSort = sortParam && TASK_SORTS.includes(sortParam) ? sortParam : 'date';
+  const dirParam = searchParams.get('dir');
+  const sortDir: SortDir = dirParam === 'asc' || dirParam === 'desc' ? dirParam : TASK_SORT_FIRST_DIR[sortKey];
+  const sort: SortState<TaskSort> = { key: sortKey, dir: sortDir };
 
   // Every change but the page itself starts the list again on page 1. Typing in the search box
   // replaces the history entry, so the back button does not step through every letter.
@@ -85,11 +89,24 @@ export function useUserDashboard() {
     );
   };
 
+  // Only what differs from the default goes in the URL: no column for 'date', no direction when it
+  // is the column's first one. Sorting starts the list again on page 1 too.
+  const setSort = (next: SortState<TaskSort>) => {
+    setSearchParams(params => {
+      if (next.key === 'date') params.delete('sort');
+      else params.set('sort', next.key);
+      if (next.dir === TASK_SORT_FIRST_DIR[next.key]) params.delete('dir');
+      else params.set('dir', next.dir);
+      params.delete('page');
+      return params;
+    });
+  };
+
   const userName = user?.name ?? '';
   const summary = summarizeTasks(tasksQuery.data ?? []);
   const tabTasks = tab === 'saved' ? summary.savedTasks : summary.doneTasks;
-  const shownTasks = sortTasks(filterTasks(tabTasks, { query, projectId }, i18n.language, userName), sort, i18n.language, userName);
-  const totalPages = pageCount(shownTasks.length, TASKS_PER_PAGE);
+  const shownTasks = sortTasks(filterTasks(tabTasks, { query, projectId }, i18n.language, userName), sort.key, i18n.language, userName, sort.dir);
+  const totalPages = pageCount(shownTasks.length, TABLE_PAGE_SIZE);
   // Capped on render, not written back: while loading there is one page only.
   const page = Math.min(parsePageParam(searchParams.get('page')), totalPages);
 
@@ -107,8 +124,11 @@ export function useUserDashboard() {
       setProjectId: (value: string) => setParam('project', value),
       projectOptions: taskProjectOptions(summary.contributedTasks, i18n.language),
       sort,
-      setSort: (value: TaskSort) => setParam('sort', value === 'date' ? '' : value),
-      tasks: pageSlice(shownTasks, page, TASKS_PER_PAGE),
+      // A click on a column header.
+      toggleSort: (key: TaskSort) => setSort(nextSort(sort, key, TASK_SORT_FIRST_DIR[key])),
+      // The sort list on a phone, where the headers are hidden: a column in its first direction.
+      setSortColumn: (key: TaskSort) => setSort({ key, dir: TASK_SORT_FIRST_DIR[key] }),
+      tasks: pageSlice(shownTasks, page, TABLE_PAGE_SIZE),
       total: shownTasks.length,
       tabTotal: tabTasks.length,
       page,

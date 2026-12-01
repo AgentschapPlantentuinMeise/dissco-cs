@@ -40,3 +40,6 @@ export function pageOfItem<Item>(items: Item[], isItem: (item: Item) => boolean,
   const index = items.findIndex(isItem);
   return index < 0 ? null : Math.floor(index / pageSize) + 1;
 }
+
+// Rows per page in every table; a card grid pages by whole grid rows instead (usePagedGrid).
+export const TABLE_PAGE_SIZE = 25;
