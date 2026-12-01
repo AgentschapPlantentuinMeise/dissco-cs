@@ -16,11 +16,14 @@ import { formatNumber } from '../../utility/format-number';
 export function About() {
   const { t, i18n } = useTranslation('dissco-cs');
   const { data: siteStats } = useSiteStats();
-  const { getIntro } = useNavItems();
+  const { getIntro, isActive } = useNavItems();
   const platformName = useSiteName();
+  // With the Institutions page switched off, their number is left out: it would count something
+  // the site does not show.
+  const institutionsActive = isActive('institutions');
   // The same queries as the Projects and Institutions pages, so these usually come from the cache.
   const { data: projects } = useQuery(projectQueries.listAll({ published: true }));
-  const { data: institutions } = useQuery(institutionQueries.active());
+  const { data: institutions } = useQuery({ ...institutionQueries.active(), enabled: institutionsActive });
 
   const format = (n: number | undefined) => (n === undefined ? '—' : formatNumber(n, i18n.language));
   const runningProjects = projects?.filter((project: MadocProjectDto) => project.status === 1).length;
@@ -43,7 +46,7 @@ export function About() {
               { value: format(siteStats?.volunteers), label: t('institution_stats_volunteers') },
               { value: format(siteStats?.tasksCompleted), label: t('honour_board_stat_tasks_label') },
               { value: format(runningProjects), label: t('projects_stat_running') },
-              { value: format(institutions?.length), label: t('institutions_stat_count') },
+              ...(institutionsActive ? [{ value: format(institutions?.length), label: t('institutions_stat_count') }] : []),
             ]}
           />
         </div>

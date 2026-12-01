@@ -8,17 +8,21 @@ import { rowHoverClass } from '../../components/ui/list-styles';
 import { Tag } from '../../components/ui/Tag';
 import { formatTimeAgo } from '../../utility/format-date';
 import { HrefLink } from '../../utility/href-link';
+import { useNavItems } from '../../hooks/use-nav-items';
 
 const SHOWN = 5;
 
 // The latest forum questions about this project, at the bottom of its page; each opens in the forum.
-// Only for logged-in users, like the forum itself. Without questions the section is left out.
+// Only for logged-in users, like the forum itself. Without questions, or with the Forum page
+// switched off, the section is left out.
 export function ProjectForumTopics({ projectSlug, tone }: { projectSlug: string; tone: PageSectionTone }) {
   const { t, i18n } = useTranslation('dissco-cs');
+  const { isActive } = useNavItems();
+  const forumActive = isActive('forum');
   // Only this project's topics, latest activity first (the backend sorts).
-  const { data: projectTopics = [] } = useQuery(forumQueries.projectTopics(projectSlug));
+  const { data: projectTopics = [] } = useQuery({ ...forumQueries.projectTopics(projectSlug), enabled: forumActive });
 
-  if (projectTopics.length === 0) {
+  if (!forumActive || projectTopics.length === 0) {
     return null;
   }
 

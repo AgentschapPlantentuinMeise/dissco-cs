@@ -51,7 +51,7 @@ export function FormManagement() {
     layout: form => t(form.layout ? 'sm_forms_layout_own' : 'sm_forms_layout_default'),
     institution: form => {
       const institution = institutionOf(form);
-      return institution && institutionLabel(institution, i18n.language);
+      return institution && institutionLabel(institution, i18n.language, t('sm_institution_inactive'));
     },
     manual: form => {
       const manual = manualOf(form);
@@ -123,7 +123,11 @@ export function FormManagement() {
                       {form.layout ? t('sm_forms_layout_own') : <span className="text-gray-400">{t('sm_forms_layout_default')}</span>}
                     </Td>
                     <Td>
-                      {institution ? institutionLabel(institution, i18n.language) : noneText}
+                      {institution ? (
+                        <span className={institution.isActive ? '' : 'text-gray-400'}>
+                          {institutionLabel(institution, i18n.language, t('sm_institution_inactive'))}
+                        </span>
+                      ) : noneText}
                     </Td>
                     <Td>
                       {manual ? manualLabel(manual, i18n.language) : noneText}

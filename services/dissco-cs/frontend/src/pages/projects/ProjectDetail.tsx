@@ -28,6 +28,7 @@ import { rowHoverClass } from '../../components/ui/list-styles';
 import { ProjectForumTopics } from './ProjectForumTopics';
 import { usePagedGrid } from '../../hooks/use-paged-grid';
 import { useProjectManual } from '../../hooks/use-project-manual';
+import { useNavItems } from '../../hooks/use-nav-items';
 import { Pagination } from '../../components/ui/Pagination';
 import { failedToLoad } from '../../api/query-state';
 import { LoadingText } from '../../components/layout/LoadingText';
@@ -77,7 +78,11 @@ export function ProjectDetail() {
   // The tiles are smaller than project cards, so a page holds more rows.
   const manifestGrid = usePagedGrid(manifests, 3);
 
-  const { data: institution } = useQuery(projectQueries.institution(project?.slug));
+  const { isActive } = useNavItems();
+  const { data: institution } = useQuery({
+    ...projectQueries.institution(project?.slug),
+    enabled: !!project?.slug && isActive('institutions'),
+  });
   const { data: manual } = useProjectManual(project?.slug);
 
   const navigateToFirstCanvas = async (manifestId: number) => {

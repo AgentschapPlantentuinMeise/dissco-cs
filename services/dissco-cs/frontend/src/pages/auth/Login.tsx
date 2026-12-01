@@ -16,6 +16,7 @@ import { authErrorKey } from './auth-error';
 import { FormField } from '../../components/ui/FormField';
 import { FormError } from '../../components/ui/FormError';
 import { useValidatedForm } from '../../hooks/use-validated-form';
+import { useNavItems } from '../../hooks/use-nav-items';
 import { z } from 'zod';
 import { emailSchema } from '@dissco-cs/shared-types';
 
@@ -25,6 +26,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 
 export function Login() {
   const { t } = useTranslation('dissco-cs');
+  const { isActive } = useNavItems();
   const [searchParams] = useSearchParams();
 
   const form = useValidatedForm(loginSchema, { email: '', password: '' });
@@ -122,10 +124,16 @@ export function Login() {
           title={t('login_terms_modal_title')}
           intro={
             <>
-              {t('login_terms_modal_intro')}{' '}
-              <HrefLink href="/contact" className="text-cs-primary" onClick={cancelTerms}>
-                {t('login_terms_modal_contact_link')}
-              </HrefLink>
+              {t('login_terms_modal_intro')}
+              {/* With the Contact page switched off, the link would only lead back to Home. */}
+              {isActive('contact') && (
+                <>
+                  {' '}
+                  <HrefLink href="/contact" className="text-cs-primary" onClick={cancelTerms}>
+                    {t('login_terms_modal_contact_link')}
+                  </HrefLink>
+                </>
+              )}
             </>
           }
           terms={pendingTerms}

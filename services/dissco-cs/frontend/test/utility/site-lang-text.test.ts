@@ -11,6 +11,11 @@ describe('institutionLabel', () => {
     expect(institutionLabel({ id: 7, name: { nl: 'Plantentuin' } }, 'fr')).toBe('Plantentuin');
     expect(institutionLabel({ id: 7, name: {} }, 'nl')).toBe('#7');
   });
+
+  it('marks an inactive institution, and only that one', () => {
+    expect(institutionLabel({ id: 7, name: { nl: 'Plantentuin' }, isActive: false }, 'nl', 'inactief')).toBe('Plantentuin (inactief)');
+    expect(institutionLabel({ id: 7, name: { nl: 'Plantentuin' }, isActive: true }, 'nl', 'inactief')).toBe('Plantentuin');
+  });
 });
 
 describe('manualLabel', () => {

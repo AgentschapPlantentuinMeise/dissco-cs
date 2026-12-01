@@ -513,6 +513,39 @@ describe('frontend conventions', () => {
     expect(unpaged, `Every table is paged\nInstead: ${instead}\nFound:\n  ${unpaged.join('\n  ')}`).toEqual([]);
   });
 
+  // "This project has no manual" is an ordinary answer: a 404 would show as a failed request and a
+  // query error in the browser. A file download (a URL) keeps its 404, the browser handles that.
+  it('A read that may find nothing answers null, not 404', () => {
+    const rule: ConventionRule = {
+      name: 'A read that may find nothing answers null, not 404',
+      pattern: /Returns: \w+Dto(\[\])?; 404 when .*\b(has no|there is none|is not set)\b/,
+      instead: 'answer c.json(null) in the controller, type the cs-client call as `XDto | null` and write "null when ..." in its contract',
+      onlyIn: /^api\/cs-client\//,
+    };
+    const violations = findCommentViolations(srcDir, rule);
+    expect(violations, violationMessage(rule, violations)).toEqual([]);
+  });
+
+  // A page switched off in page management also takes along every block and link that leads to it;
+  // otherwise such a link silently sends the visitor to Home (PageGate).
+  it('A link to a page that can be switched off checks that page', () => {
+    const allowed: Record<string, string> = {
+      'api/': 'backend paths, not links to a page',
+      'App.tsx': 'the routes themselves, each behind its PageGate',
+      'components/layout/nav-config.ts': 'the navigation links, filtered by useNavLinks',
+      'components/layout/ForumNavLink.tsx': 'shown by Navbar only when the Forum page is on',
+      'components/institutions/InstitutionCard.tsx': 'the card itself: whoever shows the cards checks the Institutions page',
+      'pages/institutions/InstitutionDetail.tsx': 'behind the PageGate of the Institutions page',
+    };
+    const unchecked = sourceFiles(srcDir)
+      .map(path => ({ file: relative(srcDir, path).replace(/\\/g, '/'), source: readFileSync(path, 'utf8') }))
+      .filter(({ file }) => !Object.keys(allowed).some(key => (key.endsWith('/') ? file.startsWith(key) : file === key)))
+      .filter(({ source }) => /['"`]\/(institutions|forum|contact|help|about)\b/.test(source) && !source.includes('isActive('))
+      .map(({ file }) => file);
+    const instead = "useNavItems().isActive('<page>'): leave the block or link out when that page is switched off";
+    expect(unchecked, `A link to a page that can be switched off checks that page\nInstead: ${instead}\nFound:\n  ${unchecked.join('\n  ')}`).toEqual([]);
+  });
+
   it('Every call to the backend or Madoc has a contract (JSDoc)', () => {
     const missing = [
       ...findUndocumented(join(srcDir, 'api', 'cs-client'), { members: true }),

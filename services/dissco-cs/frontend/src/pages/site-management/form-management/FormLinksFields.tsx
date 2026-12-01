@@ -48,7 +48,7 @@ export function FormLinksFields({ draft, setDraft, projects, institutions, manua
           <option value="">{t('sm_project_filter_institution_none')}</option>
           {institutions.map(inst => (
             <option key={inst.id} value={inst.id}>
-              {institutionLabel(inst, i18n.language)}
+              {institutionLabel(inst, i18n.language, t('sm_institution_inactive'))}
             </option>
           ))}
         </Select>

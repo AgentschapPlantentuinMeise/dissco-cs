@@ -19,10 +19,18 @@ export function siteLangText(field: Partial<Record<SitePageLang, string>> | unde
  * value its column sorts on (so the order matches the text).
  * @param institution the institution (InstitutionDto)
  * @param lang the site language (i18n.language)
- * Returns: the name in that language, else in any filled language, else "#<id>".
+ * @param inactiveText the word for "inactive" (t('sm_institution_inactive')), added after the name of
+ *   an inactive institution: it is hidden on the public site but can still be linked to a form.
+ * Returns: the name in that language, else in any filled language, else "#<id>"; "Name (inactive)"
+ *   for an inactive institution when inactiveText is given.
  */
-export function institutionLabel(institution: Pick<InstitutionDto, 'id' | 'name'>, lang: string): string {
-  return siteLangText(institution.name, lang, `#${institution.id}`);
+export function institutionLabel(
+  institution: Pick<InstitutionDto, 'id' | 'name'> & { isActive?: boolean },
+  lang: string,
+  inactiveText?: string
+): string {
+  const name = siteLangText(institution.name, lang, `#${institution.id}`);
+  return inactiveText && institution.isActive === false ? `${name} (${inactiveText})` : name;
 }
 
 /**

@@ -56,7 +56,7 @@ export const projectQueries = {
   manual: (projectSlug: string | undefined) =>
     queryOptions({ queryKey: projectKeys.manual(projectSlug), queryFn: () => projectsApi.getManual(projectSlug!), enabled: !!projectSlug, ...STATIC }),
 
-  // A project without a layout answers 404, so data stays undefined and the form follows the model.
+  // A project without a layout answers null, and the form follows the model.
   formLayout: (projectSlug: string | undefined) =>
     queryOptions({
       queryKey: projectKeys.formLayout(projectSlug),

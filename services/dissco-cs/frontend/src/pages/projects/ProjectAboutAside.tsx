@@ -6,11 +6,15 @@ import { HrefLink } from '../../utility/href-link';
 import { siteLangText } from '../../utility/site-lang-text';
 import { urlPath } from '../../api/url';
 import { institutionsApi } from '../../api/cs-client/institutions';
+import { useNavItems } from '../../hooks/use-nav-items';
 
 // The column beside "About this project": the institution behind it, and the manual. The manual
 // button lives only here, next to the text about the project, so the header keeps one action.
-export function ProjectAboutAside({ institution, onOpenManual }: { institution?: InstitutionDto; onOpenManual?: () => void }) {
+export function ProjectAboutAside({ institution: linkedInstitution, onOpenManual }: { institution?: InstitutionDto | null; onOpenManual?: () => void }) {
   const { t, i18n } = useTranslation('dissco-cs');
+  const { isActive } = useNavItems();
+  // With the Institutions page switched off, the institution is left out: its link would lead nowhere.
+  const institution = isActive('institutions') ? linkedInstitution : undefined;
   const name = institution ? siteLangText(institution.name, i18n.language, institution.slug) : '';
   const logoUrl = institution ? institutionsApi.logoUrl(institution) : null;
 

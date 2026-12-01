@@ -52,7 +52,7 @@ export function ProjectsSubview({ projects, manuals, institutions, forms }: {
     form: project => formBySlug.get(project.slug)?.formName,
     institution: project => {
       const institution = institutionOf(project);
-      return institution && institutionLabel(institution, i18n.language);
+      return institution && institutionLabel(institution, i18n.language, t('sm_institution_inactive'));
     },
     manual: project => {
       const manual = manualOf(project);
@@ -89,7 +89,7 @@ export function ProjectsSubview({ projects, manuals, institutions, forms }: {
                   <option value="none">{t('sm_project_filter_institution_none')}</option>
                   {institutions.map(inst => (
                     <option key={inst.id} value={inst.id}>
-                      {institutionLabel(inst, i18n.language)}
+                      {institutionLabel(inst, i18n.language, t('sm_institution_inactive'))}
                     </option>
                   ))}
                 </Select>
@@ -125,7 +125,11 @@ export function ProjectsSubview({ projects, manuals, institutions, forms }: {
                     {form?.formName ?? t('sm_manuals_chip_none')}
                   </Td>
                   <Td className="align-top">
-                    {institution ? institutionLabel(institution, i18n.language) : t('sm_manuals_chip_none')}
+                    {institution ? (
+                      <span className={institution.isActive ? '' : 'text-gray-400'}>
+                        {institutionLabel(institution, i18n.language, t('sm_institution_inactive'))}
+                      </span>
+                    ) : t('sm_manuals_chip_none')}
                   </Td>
                   <Td className="align-top">
                     {linked ? manualLabel(linked, i18n.language) : t('sm_manuals_chip_none')}

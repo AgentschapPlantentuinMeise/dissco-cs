@@ -11,6 +11,7 @@ import { taskKeys, taskQueries } from '../../api/queries/tasks';
 import { statsQueries } from '../../api/queries/stats';
 import { tasksApi } from '../../api/cs-client/tasks';
 import { useCurrentUser } from '../../hooks/use-current-user';
+import { useNavItems } from '../../hooks/use-nav-items';
 import { TABLE_PAGE_SIZE, pageCount, pageSlice, parsePageParam } from '../../utility/paging';
 import { nextSort, SortDir, SortState } from '../../utility/table-sort';
 import {
@@ -55,13 +56,15 @@ export function useUserDashboard() {
   // would only shift one percentage in the opening line.
   const { data: siteStats } = useQuery(statsQueries.site());
 
+  const { isActive } = useNavItems();
+  const institutionsActive = isActive('institutions');
   const { data: unansweredCount = 0 } = useQuery({
     ...forumQueries.counts(),
     select: counts => counts.unanswered,
-    enabled: !!user,
+    enabled: !!user && isActive('forum'),
   });
-  const { data: institutionLinks } = useQuery(projectQueries.institutionLinks());
-  const { data: institutions } = useQuery(institutionQueries.active());
+  const { data: institutionLinks } = useQuery({ ...projectQueries.institutionLinks(), enabled: institutionsActive });
+  const { data: institutions } = useQuery({ ...institutionQueries.active(), enabled: institutionsActive });
 
   const feedbackQuery = useQuery({ ...feedbackQueries.threads(), enabled: !!user });
   const feedbackThreads = feedbackQuery.data ?? [];
@@ -110,6 +113,16 @@ export function useUserDashboard() {
   // Capped on render, not written back: while loading there is one page only.
   const page = Math.min(parsePageParam(searchParams.get('page')), totalPages);
 
+  const helpedCounts = tasksPerInstitution(summary.doneTasks, institutionLinks ?? {});
+  // Only institutions that are still active; a count for one that was switched off is left out.
+  const helpedInstitutions = helpedCounts.flatMap(({ institutionId, count }) => {
+    const institution = institutions?.find(candidate => candidate.id === institutionId);
+    return institution ? [{ institution, count }] : [];
+  });
+  // Left out with the Institutions page switched off, and when every institution the user helped
+  // has been switched off since: the section would then say "no institutions yet", which is untrue.
+  const showInstitutions = institutionsActive && (helpedCounts.length === 0 || !institutions || helpedInstitutions.length > 0);
+
   return {
     user,
     summary,
@@ -140,11 +153,8 @@ export function useUserDashboard() {
       first: firstContribution(summary.contributedTasks),
       doneCount: summary.doneTasks.length,
     },
-    // Only institutions that are still active; a count for one that was switched off is left out.
-    helpedInstitutions: tasksPerInstitution(summary.doneTasks, institutionLinks ?? {}).flatMap(({ institutionId, count }) => {
-      const institution = institutions?.find(candidate => candidate.id === institutionId);
-      return institution ? [{ institution, count }] : [];
-    }),
+    helpedInstitutions,
+    showInstitutions,
     unansweredCount,
     feedback: {
       threads: feedbackThreads,

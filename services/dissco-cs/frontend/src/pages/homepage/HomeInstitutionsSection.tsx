@@ -16,7 +16,7 @@ import { failedToLoad } from '../../api/query-state';
 export function HomeInstitutionsSection() {
   const { t } = useTranslation('dissco-cs');
   const { isActive } = useNavItems();
-  const institutionsQuery = useQuery(institutionQueries.active());
+  const institutionsQuery = useQuery({ ...institutionQueries.active(), enabled: isActive('institutions') });
   const institutions = institutionsQuery.data;
   const failed = failedToLoad(institutionsQuery);
   const [gridRef, columns] = useGridColumnCount<HTMLDivElement>();

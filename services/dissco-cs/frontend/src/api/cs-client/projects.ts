@@ -199,10 +199,10 @@ export const projectsApi = {
    * The form layout of a project: the layout of the project's form name.
    * @param projectSlug the project's slug (MadocProjectDto.slug)
    * Who: logged-in user.
-   * Returns: FormLayoutDto; 404 when the project's form name has no layout, or when the project is
+   * Returns: FormLayoutDto; null when the project's form name has no layout, or when the project is
    *   not known yet (a new project or a renamed model shows up within about a minute).
    */
-  getFormLayout: (projectSlug: string) => csFetch<FormLayoutDto>(urlPath`/projects/${projectSlug}/form-layout`),
+  getFormLayout: (projectSlug: string) => csFetch<FormLayoutDto | null>(urlPath`/projects/${projectSlug}/form-layout`),
 
   // ---- the project's manual ----
 
@@ -211,10 +211,10 @@ export const projectsApi = {
    * attachments per language.
    * @param projectSlug the project's slug
    * Who: anyone.
-   * Returns: ManualDetailDto; 404 when the project has no manual.
+   * Returns: ManualDetailDto; null when the project has no manual.
    */
   getManual: (projectSlug: string) =>
-    csFetch<ManualDetailDto>(withSite(urlPath`/projects/${projectSlug}/manual`)),
+    csFetch<ManualDetailDto | null>(withSite(urlPath`/projects/${projectSlug}/manual`)),
 
   /**
    * Builds the download URL of the manual's attachment in one language -- no request is made.
@@ -231,10 +231,10 @@ export const projectsApi = {
    * The active institution of a project, through the project's form name.
    * @param projectSlug the project's slug
    * Who: anyone.
-   * Returns: InstitutionDto; 404 when there is none, or it is inactive.
+   * Returns: InstitutionDto; null when there is none, or it is inactive.
    */
   getInstitution: (projectSlug: string) =>
-    csFetch<InstitutionDto>(withSite(urlPath`/projects/${projectSlug}/institution`)),
+    csFetch<InstitutionDto | null>(withSite(urlPath`/projects/${projectSlug}/institution`)),
 
   /**
    * Which institution every project belongs to, through the project's form name (the

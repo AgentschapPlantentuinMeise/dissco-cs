@@ -270,6 +270,8 @@ export function projectsController(
   // renamed in Madoc an older copy would still point to the old layout. That label comes from the
   // cached project -> form name list (as for the institution and manual), so opening a task costs
   // no Madoc calls; a renamed model or a new project shows up here within about a minute.
+  // Without a layout the answer is null, not 404: that is an ordinary state, and a 404 would show up
+  // as a failed request in the browser.
   app.get('/:projectId/form-layout', validateParams({ projectId: safeSegment }), async c => {
     const identity = requireUser(c);
     if (identity instanceof Response) {
@@ -278,15 +280,12 @@ export function projectsController(
 
     const form = await getProjectForm(formsRepository, identity.siteId, c.req.valid('param').projectId);
     const layout = form ? toFormLayoutDto(form) : null;
-    if (!layout) {
-      return c.notFound();
-    }
-
     return c.json(layout);
   });
 
   // ---- manual and institution: through the project's form (forms) ----
 
+  // Without a manual or an active institution the answer is null (200), not 404, as for the layout.
   app.get('/:projectId/manual', validateParams({ projectId: safeSegment }), async c => {
     const siteId = await requireSiteId(c);
     if (siteId instanceof Response) {
@@ -294,11 +293,7 @@ export function projectsController(
     }
 
     const manual = await manualOfProject(siteId, c.req.valid('param').projectId);
-    if (!manual) {
-      return c.notFound();
-    }
-
-    return c.json(toManualDetailDto(manual, await manualsRepository.listAttachmentMeta(manual.id)));
+    return c.json(manual ? toManualDetailDto(manual, await manualsRepository.listAttachmentMeta(manual.id)) : null);
   });
 
   app.get('/:projectId/manual/attachment/:lang', validateParams({ projectId: safeSegment, lang: siteLang }), async c => {
@@ -331,11 +326,7 @@ export function projectsController(
 
     const links = await getProjectForm(formsRepository, siteId, c.req.valid('param').projectId);
     const institution = links?.institution_id ? await institutionsRepository.getInstitutionById(siteId, fromBigint(links.institution_id)) : null;
-    if (!institution?.is_active) {
-      return c.notFound();
-    }
-
-    return c.json(toInstitutionDto(institution));
+    return c.json(institution?.is_active ? toInstitutionDto(institution) : null);
   });
 
   return app;

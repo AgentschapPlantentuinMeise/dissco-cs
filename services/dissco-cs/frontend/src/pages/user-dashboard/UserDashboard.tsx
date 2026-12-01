@@ -19,7 +19,7 @@ import { EmptyText } from '../../components/layout/EmptyText';
 export function UserDashboard() {
   const { t, i18n } = useTranslation('dissco-cs');
   const platformName = useSiteName();
-  const { user, summary, share, tasksLoad, list, year, helpedInstitutions, unansweredCount, feedback, release } =
+  const { user, summary, share, tasksLoad, list, year, helpedInstitutions, showInstitutions, unansweredCount, feedback, release } =
     useUserDashboard();
 
   // The route sits behind <AuthGate>, which already sends a visitor without a session to login.
@@ -81,9 +81,18 @@ export function UserDashboard() {
 
       <YourYear months={year.months} first={year.first} doneCount={year.doneCount} />
 
-      <InstitutionsHelped helped={helpedInstitutions}>
-        <ForumCallout count={unansweredCount} />
-      </InstitutionsHelped>
+      {showInstitutions ? (
+        <InstitutionsHelped helped={helpedInstitutions}>
+          <ForumCallout count={unansweredCount} />
+        </InstitutionsHelped>
+      ) : (
+        // Without the institutions, the call to the forum gets a section of its own.
+        unansweredCount > 0 && (
+          <PageSection tone="white">
+            <ForumCallout count={unansweredCount} />
+          </PageSection>
+        )
+      )}
 
       {release.target && (
         <ConfirmDialog
