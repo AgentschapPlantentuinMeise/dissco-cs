@@ -12,10 +12,12 @@ import { nextSort, sortRows, SortState, SortValue } from '../utility/table-sort'
 export function useTableRows<Row, Key extends string, Id>(
   rows: Row[],
   options: {
-    initialSort: SortState<Key>;
+    // NoInfer: the columns come from `valueOf`; inferred from here, Key would be just the one
+    // starting column and every other column would be a type error.
+    initialSort: SortState<NoInfer<Key>>;
     valueOf: Record<Key, (row: Row) => SortValue>;
     // Columns whose first click sorts descending (dates: newest first); the others start ascending.
-    firstDesc?: Key[];
+    firstDesc?: NoInfer<Key>[];
     follow?: { id: Id | null; idOf: (row: Row) => Id };
   },
 ) {
