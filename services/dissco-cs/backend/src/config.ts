@@ -46,6 +46,9 @@ export const appConfig = {
   startupRetryCount: requiredNumber('STARTUP_RETRY_COUNT', 120),
   madocGatewayUrl: process.env.MADOC_GATEWAY_URL ?? 'http://gateway:8080',
   madocServiceJwtPath: process.env.MADOC_SERVICE_JWT_PATH ?? '/app/service-jwt-responses/dissco-cs-api.json',
+    // Madoc's public key (madoc.pub in Madoc's certs folder), to check the signature of every user
+  // token this service receives itself instead of trusting the gateway (see auth/jwt-verify.ts).
+  madocPublicKeyPath: process.env.MADOC_PUBLIC_KEY_PATH ?? '/app/madoc-certs/madoc.pub',
   // Max number of Madoc list pages requested at once when a forwarded call walks every page (all
   // pages are always fetched). Higher is faster but puts more concurrent queries on Madoc's
   // Postgres. This backend's own service-JWT loops stay sequential regardless.

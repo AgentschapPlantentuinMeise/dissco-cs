@@ -10,6 +10,8 @@ import { startClaimExpiry } from './services/claim-expiry.service.js';
 import { MadocDbPools } from './madoc-db/pools.js';
 import { StatsRepository } from './madoc-db/stats.repository.js';
 import { createDisscoCSApp } from './app.js';
+import { madocPublicKey } from './auth/jwt-verify.js';
+import { retryAtStartup } from './infrastructure/startup-retry.js';
 
 export async function bootstrap(): Promise<void> {
   const database = new DisscoCSDatabase();
@@ -47,6 +49,9 @@ export async function bootstrap(): Promise<void> {
 
   try {
     await database.waitUntilReady(appConfig.startupRetryCount, appConfig.startupRetryMs);
+    // Madoc makes its key pair on its first start, possibly after this service started. Without
+    // the key no user token can be checked, so the service does not start rather than trust any.
+    await retryAtStartup(() => madocPublicKey(appConfig.madocPublicKeyPath), appConfig.startupRetryCount, appConfig.startupRetryMs);
 
     if (appConfig.migrate) {
       await database.migrate();

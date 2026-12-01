@@ -1,15 +1,15 @@
-import type { Context } from 'hono';
+import type { Context, MiddlewareHandler } from 'hono';
 
+import { appConfig } from '../config.js';
 import { getSiteIdBySlug } from '../madoc-client/site.js';
 import { getMadocSiteUserRole } from '../madoc-client/users.js';
+import { madocPublicKey, verifyMadocToken } from './jwt-verify.js';
 
-function toBase64(input: string): string {
-  const normalized = input.replace(/-/g, '+').replace(/_/g, '/');
-  const padding = normalized.length % 4;
-  if (padding === 0) {
-    return normalized;
+declare module 'hono' {
+  interface ContextVariableMap {
+    // Only set when the request's token has a valid Madoc signature (see verifiedJwt).
+    madocJwtPayload: Record<string, unknown>;
   }
-  return normalized + '='.repeat(4 - padding);
 }
 
 // The caller's raw Madoc JWT, for forwarding user-initiated calls to Madoc as that same user.
@@ -32,28 +32,24 @@ export function requestBearerToken(context: Context): string | undefined {
   return authorization.trim();
 }
 
-export function jwtPayloadFromRequest(context: Context): Record<string, unknown> | null {
-  const token = requestBearerToken(context);
-  if (!token) {
-    return null;
-  }
-
-  const parts = token.split('.');
-  if (parts.length < 2 || !parts[1]) {
-    return null;
-  }
-
-  try {
-    const decoded = Buffer.from(toBase64(parts[1]), 'base64').toString('utf-8');
-    const parsed = JSON.parse(decoded);
-    if (parsed && typeof parsed === 'object') {
-      return parsed as Record<string, unknown>;
+// Checks the token's signature once per request, before any route. The gateway checks it too, but
+// not on its public paths (the allowlist in gateway/conf.d/services/dissco-cs-api.conf), and there
+// a self-made token with the site.admin scope would otherwise pass requireSiteAdmin. An invalid or
+// expired token counts as no token: a visitor then sees the public version, and a guard answers 401.
+export const verifiedJwt: MiddlewareHandler = async (c, next) => {
+  const token = requestBearerToken(c);
+  if (token) {
+    const payload = await verifyMadocToken(token, await madocPublicKey(appConfig.madocPublicKeyPath));
+    if (payload) {
+      c.set('madocJwtPayload', payload);
     }
-  } catch {
-    return null;
   }
+  await next();
+};
 
-  return null;
+// The payload of the request's token, only when verifiedJwt found its signature valid.
+export function jwtPayloadFromRequest(context: Context): Record<string, unknown> | null {
+  return context.get('madocJwtPayload') ?? null;
 }
 
 export type MadocUserIdentity = {

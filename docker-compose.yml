@@ -221,6 +221,9 @@ services:
     volumes:
       - ./var/jwt:/app/service-jwt-responses
       - ./var/files/dissco-cs:/app/files
+      # Only Madoc's public key, to check the signature of user tokens; never the folder, which
+      # also holds madoc.key, the private key Madoc signs every token with.
+      - ./var/certs/madoc.pub:/app/madoc-certs/madoc.pub:ro
     links:
       - shared-postgres
 

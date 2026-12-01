@@ -3,6 +3,7 @@ import { Pool } from 'pg';
 import { appConfig } from '../config.js';
 import { runMigrations } from './migrations.js';
 import { FileStore } from '../infrastructure/file-store.js';
+import { retryAtStartup } from '../infrastructure/startup-retry.js';
 import { AnnouncementsRepository } from '../repositories/announcements.repository.js';
 import { AppLogRepository } from '../repositories/app-log.repository.js';
 import { ForumRepository } from '../repositories/forum.repository.js';
@@ -80,19 +81,7 @@ export class DisscoCSDatabase {
   }
 
   async waitUntilReady(retries: number, retryDelayMs: number): Promise<void> {
-    let lastError: unknown;
-
-    for (let attempt = 1; attempt <= retries; attempt++) {
-      try {
-        await this.pool.query('SELECT 1');
-        return;
-      } catch (error) {
-        lastError = error;
-        await new Promise(resolve => setTimeout(resolve, retryDelayMs));
-      }
-    }
-
-    throw lastError instanceof Error ? lastError : new Error('Database connection failed');
+    await retryAtStartup(() => this.pool.query('SELECT 1'), retries, retryDelayMs);
   }
 
   async migrate(): Promise<void> {

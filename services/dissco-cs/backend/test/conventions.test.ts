@@ -119,6 +119,13 @@ const rules: ConventionRule[] = [
     allowedIn: { 'infrastructure/file-store.ts': 'FileStore itself' },
   },
   {
+    // A token read without checking its signature can be made up by anyone (see verifiedJwt).
+    name: 'Only auth/ reads a user token, and only after checking its signature',
+    pattern: /from ['"]jose['"]|\.split\(['"]\.['"]\)|base64['"]\)\.toString/,
+    instead: 'requestMadocUserIdentity / requireUser / requireSiteAdmin from auth/auth.ts',
+    allowedIn: { 'auth/jwt-verify.ts': 'the signature check itself' },
+  },
+  {
     name: 'No silently swallowed errors',
     pattern: /\.catch\(\(\) => \{\s*\}\)|catch\s*(\(\w*\))?\s*\{\s*\}/,
     instead: 'let the error through, or handle it visibly',

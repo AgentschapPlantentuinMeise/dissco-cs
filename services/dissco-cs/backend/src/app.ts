@@ -7,6 +7,7 @@ import { DisscoCSDatabase } from './database/database.js';
 import { HonourBoardRepository } from './madoc-db/honour-board.repository.js';
 import { HonourBoardQuarterLoader } from './madoc-db/honour-board.loader.js';
 import { StatsRepository } from './madoc-db/stats.repository.js';
+import { verifiedJwt } from './auth/auth.js';
 import { requestLog } from './infrastructure/request-log.js';
 import { errorResponse } from './infrastructure/error-response.js';
 import { announcementsController } from './controllers/announcements.controller.js';
@@ -43,6 +44,7 @@ export function createDisscoCSApp(
   // Logging and errors (see infrastructure/request-log.ts): every request is logged once, every
   // uncaught error becomes a JSON error answer here (see error-response.ts) and a 5xx is stored by
   // the middleware -- controllers only catch errors when they answer something else.
+  app.use('/api/dissco-cs/*', verifiedJwt);
   app.use('/api/dissco-cs/*', requestLog(database.appLog));
   app.onError(errorResponse);
   app.notFound(c => c.json({ error: 'Not Found' }, 404));

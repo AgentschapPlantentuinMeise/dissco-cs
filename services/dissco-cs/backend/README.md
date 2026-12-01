@@ -37,14 +37,19 @@ Of via de volledige stack: `docker compose up -d --build citizen-science-api`.
 | `POSTGRES_HOST` / `_PORT` / `_USER` / `_PASSWORD` / `_DB` / `_SCHEMA` | Verbinding met het eigen `citizen_science`-schema in shared-postgres | zie `docker-compose.yml` |
 | `MADOC_GATEWAY_URL` | Basis-URL om Madoc's eigen API te bereiken (voor verrijking) | `http://gateway:8080` |
 | `MADOC_SERVICE_JWT_PATH` | Pad naar het door madoc-ts ondertekende service-token | `/app/service-jwt-responses/citizen-science-api.json` |
+| `MADOC_PUBLIC_KEY_PATH` | Pad naar Madoc's publieke sleutel, om de handtekening van gebruikerstokens te controleren | `/app/madoc-certs/madoc.pub` |
 | `MADOC_PAGE_CONCURRENCY` | Max. aantal Madoc-lijstpagina's dat tegelijk wordt opgevraagd bij het overlopen van een lange lijst (alle pagina's worden altijd opgehaald). Hoger is sneller, maar zet meer gelijktijdige queries op Madoc's Postgres | `6` |
 
 ## Authenticatie
 
-De gateway valideert JWT's al (`auth_request /_validate_jwt`) voor elk verzoek op
-`/api/citizen-science/*` — deze service decodeert enkel de payload (`src/jwt.ts`), zonder de
-handtekening opnieuw te verifiëren (vertrouwt op de gateway, zelfde patroon als
-`config-service/src/jwt.ts`).
+De backend controleert zelf de handtekening van elk gebruikerstoken (`verifiedJwt` in
+`src/auth/auth.ts`, met `src/auth/jwt-verify.ts`): dezelfde controle als Madoc's eigen auth-server
+(RS256, Madoc's publieke sleutel `madoc.pub`). De gateway controleert ook (`auth_request
+/_validate_jwt`), maar niet op zijn publieke paden; de backend vertrouwt daar dus niet op. Een
+ongeldig of vervallen token telt als "niet ingelogd". In Docker wordt enkel `madoc.pub` gemount,
+nooit de map met Madoc's privésleutel; maakt Madoc ooit een nieuw sleutelpaar, herstart dan
+`dissco-cs-api`. Bij een nieuwe installatie: start madoc-ts vóór `dissco-cs-api`, anders maakt
+Docker van `var/certs/madoc.pub` een lege map.
 
 - **Gewone gebruikers-JWT** (van de browser, cookie `madoc/{slug}`): `requestMadocUserIdentity()`
   geeft `{ userId, siteId, name }` terug, gebruikt om auteurschap server-side af te leiden — nooit
