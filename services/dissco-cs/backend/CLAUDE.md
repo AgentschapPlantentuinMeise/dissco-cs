@@ -17,7 +17,7 @@ Elke nieuwe tabel in `backend/src/database/migrations.ts` valt onder een van dez
 
 - **Inhoud van gebruikers** (forum, feedback): `author_user_id` + `author_name` en `created_at`. De auteur hoort bij de inhoud en wordt getoond, daarom staat de naam er ook bij.
 - **Losse items van beheerders, met een eigen id** (announcements, institutions, manuals): `created_at`, `created_by`, `updated_at`, `updated_by`.
-- **Vaste instellingen van beheerders, zonder eigen id** (nav_items, site_theme, site_images, home_steps, manual_attachments, koppeltabellen): `updated_at`, `updated_by`. De sleutel ligt vast en een rij wordt overschreven, dus "aangemaakt door" zegt niets.
+- **Vaste instellingen van beheerders, zonder eigen id** (site_settings, nav_items, site_images, manual_attachments, koppeltabellen): `updated_at`, `updated_by`. De sleutel ligt vast en een rij wordt overschreven, dus "aangemaakt door" zegt niets.
 - **Technische tabellen** (app_log, forum_read_state): geen wie-velden. Ze houden geen beheerdersactie bij.
 
 Voor `created_by` en `updated_by`:

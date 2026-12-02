@@ -1,10 +1,10 @@
 import { Hono } from 'hono';
 import { setHomeStepsSchema } from '@dissco-cs/shared-types';
-import { HomeStepsRepository, toHomeStepDto } from '../repositories/home-steps.repository.js';
+import { SiteSettingsRepository, toHomeStepDto } from '../repositories/site-settings.repository.js';
 import { requireSiteAdmin, requireSiteId } from '../auth/auth.js';
 import { validateJson } from '../infrastructure/validate-json.js';
 
-export function homeStepsController(homeStepsRepository: HomeStepsRepository): Hono {
+export function homeStepsController(siteSettingsRepository: SiteSettingsRepository): Hono {
   const app = new Hono();
 
   app.get('/', async c => {
@@ -13,7 +13,7 @@ export function homeStepsController(homeStepsRepository: HomeStepsRepository): H
       return siteId;
     }
 
-    const steps = await homeStepsRepository.list(siteId);
+    const steps = await siteSettingsRepository.getHomeSteps(siteId);
     return c.json({ steps: steps.map(toHomeStepDto) });
   });
 
@@ -26,7 +26,7 @@ export function homeStepsController(homeStepsRepository: HomeStepsRepository): H
       return identity;
     }
 
-    await homeStepsRepository.replace(identity.siteId, identity.userId, c.req.valid('json').steps);
+    await siteSettingsRepository.setHomeSteps(identity.siteId, identity.userId, c.req.valid('json').steps);
     return c.body(null, 204);
   });
 

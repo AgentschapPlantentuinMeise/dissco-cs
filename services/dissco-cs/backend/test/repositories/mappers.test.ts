@@ -6,11 +6,9 @@ import { toForumReplyDto, toForumTopicDto } from '../../src/repositories/forum.r
 import { toInstitutionDto } from '../../src/repositories/institutions.repository.js';
 import { toManualDetailDto, toManualDto, toManualSummaryDto } from '../../src/repositories/manuals.repository.js';
 import { toNavItemContactEmailDto, toNavItemDto } from '../../src/repositories/nav-items.repository.js';
-import { toSiteColors, toSiteThemeDto } from '../../src/repositories/site-theme.repository.js';
 import { toSiteImageDto } from '../../src/repositories/site-images.repository.js';
-import { toHomeStepDto } from '../../src/repositories/home-steps.repository.js';
 import { toUserProfileDto } from '../../src/repositories/user-profile.repository.js';
-import { toHonourBoardSettingsDto } from '../../src/repositories/site-settings.repository.js';
+import { toHomeStepDto, toHonourBoardSettingsDto, toSiteColors, toSiteThemeDto } from '../../src/repositories/site-settings.repository.js';
 import { toHonourBoardQuarterRecord } from '../../src/repositories/honour-board-quarters.repository.js';
 import { toFormLayoutDto, toStoredFormDto } from '../../src/repositories/forms.repository.js';
 

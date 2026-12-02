@@ -214,6 +214,14 @@ describe('backend conventions', () => {
     expect(missing, `Madoc's public project route is read through fetchSiteProject\nInstead: ${instead}\nFound:\n  ${missing.join('\n  ')}`).toEqual([]);
   });
 
+  it('A setting with one value per site is a column in site_settings, not a table of its own', () => {
+    const migrations = readFileSync(join(srcDir, 'database', 'migrations.ts'), 'utf8');
+    const tables = [...migrations.matchAll(/CREATE TABLE IF NOT EXISTS \$\{schemaRef\}\.(\w+) \(\s*site_id INTEGER PRIMARY KEY/g)].map(match => match[1]);
+    const extra = tables.filter(table => table !== 'site_settings');
+    const instead = 'add a column to site_settings, and a repository that reads and writes only its own columns';
+    expect(extra, `A setting with one value per site is a column in site_settings\nInstead: ${instead}\nFound:\n  ${extra.join('\n  ')}`).toEqual([]);
+  });
+
   // pg returns a BIGSERIAL or BIGINT column as text ("5"), whatever the row type says, so an id
   // compared with === in the frontend never matches. The columns are read from the migrations, so a
   // new table is covered without changing this test.

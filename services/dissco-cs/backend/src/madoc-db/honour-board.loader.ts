@@ -26,7 +26,7 @@ export class HonourBoardQuarterLoader {
   // cachedOnly: the counts from the cache when there are any, without starting a recalculation.
   async load(siteId: number, quarter: HonourBoardQuarterKey, cachedOnly = false): Promise<LoadedQuarter> {
     const [settingsRow, quarterRow] = await Promise.all([
-      this.siteSettingsRepository.get(siteId),
+      this.siteSettingsRepository.getHonourBoard(siteId),
       this.quartersRepository.get(siteId, quarter),
     ]);
     const settings = toHonourBoardSettingsDto(settingsRow);

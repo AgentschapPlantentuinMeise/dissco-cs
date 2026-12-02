@@ -224,20 +224,6 @@ export async function runMigrations(pool: Pool, schemaRef: string): Promise<void
       ON ${schemaRef}.feedback_messages (thread_id, created_at ASC)
     `);
 
-    // One row per site that set its own palette. NULL colors = the frontend's default colors.
-    await client.query(`
-      CREATE TABLE IF NOT EXISTS ${schemaRef}.site_theme (
-        site_id INTEGER PRIMARY KEY,
-        primary_color TEXT,
-        secondary_color TEXT,
-        accent_color TEXT,
-        dark_color TEXT,
-        tertiary_color TEXT,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        updated_by INTEGER NOT NULL
-      )
-    `);
-
     // The images a site admin sets in page management (SITE_IMAGE_KEYS): the navbar logo and the
     // photo in a page's header. Kept here instead of in nav_items: that list loads on every page,
     // and every visitor would download every image with it.
@@ -251,17 +237,6 @@ export async function runMigrations(pool: Pool, schemaRef: string): Promise<void
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_by INTEGER NOT NULL,
         PRIMARY KEY (site_id, image_key)
-      )
-    `);
-
-    
-    // "How it works" on Home: one list per site, saved as a whole (HomeStepDto[] as JSON).
-    await client.query(`
-      CREATE TABLE IF NOT EXISTS ${schemaRef}.home_steps (
-        site_id INTEGER PRIMARY KEY,
-        steps JSONB NOT NULL DEFAULT '[]'::jsonb,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        updated_by INTEGER NOT NULL
       )
     `);
 
@@ -279,12 +254,20 @@ export async function runMigrations(pool: Pool, schemaRef: string): Promise<void
     `);
 
     // One row per site that set something of its own, a plain column per setting. A new site setting
-    // becomes a column here (ADD COLUMN IF NOT EXISTS), not a table of its own.
+    // becomes a column here, not a table of its own. Each write sets only its own columns.
+    // - The colors: NULL = the frontend's default colors; set and cleared together.
+    // - home_steps: "How it works" on Home, one list saved as a whole (HomeStepDto[] as JSON).
     await client.query(`
       CREATE TABLE IF NOT EXISTS ${schemaRef}.site_settings (
         site_id INTEGER PRIMARY KEY,
         honour_board_mode TEXT NOT NULL DEFAULT 'prize',
         honour_board_threshold INTEGER NOT NULL DEFAULT ${HONOUR_BOARD_DEFAULT_THRESHOLD},
+        primary_color TEXT,
+        secondary_color TEXT,
+        accent_color TEXT,
+        dark_color TEXT,
+        tertiary_color TEXT,
+        home_steps JSONB NOT NULL DEFAULT '[]'::jsonb,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_by INTEGER NOT NULL
       )

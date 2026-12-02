@@ -3,7 +3,7 @@ import type { QuarterCount } from '../../logic/honour-board.logic.js';
 import type { InstitutionCounts, SiteTaskTotals } from '../../madoc-db/stats.repository.js';
 import type { ProjectFormNames } from '../../services/forms.service.js';
 import type { NavItemRow } from '../../repositories/nav-items.repository.js';
-import type { SiteThemeRow } from '../../repositories/site-theme.repository.js';
+import type { SiteSettingsRow } from '../../repositories/site-settings.repository.js';
 import { SiteCache } from './site-cache.js';
 
 // Every cache of the backend, with how long an entry stays fresh and why. Values are the same for
@@ -48,5 +48,5 @@ export const caches = {
   // Our own tables, only changed through our own admin routes: those writes clear the site's entry
   // (in the repository, after the write), so the admin who just saved sees the change at once.
   navItems: new SiteCache<NavItemRow[]>('nav-items', { untilChanged: true }),
-  siteTheme: new SiteCache<SiteThemeRow | null>('site-theme', { untilChanged: true }),
+  siteTheme: new SiteCache<SiteSettingsRow | null>('site-theme', { untilChanged: true }),
 };

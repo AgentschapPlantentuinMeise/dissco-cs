@@ -11,9 +11,7 @@ import { InstitutionsRepository } from '../repositories/institutions.repository.
 import { ManualsRepository } from '../repositories/manuals.repository.js';
 import { FeedbackRepository } from '../repositories/feedback.repository.js';
 import { NavItemsRepository } from '../repositories/nav-items.repository.js';
-import { SiteThemeRepository } from '../repositories/site-theme.repository.js';
 import { SiteImagesRepository } from '../repositories/site-images.repository.js';
-import { HomeStepsRepository } from '../repositories/home-steps.repository.js';
 import { UserProfileRepository } from '../repositories/user-profile.repository.js';
 import { SiteSettingsRepository } from '../repositories/site-settings.repository.js';
 import { HonourBoardQuartersRepository } from '../repositories/honour-board-quarters.repository.js';
@@ -28,9 +26,7 @@ export class DisscoCSDatabase {
   readonly manuals: ManualsRepository;
   readonly feedback: FeedbackRepository;
   readonly appLog: AppLogRepository;
-  readonly siteTheme: SiteThemeRepository;
   readonly siteImages: SiteImagesRepository;
-  readonly homeSteps: HomeStepsRepository;
   readonly userProfile: UserProfileRepository;
   readonly siteSettings: SiteSettingsRepository;
   readonly honourBoardQuarters: HonourBoardQuartersRepository;
@@ -67,9 +63,7 @@ export class DisscoCSDatabase {
     this.institutions = new InstitutionsRepository(this.pool, this.schemaRef, this.files);
     this.feedback = new FeedbackRepository(this.pool, this.schemaRef);
     this.appLog = new AppLogRepository(this.pool, this.schemaRef);
-    this.siteTheme = new SiteThemeRepository(this.pool, this.schemaRef);
     this.siteImages = new SiteImagesRepository(this.pool, this.schemaRef, this.files);
-    this.homeSteps = new HomeStepsRepository(this.pool, this.schemaRef);
     this.userProfile = new UserProfileRepository(this.pool, this.schemaRef);
     this.siteSettings = new SiteSettingsRepository(this.pool, this.schemaRef);
     this.honourBoardQuarters = new HonourBoardQuartersRepository(this.pool, this.schemaRef);

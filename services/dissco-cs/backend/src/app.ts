@@ -55,9 +55,9 @@ export function createDisscoCSApp(
   app.route('/api/dissco-cs/forum', forumController(database.forum));
   app.route('/api/dissco-cs/nav-items', navItemsController(database.navItems));
   app.route('/api/dissco-cs/contact', contactController(database.navItems));
-  app.route('/api/dissco-cs/site-theme', siteThemeController(database.siteTheme));
+  app.route('/api/dissco-cs/site-theme', siteThemeController(database.siteSettings));
   app.route('/api/dissco-cs/site-images', siteImagesController(database.siteImages));
-  app.route('/api/dissco-cs/home-steps', homeStepsController(database.homeSteps));
+  app.route('/api/dissco-cs/home-steps', homeStepsController(database.siteSettings));
   app.route('/api/dissco-cs/announcements', announcementsController(database.announcements));
   app.route('/api/dissco-cs/institutions', institutionsController(database.institutions, database.forms));
   app.route('/api/dissco-cs/stats', statsController(database.institutions, database.forms, statsRepository, quarterLoader));

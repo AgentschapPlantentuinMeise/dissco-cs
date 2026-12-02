@@ -15,7 +15,7 @@ export function siteSettingsController(siteSettingsRepository: SiteSettingsRepos
       return identity;
     }
 
-    return c.json(toHonourBoardSettingsDto(await siteSettingsRepository.get(identity.siteId)));
+    return c.json(toHonourBoardSettingsDto(await siteSettingsRepository.getHonourBoard(identity.siteId)));
   });
 
   app.put('/honour-board', validateJson(honourBoardSettingsSchema), async c => {
