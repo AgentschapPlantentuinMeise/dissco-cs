@@ -31,6 +31,15 @@ describe('shrinkImage', () => {
     expect([meta.width, meta.height]).toEqual([120, 60]);
   });
 
+  it('makes an icon a 192 px PNG square, padding a wide image with transparency', async () => {
+    const result = await shrinkImage(await png(400, 100), 'icon');
+    const meta = await sharp(result.buffer).metadata();
+    expect(result.mimeType).toBe('image/png');
+    expect(meta.format).toBe('png');
+    expect([meta.width, meta.height]).toEqual([192, 192]);
+    expect(meta.hasAlpha).toBe(true);
+  });
+
   it('keeps transparency', async () => {
     const meta = await sharp((await shrinkImage(await png(200, 200, true), 'logo')).buffer).metadata();
     expect(meta.hasAlpha).toBe(true);

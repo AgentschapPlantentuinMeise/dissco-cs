@@ -8,20 +8,33 @@ const SHRINK = {
   photo: { maxSide: 2000, quality: 80 },
 } as const;
 
-export type ImageKind = keyof typeof SHRINK;
+// The browser-tab icon is also a phone's home-screen icon (apple-touch-icon), which wants a square
+// PNG: iOS ignores WebP there. 192 px is the largest size browsers ask for.
+const ICON_SIDE = 192;
+
+export type ImageKind = keyof typeof SHRINK | 'icon';
 
 /**
- * An uploaded image made to fit its use, as WebP. Never enlarged; transparency is kept; a phone
- * photo is turned upright using its EXIF orientation, and the EXIF data itself (GPS included) is
- * dropped.
+ * An uploaded image made to fit its use. A phone photo is turned upright using its EXIF
+ * orientation, and the EXIF data itself (GPS included) is dropped; transparency is kept.
  * @param buffer the uploaded JPEG, PNG or WebP, already checked by checkUpload/readUpload
- * @param kind 'logo' (fits within 800 × 800 px) or 'photo' (fits within 2000 × 2000 px)
- * Returns: the new file as { mimeType: 'image/webp', buffer }.
+ * @param kind 'logo' (fits within 800 × 800 px) or 'photo' (fits within 2000 × 2000 px), both
+ *   WebP and never enlarged; or 'icon': exactly 192 × 192 px as PNG, a non-square image centred
+ *   on a transparent square instead of cropped.
+ * Returns: the new file as { mimeType, buffer }.
  */
 export async function shrinkImage(buffer: Buffer, kind: ImageKind): Promise<{ mimeType: string; buffer: Buffer }> {
+  const image = sharp(buffer).rotate();
+  if (kind === 'icon') {
+    const icon = await image
+      .resize({ width: ICON_SIDE, height: ICON_SIDE, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png()
+      .toBuffer();
+    return { mimeType: 'image/png', buffer: icon };
+  }
+
   const { maxSide, quality } = SHRINK[kind];
-  const shrunk = await sharp(buffer)
-    .rotate()
+  const shrunk = await image
     .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true })
     .webp({ quality })
     .toBuffer();

@@ -8,6 +8,9 @@ import { Button } from '../../../components/ui/Button';
 import { DeleteIconButton } from '../../../components/ui/DeleteIconButton';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { SaveButton } from '../../../components/ui/SaveButton';
+import { CancelButton } from '../../../components/ui/CancelButton';
+import { IconButton } from '../../../components/ui/IconButton';
+import { LuPencil } from 'react-icons/lu';
 import { SavedNotice } from '../../../components/ui/SavedNotice';
 import { PageHeader } from '../../../components/layout/PageHeader';
 import { PageBody } from '../../../components/layout/PageBody';
@@ -16,9 +19,12 @@ import { failedToLoad } from '../../../api/query-state';
 import { rowHoverClass } from '../../../components/ui/list-styles';
 import { inputClass } from '../../../components/ui/input-styles';
 import { FieldErrorText } from '../../../components/ui/FormField';
+import { useSiteName } from '../../../hooks/use-site-name';
+import { currentInitialIcon } from '../../../utility/site-icon';
 
 const LABEL_KEY: Record<SiteImageKey, string> = {
   logo: 'sm_site_images_logo',
+  icon: 'sm_site_images_icon',
   home: 'sm_site_images_page_home',
   institutions: 'nav_institutions',
   about: 'sm_pages_page_about',
@@ -26,7 +32,7 @@ const LABEL_KEY: Record<SiteImageKey, string> = {
 
 const HEADER_PHOTO_KEYS: SiteImageKey[] = ['home', 'institutions', 'about'];
 
-// The site's logo (navbar and footer) and the photo in the header of Home, Institutions and
+// The site's logo (navbar and footer), its browser-tab icon, and the photo in the header of Home, Institutions and
 // About: choose, replace or remove each image, and the credit of a photo.
 export function SiteImages() {
   const { t } = useTranslation('dissco-cs');
@@ -50,6 +56,7 @@ export function SiteImages() {
 
       <ul className="list-none m-0 p-0 bg-surface border-t border-line divide-y divide-line-subtle">
         <SiteImageRow imageKey="logo" image={imageFor('logo')} hint={t('sm_site_images_logo_hint')} />
+        <SiteImageRow imageKey="icon" image={imageFor('icon')} hint={t('sm_site_images_icon_hint')} />
       </ul>
 
       <h3 className="text-base font-semibold text-strong mt-6 mb-1">{t('sm_site_images_photos_title')}</h3>
@@ -71,8 +78,11 @@ function SiteImageRow({ imageKey, image, hint }: { imageKey: SiteImageKey; image
   const [draftCredit, setDraftCredit] = useState(image?.credit ?? '');
   const [invalidFile, setInvalidFile] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [editingCredit, setEditingCredit] = useState(false);
   const onWritten = () => queryClient.invalidateQueries({ queryKey: siteImageKeys.all });
   const isLogo = imageKey === 'logo';
+  const isIcon = imageKey === 'icon';
+  const siteName = useSiteName();
 
   // Follows the saved credit (after a save, or a delete that clears it), not every keystroke.
   useEffect(() => setDraftCredit(image?.credit ?? ''), [image?.credit]);
@@ -85,8 +95,16 @@ function SiteImageRow({ imageKey, image, hint }: { imageKey: SiteImageKey; image
 
   const { mutate: saveCredit, isPending: savingCredit, isSuccess: creditSaved } = useMutation({
     mutationFn: () => siteImagesApi.setCredit(imageKey, draftCredit),
-    onSuccess: onWritten,
+    onSuccess: () => {
+      setEditingCredit(false);
+      return onWritten();
+    },
   });
+
+  const cancelCredit = () => {
+    setDraftCredit(image?.credit ?? '');
+    setEditingCredit(false);
+  };
 
   const { mutate: deleteFile } = useMutation({
     mutationFn: () => siteImagesApi.deleteFile(imageKey),
@@ -103,34 +121,42 @@ function SiteImageRow({ imageKey, image, hint }: { imageKey: SiteImageKey; image
   };
 
   const label = t(LABEL_KEY[imageKey]);
-  // A logo is shown whole on white, like in the navbar; a photo fills its box, like in the header.
+  // A logo is shown whole on white, like in the navbar; an icon as the square it is in a browser
+  // tab; a photo fills its box, like in the header.
   const previewClass = isLogo
     ? 'w-40 h-[60px] bg-surface border border-line bg-contain bg-no-repeat bg-center bg-origin-content p-2'
-    : 'w-40 h-[90px] bg-cs-primary/10 bg-cover bg-center';
+    : isIcon
+      ? 'w-[60px] h-[60px] bg-contain bg-no-repeat bg-center'
+      : 'w-40 h-[90px] bg-cs-primary/10 bg-cover bg-center';
+  // Without an icon of its own, the site uses the first letter of its name: show that one.
+  const previewUrl = image
+    ? siteImagesApi.fileUrl(imageKey, image.updatedAt)
+    : isIcon
+      ? currentInitialIcon(siteName)
+      : null;
 
+  // Preview, then name and hint, then the actions: the first and last column have a fixed width, so
+  // the previews and buttons line up across rows whatever the image or text. Stacked on a phone.
   return (
-    <li className={`flex flex-wrap items-center gap-4 px-4 py-4 ${rowHoverClass}`}>
-      <span className="w-28 font-semibold">{label}</span>
-
-      <div
-        className={`flex-shrink-0 rounded grid place-items-center text-xs text-muted ${previewClass}`}
-        style={image ? { backgroundImage: `url(${siteImagesApi.fileUrl(imageKey, image.updatedAt)})` } : undefined}
-      >
-        {!image && t('sm_site_images_none')}
+    <li className={`grid grid-cols-1 md:grid-cols-[160px_minmax(0,1fr)_140px] items-start gap-3 md:gap-6 px-4 py-4 ${rowHoverClass}`}>
+      <div className="w-40 grid place-items-center">
+        <div
+          className={`rounded grid place-items-center text-xs text-muted ${previewClass}`}
+          style={previewUrl ? { backgroundImage: `url("${previewUrl}")` } : undefined}
+        >
+          {!previewUrl && t('sm_site_images_none')}
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2 min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" loading={uploading} onClick={() => fileInputRef.current?.click()}>
-            {image ? t('sm_site_images_replace') : t('sm_site_images_choose')}
-          </Button>
-          {image && <DeleteIconButton onClick={() => setConfirmingDelete(true)} />}
-        </span>
-        {hint && <span className="text-sm text-muted">{hint}</span>}
+      <div className="flex flex-col gap-1 min-w-0">
+        <span className="font-semibold">{label}</span>
+        {hint && <span className="text-sm text-muted max-w-[70ch]">{hint}</span>}
         {invalidFile && <FieldErrorText>{t('common_invalid_image_file')}</FieldErrorText>}
 
-        {image && !isLogo && (
-          <span className="flex flex-wrap items-center gap-2">
+        {/* The credit is edited rarely, so it is text with a pencil until clicked: otherwise its
+            Save button would compete with Replace as the main action of the row. */}
+        {image && !isLogo && !isIcon && (editingCredit ? (
+          <span className="flex flex-wrap items-center gap-2 mt-1">
             <input
               type="text"
               value={draftCredit}
@@ -139,12 +165,34 @@ function SiteImageRow({ imageKey, image, hint }: { imageKey: SiteImageKey; image
               aria-label={t('sm_site_images_credit_label')}
               placeholder={t('sm_site_images_credit_placeholder')}
               className={`${inputClass} w-72 max-w-full`}
+              autoFocus
             />
             <SaveButton onClick={() => saveCredit()} loading={savingCredit} disabled={draftCredit === (image.credit ?? '')} />
-            {creditSaved && draftCredit === (image.credit ?? '') && <SavedNotice />}
+            <CancelButton onClick={cancelCredit} />
           </span>
-        )}
+        ) : (
+          <span className="flex flex-wrap items-center gap-1 text-sm text-muted">
+            {image.credit ? (
+              <>
+                {t('sm_site_images_credit_value', { credit: image.credit })}
+                <IconButton icon={LuPencil} label={t('common_edit')} onClick={() => setEditingCredit(true)} />
+              </>
+            ) : (
+              <Button variant="text" size="sm" onClick={() => setEditingCredit(true)}>
+                {t('sm_site_images_credit_add')}
+              </Button>
+            )}
+            {creditSaved && <SavedNotice />}
+          </span>
+        ))}
       </div>
+
+      <span className="flex items-center gap-2">
+        <Button variant="secondary" size="sm" loading={uploading} onClick={() => fileInputRef.current?.click()}>
+          {image ? t('sm_site_images_replace') : t('sm_site_images_choose')}
+        </Button>
+        {image && <DeleteIconButton onClick={() => setConfirmingDelete(true)} />}
+      </span>
 
       <input
         ref={fileInputRef}

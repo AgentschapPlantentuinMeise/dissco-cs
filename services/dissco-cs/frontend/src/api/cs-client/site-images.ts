@@ -4,7 +4,7 @@ import { SiteImageDto, SiteImageKey } from '@dissco-cs/shared-types';
 
 export const siteImagesApi = {
   /**
-   * Which site images are set (the logo, the header photos), with their credit.
+   * Which site images are set (the logo, the browser-tab icon, the header photos), with their credit.
    * Input: none.
    * Who: anyone.
    * Returns: SiteImageDto[]; an image that is not set is not in the list.

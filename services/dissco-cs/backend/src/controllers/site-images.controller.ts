@@ -52,7 +52,7 @@ export function siteImagesController(siteImagesRepository: SiteImagesRepository)
     }
 
     const key = c.req.valid('param').key;
-    const image = await shrinkImage(upload.buffer, key === 'logo' ? 'logo' : 'photo');
+    const image = await shrinkImage(upload.buffer, key === 'logo' || key === 'icon' ? key : 'photo');
     await siteImagesRepository.upsertFile(identity.siteId, identity.userId, key, image);
     return c.body(null, 204);
   });
