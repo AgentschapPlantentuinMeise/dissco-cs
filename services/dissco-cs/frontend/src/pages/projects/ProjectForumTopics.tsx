@@ -28,23 +28,23 @@ export function ProjectForumTopics({ projectSlug, tone }: { projectSlug: string;
 
   return (
     <PageSection tone={tone} title={t('pdp_forum_title')}>
-      <div className="border-t border-gray-100">
+      <div className="border-t border-line-subtle">
         {projectTopics.slice(0, SHOWN).map(topic => (
           <HrefLink
             key={topic.id}
             href={withQuery('/forum', { topic: topic.id })}
-            className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 no-underline border-b border-[#f0f0f0] last:border-b-0 ${rowHoverClass}`}
+            className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 no-underline border-b border-line-subtle last:border-b-0 ${rowHoverClass}`}
           >
             <span className="min-w-0 flex flex-col gap-0.5">
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.92rem] font-medium text-cs-primary">
                 {topic.title}
                 {topic.closedAt && <Tag>{t('forum_closed_badge')}</Tag>}
               </span>
-              <span className="text-[0.78rem] text-gray-500">
+              <span className="text-[0.78rem] text-muted">
                 {topic.authorName} · {formatTimeAgo(topic.lastActivity, i18n.language)}
               </span>
             </span>
-            <span className="text-[0.86rem] text-gray-600 whitespace-nowrap">
+            <span className="text-[0.86rem] text-muted whitespace-nowrap">
               {topic.replyCount > 0 ? (
                 <CardStat value={topic.replyCount} label={t('forum_reply_count', { count: topic.replyCount })} />
               ) : (

@@ -30,7 +30,7 @@ export function ForumTopicCard({ topic, unread, isExpanded, canModerate, onToggl
   return (
     <div
       id={`topic-${topic.id}`}
-      className={`grid grid-cols-[10px_minmax(0,1fr)_auto] max-sm:grid-cols-[10px_minmax(0,1fr)] gap-x-3.5 gap-y-1 px-[18px] py-4 border-b border-gray-100 ${isExpanded ? 'bg-cs-primary/[0.03]' : ''}`}
+      className={`grid grid-cols-[10px_minmax(0,1fr)_auto] max-sm:grid-cols-[10px_minmax(0,1fr)] gap-x-3.5 gap-y-1 px-[18px] py-4 border-b border-line-subtle ${isExpanded ? 'bg-cs-primary/[0.03]' : ''}`}
     >
       <span
         className={`w-2 h-2 rounded-full mt-[7px] ${unread ? 'bg-cs-secondary' : ''}`}
@@ -47,7 +47,7 @@ export function ForumTopicCard({ topic, unread, isExpanded, canModerate, onToggl
           )}
         </h3>
         {/* Fixed order (who, when, which project, which task), so every row reads the same. */}
-        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 mt-[3px] text-[0.78rem] text-gray-500">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 mt-[3px] text-[0.78rem] text-muted">
           <span>{topic.authorName}</span>
           <span>{formatDate(topic.createdAt, i18n.language)}</span>
           {topic.projectSlug && (
@@ -82,10 +82,10 @@ export function ForumTopicCard({ topic, unread, isExpanded, canModerate, onToggl
           aria-expanded={isExpanded}
           className="row-span-2 max-sm:row-span-1 max-sm:col-start-2 bg-transparent border-none p-0 cursor-pointer flex flex-col items-end max-sm:items-start gap-0.5 min-w-[96px] text-right max-sm:text-left"
         >
-          <span className="text-[0.86rem] text-gray-600 whitespace-nowrap">
+          <span className="text-[0.86rem] text-muted whitespace-nowrap">
             <CardStat value={topic.replyCount} label={t('forum_reply_count', { count: topic.replyCount })} />
           </span>
-          <span className="text-[0.72rem] text-gray-500 whitespace-nowrap">
+          <span className="text-[0.72rem] text-muted whitespace-nowrap">
             {closed ? t('forum_closed_badge').toLowerCase() : formatTimeAgo(topic.lastActivity, i18n.language)}
           </span>
         </button>
@@ -94,7 +94,7 @@ export function ForumTopicCard({ topic, unread, isExpanded, canModerate, onToggl
       )}
 
       <p
-        className={`col-start-2 m-0 mt-1 text-[0.88rem] text-gray-600 leading-[1.45] whitespace-pre-line cursor-pointer ${isExpanded ? '' : 'line-clamp-1'}`}
+        className={`col-start-2 m-0 mt-1 text-[0.88rem] text-muted leading-[1.45] whitespace-pre-line cursor-pointer ${isExpanded ? '' : 'line-clamp-1'}`}
         onClick={onToggle}
       >
         {topic.body}

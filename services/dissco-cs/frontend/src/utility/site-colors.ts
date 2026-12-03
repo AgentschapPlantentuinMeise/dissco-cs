@@ -1,7 +1,7 @@
 import { SITE_COLOR_KEYS, SiteColors } from '@dissco-cs/shared-types';
 import { readSiteCache, writeSiteCache } from './site-cache';
 
-// Sets the site's palette on <html>, overriding the defaults from citizen-science-theme.css; every
+// Sets the site's palette on <html>, overriding the defaults from default-site-colors.json; every
 // Tailwind token cs-* reads these variables. null removes the overrides, so the defaults return.
 export function applySiteColors(colors: SiteColors | null): void {
   const style = document.documentElement.style;

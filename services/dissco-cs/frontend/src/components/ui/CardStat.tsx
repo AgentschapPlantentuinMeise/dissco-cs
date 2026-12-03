@@ -4,7 +4,7 @@ import React from 'react';
 export function CardStat({ value, label }: { value: React.ReactNode; label: React.ReactNode }) {
   return (
     <span>
-      <b className="text-gray-700 tabular-nums">{value}</b> {label}
+      <b className="text-strong tabular-nums">{value}</b> {label}
     </span>
   );
 }

@@ -12,7 +12,7 @@ export function ForumCallout({ count }: { count: number }) {
   if (count === 0 || !isActive('forum')) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-cs-primary/[0.07] border-l-[3px] border-cs-primary rounded-r px-[18px] py-3.5 text-[0.93rem] text-gray-700">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-cs-primary/[0.07] border-l-[3px] border-cs-primary rounded-r px-[18px] py-3.5 text-[0.93rem]">
       <span>{t('dashboard_forum_callout', { count })}</span>
       <HrefLink
         href={withQuery('/forum', { filter: 'unanswered' })}

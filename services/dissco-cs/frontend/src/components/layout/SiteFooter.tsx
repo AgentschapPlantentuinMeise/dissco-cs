@@ -13,7 +13,7 @@ const COLUMNS: { titleKey: string; keys: NavItemKey[]; withProjects?: boolean }[
   { titleKey: 'footer_about', keys: ['about', 'help', 'contact'] },
 ];
 
-const linkClass = 'text-[#d3e8e5] no-underline hover:text-white hover:underline';
+const linkClass = 'text-on-dark-muted no-underline hover:text-white hover:underline';
 
 export function SiteFooter() {
   const { t } = useTranslation('dissco-cs');
@@ -23,7 +23,7 @@ export function SiteFooter() {
 
   return (
     <footer>
-      <div className="bg-cs-dark text-[#d3e8e5]">
+      <div className="bg-cs-dark text-on-dark-muted">
         <div className="cs-container cs-container--wide pt-10 pb-9 grid grid-cols-2 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-7">
           <div className="col-span-2 md:col-span-1">
             <p className="m-0 mb-2 text-[1.15rem] font-semibold text-white">{platformName}</p>
@@ -31,7 +31,7 @@ export function SiteFooter() {
           </div>
           {COLUMNS.map(column => (
             <nav key={column.titleKey} aria-label={t(column.titleKey)}>
-              <h2 className="text-[0.72rem] font-semibold uppercase tracking-[0.06em] text-[#9fc9c4] m-0 mb-2.5">{t(column.titleKey)}</h2>
+              <h2 className="text-[0.72rem] font-semibold uppercase tracking-[0.06em] text-on-dark-muted m-0 mb-2.5">{t(column.titleKey)}</h2>
               <ul className="list-none m-0 p-0 flex flex-col gap-1.5 text-[0.9rem]">
                 {column.withProjects && (
                   <li><HrefLink href="/explore" className={linkClass}>{t('nav_projects')}</HrefLink></li>
@@ -51,8 +51,8 @@ export function SiteFooter() {
       </div>
       {/* A white strip below the dark part: a partner's own colours are not all readable on the
           dark footer, and one strip is calmer than a white tile per logo. */}
-      <div className="bg-white border-t border-gray-200">
-        <div className="cs-container cs-container--wide py-3.5 flex flex-wrap items-center justify-between gap-3 text-[0.8rem] text-gray-500">
+      <div className="bg-surface border-t border-line">
+        <div className="cs-container cs-container--wide py-3.5 flex flex-wrap items-center justify-between gap-3 text-[0.8rem] text-muted">
           <span>{t('footer_text')}</span>
           {footerLogos.length > 0 && (
             <span className="flex flex-wrap items-center gap-6">
@@ -62,7 +62,7 @@ export function SiteFooter() {
                   href={logo.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 no-underline text-gray-500 hover:text-cs-primary"
+                  className="flex items-center gap-2.5 no-underline text-muted hover:text-cs-primary"
                 >
                   {logo.labelKey && t(logo.labelKey, { platformName })}
                   <img src={logo.logoUrl} alt={logo.name} className="h-6 w-auto block" />

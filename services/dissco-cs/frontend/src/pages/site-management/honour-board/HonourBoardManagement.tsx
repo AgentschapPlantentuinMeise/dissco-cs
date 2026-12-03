@@ -42,8 +42,8 @@ export function HonourBoardManagement() {
 
           {settings.mode !== 'off' && (
             <section className="flex flex-col gap-3">
-              <h2 className="m-0 text-lg font-semibold text-gray-900">{t('sm_honour_board_quarters')}</h2>
-              <p className="m-0 text-sm text-gray-600">
+              <h2 className="m-0 text-lg font-semibold text-strong">{t('sm_honour_board_quarters')}</h2>
+              <p className="m-0 text-sm text-muted">
                 {t(settings.mode === 'prize' ? 'sm_honour_board_quarters_intro_prize' : 'sm_honour_board_quarters_intro_recognition')}
               </p>
               {quarters.map(quarter => (

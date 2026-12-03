@@ -38,9 +38,9 @@ export function AnnotateSidePanel({ kind, onClose, help, helpTarget, manifestId,
   const title = t(TITLE_KEY[kind]);
 
   return (
-    <aside aria-label={title} className="flex-1 flex flex-col min-h-0 bg-white">
-      <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-gray-200">
-        <h2 className="m-0 text-[0.95rem] font-semibold text-gray-800">{title}</h2>
+    <aside aria-label={title} className="flex-1 flex flex-col min-h-0 bg-surface">
+      <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-line">
+        <h2 className="m-0 text-[0.95rem] font-semibold text-strong">{title}</h2>
         <IconButton icon={LuX} label={t('common_close')} onClick={onClose} />
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 text-[0.88rem]">

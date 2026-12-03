@@ -5,7 +5,7 @@ export function CheckboxListField({ field, path, onChange }: FieldProps) {
   const value: Record<string, boolean> = field.value ?? {};
 
   return (
-    <fieldset className="border border-gray-200 rounded divide-y divide-gray-200">
+    <fieldset className="border border-line rounded divide-y divide-line-subtle">
       {options.map(option => (
         <label key={option.value} className="flex items-start gap-2 px-2 py-2 text-[0.9rem] cursor-pointer">
           <input
@@ -16,7 +16,7 @@ export function CheckboxListField({ field, path, onChange }: FieldProps) {
           />
           <span>
             {option.label}
-            {option.description && <span className="block text-[0.78rem] text-gray-500">{option.description}</span>}
+            {option.description && <span className="block text-[0.78rem] text-muted">{option.description}</span>}
           </span>
         </label>
       ))}

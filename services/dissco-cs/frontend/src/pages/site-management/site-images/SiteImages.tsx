@@ -48,13 +48,13 @@ export function SiteImages() {
           lead={t('sm_site_images_intro')}
         />
 
-      <ul className="list-none m-0 p-0 bg-white border-t border-gray-200 divide-y divide-gray-100">
+      <ul className="list-none m-0 p-0 bg-surface border-t border-line divide-y divide-line-subtle">
         <SiteImageRow imageKey="logo" image={imageFor('logo')} hint={t('sm_site_images_logo_hint')} />
       </ul>
 
-      <h3 className="text-base font-semibold text-gray-800 mt-6 mb-1">{t('sm_site_images_photos_title')}</h3>
-      <p className="text-sm text-gray-600 mt-0 mb-3 max-w-[70ch]">{t('sm_site_images_photos_hint')}</p>
-      <ul className="list-none m-0 p-0 bg-white border-t border-gray-200 divide-y divide-gray-100">
+      <h3 className="text-base font-semibold text-strong mt-6 mb-1">{t('sm_site_images_photos_title')}</h3>
+      <p className="text-sm text-muted mt-0 mb-3 max-w-[70ch]">{t('sm_site_images_photos_hint')}</p>
+      <ul className="list-none m-0 p-0 bg-surface border-t border-line divide-y divide-line-subtle">
         {HEADER_PHOTO_KEYS.map(key => (
           <SiteImageRow key={key} imageKey={key} image={imageFor(key)} />
         ))}
@@ -105,7 +105,7 @@ function SiteImageRow({ imageKey, image, hint }: { imageKey: SiteImageKey; image
   const label = t(LABEL_KEY[imageKey]);
   // A logo is shown whole on white, like in the navbar; a photo fills its box, like in the header.
   const previewClass = isLogo
-    ? 'w-40 h-[60px] bg-white border border-gray-200 bg-contain bg-no-repeat bg-center bg-origin-content p-2'
+    ? 'w-40 h-[60px] bg-surface border border-line bg-contain bg-no-repeat bg-center bg-origin-content p-2'
     : 'w-40 h-[90px] bg-cs-primary/10 bg-cover bg-center';
 
   return (
@@ -113,7 +113,7 @@ function SiteImageRow({ imageKey, image, hint }: { imageKey: SiteImageKey; image
       <span className="w-28 font-semibold">{label}</span>
 
       <div
-        className={`flex-shrink-0 rounded grid place-items-center text-xs text-gray-500 ${previewClass}`}
+        className={`flex-shrink-0 rounded grid place-items-center text-xs text-muted ${previewClass}`}
         style={image ? { backgroundImage: `url(${siteImagesApi.fileUrl(imageKey, image.updatedAt)})` } : undefined}
       >
         {!image && t('sm_site_images_none')}
@@ -126,7 +126,7 @@ function SiteImageRow({ imageKey, image, hint }: { imageKey: SiteImageKey; image
           </Button>
           {image && <DeleteIconButton onClick={() => setConfirmingDelete(true)} />}
         </span>
-        {hint && <span className="text-sm text-gray-500">{hint}</span>}
+        {hint && <span className="text-sm text-muted">{hint}</span>}
         {invalidFile && <FieldErrorText>{t('common_invalid_image_file')}</FieldErrorText>}
 
         {image && !isLogo && (

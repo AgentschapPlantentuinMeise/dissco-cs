@@ -26,7 +26,7 @@ export function PoolNames({ quarter }: { quarter: HonourBoardQuarter }) {
                 ? 'bg-award-600 text-white font-semibold'
                 : entry.userUrn === youUrn
                   ? 'bg-cs-secondary text-white font-semibold'
-                  : 'bg-cs-primary/10 text-gray-900'
+                  : 'bg-cs-primary/10 text-strong'
             }`}
           >
             {entry.userUrn === winnerUrn && <LuAward aria-label={t('honour_board_winner_label')} />}

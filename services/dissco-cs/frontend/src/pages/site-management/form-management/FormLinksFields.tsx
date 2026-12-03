@@ -74,7 +74,7 @@ export function FormLinksFields({ draft, setDraft, projects, institutions, manua
             );
           })}
         </Select>
-        <span className="text-xs text-gray-500">{t('sm_project_manual_edit_hint')}</span>
+        <span className="text-xs text-muted">{t('sm_project_manual_edit_hint')}</span>
       </FormField>
     </div>
   );

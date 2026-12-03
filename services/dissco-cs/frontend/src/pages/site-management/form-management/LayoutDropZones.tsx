@@ -21,7 +21,7 @@ export function DropGap({ place, label }: { place: RowPlace; label?: string }) {
     <div
       ref={setNodeRef}
       className={`rounded border border-dashed text-xs text-center transition-colors ${
-        isOver ? 'border-cs-secondary bg-cs-secondary/10 text-cs-primary py-2.5' : 'border-gray-300 text-gray-400 py-1.5'
+        isOver ? 'border-cs-secondary bg-cs-secondary/10 text-cs-primary py-2.5' : 'border-line-strong text-muted py-1.5'
       }`}
     >
       {label}

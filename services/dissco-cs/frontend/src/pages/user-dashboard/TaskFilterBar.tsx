@@ -2,9 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { LuSearch } from 'react-icons/lu';
 import { Select } from '../../components/ui/Select';
 import { filterFieldClass } from '../../components/ui/input-styles';
+import { eyebrowClass } from '../../components/ui/text-styles';
 import { TASK_SORTS, TaskSort } from './dashboard-tasks';
 
-const labelClass = 'flex flex-col gap-1 text-[0.72rem] font-semibold uppercase tracking-[0.05em] text-gray-500';
+const labelClass = `flex flex-col gap-1 ${eyebrowClass}`;
 const SORT_LABELS: Record<TaskSort, string> = {
   date: 'dashboard_tasks_sort_date',
   name: 'dashboard_tasks_sort_name',
@@ -29,7 +30,7 @@ export function TaskFilterBar({ query, onQuery, projectId, onProject, projectOpt
       <label className={labelClass}>
         {t('dashboard_tasks_search')}
         <span className="relative">
-          <LuSearch className="absolute left-[11px] top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" aria-hidden="true" />
+          <LuSearch className="absolute left-[11px] top-1/2 -translate-y-1/2 text-subtle pointer-events-none" aria-hidden="true" />
           <input
             className={`${filterFieldClass} pl-9`}
             type="search"

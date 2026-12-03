@@ -6,7 +6,7 @@ export function DropdownField({ field, path, onChange }: FieldProps) {
 
   return (
     <Select
-      className="w-full border border-gray-300 rounded px-2 py-1 text-[0.9rem]"
+      className="w-full border border-line-strong rounded px-2 py-1 text-[0.9rem]"
       value={field.value ?? ''}
       onChange={e => onChange(path, e.target.value)}
     >

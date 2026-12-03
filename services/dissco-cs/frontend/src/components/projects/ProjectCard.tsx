@@ -30,14 +30,14 @@ export function ProjectCard({ projectSummaryData }: ProjectCardProps) {
     <Link
       to={projectLink}
       state={returnState}
-      className="flex flex-col bg-white rounded-md overflow-hidden transition-transform duration-200 cursor-pointer h-full no-underline text-inherit hover:-translate-y-1"
+      className="flex flex-col bg-surface rounded-md overflow-hidden transition-transform duration-200 cursor-pointer h-full no-underline text-inherit hover:-translate-y-1"
     >
-      <div className="h-[190px] w-full bg-cover bg-center bg-gray-100" style={imageUrl ? { backgroundImage: `url(${imageUrl})` } : undefined} />
+      <div className="h-[190px] w-full bg-cover bg-center bg-surface-muted" style={imageUrl ? { backgroundImage: `url(${imageUrl})` } : undefined} />
       <div className="px-[22px] pt-5 pb-[22px] flex flex-col gap-2 flex-grow min-w-0">
         <LocaleString as="h3" className="text-[1.3rem] font-medium leading-tight m-0 text-cs-primary">
           {projectSummaryData.label}
         </LocaleString>
-        <p className="text-[0.93rem] text-gray-600 leading-[1.5] m-0 line-clamp-2">
+        <p className="text-[0.93rem] text-muted leading-[1.5] m-0 line-clamp-2">
           <LocaleString defaultText={t('card_default_summary')}>{projectSummaryData.summary}</LocaleString>
         </p>
         {progress?.allTasksTaken && (
@@ -49,20 +49,20 @@ export function ProjectCard({ projectSummaryData }: ProjectCardProps) {
         <div className="mt-auto pt-2 flex flex-col gap-2">
           <div className="flex justify-between text-[0.84rem]">
             {load === 'loading' ? (
-              <span className="text-gray-500">{t('common_loading')}</span>
+              <span className="text-muted">{t('common_loading')}</span>
             ) : (
               <>
                 {/* A failed load shows a dash: 0% would read as "nothing done yet". */}
                 <span className="font-bold text-cs-primary">{load === 'failed' ? '—' : `${percentage}%`}</span>
-                <span className="text-gray-500">{t('pdp_completed')}</span>
+                <span className="text-muted">{t('pdp_completed')}</span>
               </>
             )}
           </div>
-          <div className="h-1.5 bg-gray-200 rounded overflow-hidden">
+          <div className="h-1.5 bg-surface-strong rounded overflow-hidden">
             <div className="h-full bg-cs-primary rounded" style={{ width: `${percentage}%`, transition: 'width 0.5s ease' }} />
           </div>
           {progress && (
-            <div className="pt-2.5 border-t border-gray-100 text-[0.84rem] text-gray-600">
+            <div className="pt-2.5 border-t border-line-subtle text-[0.84rem] text-muted">
               <CardStat value={formatNumber(progress.volunteers, i18n.language)} label={t('card_volunteers', { count: progress.volunteers })} />
             </div>
           )}

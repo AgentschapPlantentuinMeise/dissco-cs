@@ -35,9 +35,9 @@ export function InstitutionCard({ institution, footer }: InstitutionCardProps) {
     <Link
       to={`/institutions/${institution.slug}`}
       state={returnState}
-      className="flex flex-col bg-white rounded-md overflow-hidden h-full no-underline text-inherit transition-transform duration-200 hover:-translate-y-1"
+      className="flex flex-col bg-surface rounded-md overflow-hidden h-full no-underline text-inherit transition-transform duration-200 hover:-translate-y-1"
     >
-      <div className="h-[120px] grid place-items-center px-6 border-b border-gray-100">
+      <div className="h-[120px] grid place-items-center px-6 border-b border-line-subtle">
         {logoUrl && (
           <div
             className="w-[60%] h-16 bg-contain bg-center bg-no-repeat"
@@ -47,7 +47,7 @@ export function InstitutionCard({ institution, footer }: InstitutionCardProps) {
       </div>
       <div className="px-[22px] pt-4 pb-[18px] flex flex-col gap-3 flex-grow">
         <h3 className="text-[1.15rem] font-medium leading-tight m-0 text-center text-cs-primary">{name}</h3>
-        <div className="mt-auto pt-2.5 border-t border-gray-100 flex flex-wrap justify-center gap-x-3.5 gap-y-1 text-[0.84rem] text-gray-600">
+        <div className="mt-auto pt-2.5 border-t border-line-subtle flex flex-wrap justify-center gap-x-3.5 gap-y-1 text-[0.84rem] text-muted">
           {stats && footer ? (
             footer(stats)
           ) : stats ? (

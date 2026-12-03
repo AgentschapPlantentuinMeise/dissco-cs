@@ -21,25 +21,25 @@ export function MobileNavPanel({ projectsLink }: { projectsLink: NavLink }) {
   const links = [projectsLink, ...linksFor(user ? [...BAR_LINK_KEYS, 'forum'] : BAR_LINK_KEYS)];
 
   return (
-    <DisclosurePanel className="lg:hidden bg-white border-t border-gray-200 px-4 pb-4">
+    <DisclosurePanel className="lg:hidden bg-surface border-t border-line px-4 pb-4">
       <div className="py-3">
         <NavSearch variant="panel" />
       </div>
       <ul className="list-none m-0 p-0">
         {links.map(link => (
-          <li key={link.key} className="border-t border-gray-100">
+          <li key={link.key} className="border-t border-line-subtle">
             <HrefLink
               href={link.href}
-              className={`block py-3 no-underline ${location.pathname.startsWith(link.href) ? 'font-semibold text-cs-primary' : 'text-gray-800'}`}
+              className={`block py-3 no-underline ${location.pathname.startsWith(link.href) ? 'font-semibold text-cs-primary' : 'text-muted'}`}
             >
               {t(link.labelKey, { platformName })}
             </HrefLink>
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-gray-100 pt-3 text-[0.85rem]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line-subtle pt-3 text-[0.85rem]">
         {linksFor(SUPPORT_LINK_KEYS).map(link => (
-          <HrefLink key={link.key} href={link.href} className="text-gray-500 no-underline hover:text-cs-primary">
+          <HrefLink key={link.key} href={link.href} className="text-muted no-underline hover:text-cs-primary">
             {t(link.labelKey, { platformName })}
           </HrefLink>
         ))}
@@ -51,8 +51,8 @@ export function MobileNavPanel({ projectsLink }: { projectsLink: NavLink }) {
               onClick={() => changeLanguage(i18n, lng.code)}
               aria-label={lng.label}
               aria-pressed={lng.code === i18n.language}
-              className={`rounded border bg-white px-2 py-0.5 text-[0.8rem] font-semibold cursor-pointer ${
-                lng.code === i18n.language ? 'border-cs-primary text-cs-primary' : 'border-gray-200 text-gray-500'
+              className={`rounded border bg-surface px-2 py-0.5 text-[0.8rem] font-semibold cursor-pointer ${
+                lng.code === i18n.language ? 'border-cs-primary text-cs-primary' : 'border-line text-muted'
               }`}
             >
               {lng.code.toUpperCase()}

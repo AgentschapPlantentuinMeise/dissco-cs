@@ -158,11 +158,11 @@ export function InstitutionForm({
 
       <div className="grid grid-cols-2 gap-4 mb-6 items-start">
         <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium text-gray-700">{t('sm_institutions_field_logo')}*</span>
+          <span className="text-sm font-medium">{t('sm_institutions_field_logo')}*</span>
           <div className="flex items-center gap-3">
             {shownLogo && (
               <div
-                className="h-12 w-12 flex-shrink-0 bg-contain bg-center bg-no-repeat bg-gray-100 rounded"
+                className="h-12 w-12 flex-shrink-0 bg-contain bg-center bg-no-repeat bg-surface-muted rounded"
                 style={{ backgroundImage: `url(${shownLogo})` }}
               />
             )}
@@ -175,7 +175,7 @@ export function InstitutionForm({
                 onChange={handleLogoChange}
               />
             </label>
-            {logoFile && <span className="text-sm text-gray-600 truncate">{logoFile.name}</span>}
+            {logoFile && <span className="text-sm text-muted truncate">{logoFile.name}</span>}
           </div>
           {invalidLogo && <FieldErrorText>{t('common_invalid_image_file')}</FieldErrorText>}
         </div>

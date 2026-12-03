@@ -146,10 +146,10 @@ export function ManualForm({ manualId, storedLangs, draft, setDraft, selectedLan
         className={`${inputClass} w-full min-h-[220px] rounded-t-none font-mono`}
       />
       {contentError && <FieldErrorText>{contentError}</FieldErrorText>}
-      <p className="text-xs text-gray-500 mt-1.5">{t('sm_manuals_heading_hint')}</p>
-      <p className="text-xs text-gray-500 mt-0.5">{t('sm_manuals_attachment_marker_hint')}</p>
+      <p className="text-xs text-muted mt-1.5">{t('sm_manuals_heading_hint')}</p>
+      <p className="text-xs text-muted mt-0.5">{t('sm_manuals_attachment_marker_hint')}</p>
 
-      <div className="flex items-center justify-between gap-3 mt-4 px-3.5 py-2.5 bg-gray-50 rounded text-sm">
+      <div className="flex items-center justify-between gap-3 mt-4 px-3.5 py-2.5 bg-surface-subtle rounded text-sm">
         {attachment || hasStored ? (
           <>
             {/* Only a long name is cut off; the size after it stays readable. */}
@@ -157,7 +157,7 @@ export function ManualForm({ manualId, storedLangs, draft, setDraft, selectedLan
               {attachment && (
                 <>
                   <span className="truncate">{pickedFile ? pickedFile.name : stored?.filename}</span>
-                  <span className="flex-shrink-0 text-gray-500">
+                  <span className="flex-shrink-0 text-muted">
                     · {formatNumber(attachment.size / 1_000_000, i18n.language, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 })}
                   </span>
                 </>
@@ -175,7 +175,7 @@ export function ManualForm({ manualId, storedLangs, draft, setDraft, selectedLan
           </>
         ) : (
           <>
-            <span className="text-gray-500">{t('sm_manuals_attachment_none')}</span>
+            <span className="text-muted">{t('sm_manuals_attachment_none')}</span>
             <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
               {t('sm_manuals_attachment_add')}
             </Button>

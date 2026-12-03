@@ -44,7 +44,7 @@ export function TaskDebugSubview({ projects }: { projects: MadocProjectDto[] }) 
 
   return (
     <div>
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="text-sm text-muted mb-4">
         Debug view: shows every manifest of the selected project, its crowdsourcing task(s) and status, and whether it
         counts towards the "transcribed" percentage shown on the project page (only "In review" or "Done" count).
       </p>
@@ -82,11 +82,11 @@ export function TaskDebugSubview({ projects }: { projects: MadocProjectDto[] }) 
                   <tr key={manifest.manifestId} className={`${rowHoverClass} ${manifest.countsAsTranscribed ? 'bg-success-50' : ''}`}>
                     <Td>
                       {localeText(manifest.label, i18n.language) || `#${manifest.manifestId}`}
-                      <span className="text-xs text-gray-400 ml-1">#{manifest.manifestId}</span>
+                      <span className="text-xs text-muted ml-1">#{manifest.manifestId}</span>
                     </Td>
                     <Td>
                       {manifest.tasks.length === 0 ? (
-                        <span className="text-gray-400">No tasks</span>
+                        <span className="text-muted">No tasks</span>
                       ) : (
                         <ul className="list-none m-0 p-0 space-y-1">
                           {manifest.tasks.map(task => (
@@ -104,7 +104,7 @@ export function TaskDebugSubview({ projects }: { projects: MadocProjectDto[] }) 
                       {manifest.countsAsTranscribed ? (
                         <span className="text-success-700 font-semibold">Yes</span>
                       ) : (
-                        <span className="text-gray-400">No</span>
+                        <span className="text-muted">No</span>
                       )}
                     </Td>
                   </tr>

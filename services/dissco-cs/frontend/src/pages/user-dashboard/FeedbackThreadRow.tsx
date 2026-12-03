@@ -42,19 +42,19 @@ export function FeedbackThreadRow({
   });
 
   return (
-    <li className={`border-b border-gray-200 last:border-b-0 py-3 -mx-3 px-3 ${rowHoverClass}`}>
+    <li className={`border-b border-line last:border-b-0 py-3 -mx-3 px-3 ${rowHoverClass}`}>
       <div className="flex items-start gap-2">
         <button onClick={onToggle} className="flex-1 min-w-0 text-left bg-transparent border-none cursor-pointer p-0">
           <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+            <span className="flex items-center gap-2 text-sm font-semibold text-strong">
               {thread.unreadCount > 0 && (
                 <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: 'var(--cs-tertiary)' }} />
               )}
               {thread.subject}
             </span>
-            <span className="text-xs text-gray-400 flex-shrink-0">{formatDate(thread.lastActivity, language)}</span>
+            <span className="text-xs text-muted flex-shrink-0">{formatDate(thread.lastActivity, language)}</span>
           </div>
-          <div className="text-xs text-gray-500 mt-0.5">{directionLabel}</div>
+          <div className="text-xs text-muted mt-0.5">{directionLabel}</div>
         </button>
         <IconButton icon={LuTrash2} label={t('dashboard_feedback_delete_label')} onClick={() => setConfirmingDelete(true)} className="flex-shrink-0" />
       </div>

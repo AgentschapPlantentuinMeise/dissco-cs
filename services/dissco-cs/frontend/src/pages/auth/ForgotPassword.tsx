@@ -50,7 +50,7 @@ export function ForgotPassword() {
           {tooMany && <FormError>{t('auth_error_too_many_attempts')}</FormError>}
 
           <div className="flex items-center justify-between mt-2">
-            <HrefLink href="/login" className="text-sm text-gray-600 hover:text-cs-primary">
+            <HrefLink href="/login" className="text-sm text-muted hover:text-cs-primary">
               {t('forgot_password_back_to_login')}
             </HrefLink>
             <Button type="submit" loading={request.isPending}>

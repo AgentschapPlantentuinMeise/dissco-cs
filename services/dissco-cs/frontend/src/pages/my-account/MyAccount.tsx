@@ -53,7 +53,7 @@ export function MyAccount() {
           <PageSection tone="white" title={t('my_account_email_title')} intro={t('my_account_email_intro')}>
             <div className="max-w-md">
               <FormField label={t('my_account_email_label')}>
-                <input value={account.email} readOnly className={`${inputClass} bg-gray-100 text-gray-600`} />
+                <input value={account.email} readOnly className={`${inputClass} bg-surface-muted text-muted`} />
               </FormField>
             </div>
           </PageSection>

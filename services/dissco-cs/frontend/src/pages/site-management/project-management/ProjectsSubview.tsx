@@ -67,7 +67,7 @@ export function ProjectsSubview({ projects, manuals, institutions, forms }: {
 
   return (
     <div>
-      <p className="text-sm text-gray-500 mb-4">{t('sm_project_links_intro')}</p>
+      <p className="text-sm text-muted mb-4">{t('sm_project_links_intro')}</p>
 
       <Table head={<>
               <SortableTh column="project" sort={sort} onSort={toggleSort} label={t('sm_projects_table_project')} className="align-top">
@@ -78,8 +78,8 @@ export function ProjectsSubview({ projects, manuals, institutions, forms }: {
                   className={filterFieldClass}
                 />
               </SortableTh>
-              <SortableTh column="form" sort={sort} onSort={toggleSort} label={t('sm_form_layouts_table_form')} className="align-top" />
-              <SortableTh column="institution" sort={sort} onSort={toggleSort} label={t('sm_project_institution_label')} className="align-top">
+              <SortableTh column="form" sort={sort} onSort={toggleSort} label={t('sm_form_layouts_table_form')} className="align-top w-[22%]" />
+              <SortableTh column="institution" sort={sort} onSort={toggleSort} label={t('sm_project_institution_label')} className="align-top w-[22%]">
                 <Select
                   value={filterInstitutionId}
                   onChange={e => { setFilterInstitutionId(e.target.value); setCurrentPage(1); }}
@@ -94,7 +94,7 @@ export function ProjectsSubview({ projects, manuals, institutions, forms }: {
                   ))}
                 </Select>
               </SortableTh>
-              <SortableTh column="manual" sort={sort} onSort={toggleSort} label={t('sm_project_manual_label')} className="align-top">
+              <SortableTh column="manual" sort={sort} onSort={toggleSort} label={t('sm_project_manual_label')} className="align-top w-[22%]">
                 <Select
                   value={filterManualId}
                   onChange={e => { setFilterManualId(e.target.value); setCurrentPage(1); }}
@@ -117,16 +117,16 @@ export function ProjectsSubview({ projects, manuals, institutions, forms }: {
               return (
                 <tr key={project.slug} className={rowHoverClass}>
                   <Td className="align-top">
-                    <b>
+                    <span className="font-medium">
                       <MadocProjectAdminLink project={project} />
-                    </b>
+                    </span>
                   </Td>
                   <Td className="align-top">
                     {form?.formName ?? t('sm_manuals_chip_none')}
                   </Td>
                   <Td className="align-top">
                     {institution ? (
-                      <span className={institution.isActive ? '' : 'text-gray-400'}>
+                      <span className={institution.isActive ? '' : 'text-subtle'}>
                         {institutionLabel(institution, i18n.language, t('sm_institution_inactive'))}
                       </span>
                     ) : t('sm_manuals_chip_none')}

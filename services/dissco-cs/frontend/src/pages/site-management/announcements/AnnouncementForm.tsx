@@ -95,7 +95,7 @@ export function AnnouncementForm({ draft, setDraft, selectedLang, onSelectLang, 
       </FormField>
 
       <div className="flex flex-col gap-2 mb-4">
-        <span className="text-sm font-medium text-gray-700">{t('sm_announcements_field_target')}</span>
+        <span className="text-sm font-medium">{t('sm_announcements_field_target')}</span>
         {(['homepage', 'projects', 'project'] as AnnouncementTargetType[]).map(targetType => (
           <label key={targetType} className="flex items-center gap-2">
             <input

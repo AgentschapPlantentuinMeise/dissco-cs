@@ -12,7 +12,7 @@ export function PalettePreview({ colors }: { colors: SiteColors }) {
   ) as CSSProperties;
 
   return (
-    <section style={style} aria-label={t('sm_colors_preview')} className="overflow-hidden rounded border border-gray-200 bg-white">
+    <section style={style} aria-label={t('sm_colors_preview')} className="overflow-hidden rounded border border-line bg-surface">
       <div className="bg-gradient-to-r from-cs-primary to-cs-accent border-b-[3px] border-cs-dark px-6 py-6 text-white">
         <p className="m-0 text-2xl font-light">{t('sm_colors_preview_title')}</p>
         <div className="mt-4 flex flex-wrap gap-3">
@@ -30,7 +30,7 @@ export function PalettePreview({ colors }: { colors: SiteColors }) {
           <span className="text-cs-primary underline underline-offset-2">{t('sm_colors_preview_link')}</span>
           <span className="rounded-full bg-cs-tertiary px-2.5 py-0.5 text-xs font-bold text-white">{t('sm_colors_preview_badge')}</span>
         </div>
-        <div className="h-2 overflow-hidden rounded bg-gray-200">
+        <div className="h-2 overflow-hidden rounded bg-surface-strong">
           <div className="h-full w-2/3 bg-cs-primary" />
         </div>
       </div>

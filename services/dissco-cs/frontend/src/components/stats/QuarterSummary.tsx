@@ -57,25 +57,25 @@ export function QuarterSummary({ quarter }: { quarter: HonourBoardQuarter }) {
       <h3 className={eyebrowClass}>
         {quarterLabel(quarter.key)}
       </h3>
-      <p className="m-0 text-[0.92rem] text-gray-700">{text}</p>
+      <p className="m-0 text-[0.92rem]">{text}</p>
       {winner ? (
         <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 items-center bg-award-50 rounded-[4px] px-3.5 py-2.5 text-[0.9rem]">
           <IconCircle tone="winner" small>
             <LuAward aria-hidden="true" />
           </IconCircle>
           <div className="min-w-0">
-            <b className="text-gray-900">
+            <b className="text-strong">
               {t('honour_board_winner', { name: winner.userUrn === quarter.data?.you?.userUrn ? t('honour_board_you') : winner.name })}
             </b>
             {prize && (
-              <span className="block text-[0.8rem] text-gray-600">
+              <span className="block text-[0.8rem] text-muted">
                 {t('honour_board_winner_prize', { prize: siteLangText(prize.title, i18n.language, '') })}
               </span>
             )}
           </div>
         </div>
       ) : (
-        quarter.data?.mode === 'prize' && <p className="m-0 text-[0.92rem] text-gray-700">{t('honour_board_winner_pending_text')}</p>
+        quarter.data?.mode === 'prize' && <p className="m-0 text-[0.92rem]">{t('honour_board_winner_pending_text')}</p>
       )}
     </div>
   );

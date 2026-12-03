@@ -40,11 +40,11 @@ function ExpansionChrome({
 }) {
   const { t } = useTranslation('dissco-cs');
   return (
-    <div className="bg-gray-50 border-t border-gray-200 px-6 lg:px-8 py-5">
+    <div className="bg-surface-subtle border-t border-line px-6 lg:px-8 py-5">
       <div className="flex items-baseline justify-between gap-3 mb-4">
         <div>
-          <div className="text-[0.92rem] font-bold text-gray-800">{title}</div>
-          <div className="text-[0.74rem] text-gray-500 mt-0.5">{subtitle}</div>
+          <div className="text-[0.92rem] font-bold text-strong">{title}</div>
+          <div className="text-[0.74rem] text-muted mt-0.5">{subtitle}</div>
         </div>
         <div className="flex items-center gap-3">
           {headerAction}
@@ -91,7 +91,7 @@ export function ReviewInlineExpansion({
   if (!row.revisionId || !row.originalTaskId) {
     return (
       <ExpansionChrome title={title} subtitle={subtitle} onClose={onClose}>
-        <p className="text-sm text-gray-500">{t('review_bulk_error_no_revision')}</p>
+        <p className="text-sm text-muted">{t('review_bulk_error_no_revision')}</p>
       </ExpansionChrome>
     );
   }

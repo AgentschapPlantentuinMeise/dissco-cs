@@ -22,7 +22,7 @@ export function AnnouncementStrip() {
   const current = Math.min(index, pageNew.length - 1);
 
   return (
-    <div role="status" className="bg-attention-50 border-b border-attention-200 text-attention-900">
+    <div role="status" className="bg-attention-50 border-b border-attention-200 text-attention-800">
       <div className="cs-container cs-container--wide py-2.5 flex items-center gap-3 text-[0.9rem]">
         <LuMegaphone aria-hidden="true" className="flex-shrink-0 text-attention-700" />
         <div className="flex-1 min-w-0">

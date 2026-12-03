@@ -11,7 +11,7 @@ export function ConfirmDialog({ title, message, confirmLabel, cancelLabel, tone 
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const toneColor = tone === 'affirm' ? 'text-cs-secondary' : 'text-danger-600';
+  const toneColor = tone === 'affirm' ? 'text-cs-secondary' : 'text-danger-700';
 
   return (
     <Modal
@@ -31,9 +31,9 @@ export function ConfirmDialog({ title, message, confirmLabel, cancelLabel, tone 
     >
       <div className={`flex items-center gap-2 mb-2 ${toneColor}`}>
         {tone === 'affirm' ? <LuCheck /> : <LuTriangleAlert />}
-        <h4 className="m-0 text-base font-bold text-gray-900">{title}</h4>
+        <h4 className="m-0 text-base font-bold text-strong">{title}</h4>
       </div>
-      <p className="text-sm leading-relaxed text-gray-600">{message}</p>
+      <p className="text-sm leading-relaxed text-muted">{message}</p>
     </Modal>
   );
 }

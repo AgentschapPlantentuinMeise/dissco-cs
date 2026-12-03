@@ -20,8 +20,8 @@ export function LayoutSection({ section, index, lang, editing }: {
   const { items, onChange } = editing;
 
   return (
-    <div className="border border-gray-200 rounded bg-gray-50">
-      <div className="flex items-center gap-1 p-2 border-b border-gray-200 bg-cs-primary/[0.06]">
+    <div className="border border-line rounded bg-surface-subtle">
+      <div className="flex items-center gap-1 p-2 border-b border-line bg-cs-primary/[0.06]">
         <input
           type="text"
           value={section.title[lang] ?? ''}

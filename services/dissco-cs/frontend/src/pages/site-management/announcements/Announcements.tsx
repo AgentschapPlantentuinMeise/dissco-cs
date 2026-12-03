@@ -148,12 +148,12 @@ export function Announcements() {
           onClose={cancelForm}
           panelTitle={editingId !== null ? t('sm_announcements_edit') : t('sm_announcements_new')}
           list={
-          <ul className="list-none m-0 p-0 bg-white border-t border-gray-200 divide-y divide-gray-100">
+          <ul className="list-none m-0 p-0 bg-surface border-t border-line divide-y divide-line-subtle">
             {isFormOpen && editingId === null && (
-              <li className="flex items-center gap-3 px-4 py-3 border-l-4 border-l-cs-primary bg-gray-50">
+              <li className="flex items-center gap-3 px-4 py-3 border-l-4 border-l-cs-primary bg-surface-subtle">
                 <div className="min-w-0">
-                  <p className="font-semibold m-0 italic text-gray-500 truncate">{t('sm_announcements_draft_name')}</p>
-                  <p className="text-xs text-gray-400 m-0">{t('sm_announcements_draft_hint')}</p>
+                  <p className="font-semibold m-0 italic text-muted truncate">{t('sm_announcements_draft_name')}</p>
+                  <p className="text-xs text-muted m-0">{t('sm_announcements_draft_hint')}</p>
                 </div>
               </li>
             )}
@@ -162,7 +162,7 @@ export function Announcements() {
                 key={announcement.id}
                 className={`flex items-center justify-between gap-4 px-4 py-3 border-l-4 ${rowHoverClass} ${
                   editingId === announcement.id
-                    ? 'bg-gray-50 border-l-cs-primary'
+                    ? 'bg-surface-subtle border-l-cs-primary'
                     : savedId === announcement.id
                       ? savedRowClass
                       : 'border-l-transparent'
@@ -170,7 +170,7 @@ export function Announcements() {
               >
                 <div className="min-w-0">
                   <p className="font-semibold m-0 truncate">{siteLangText(announcement.title, i18n.language, String(announcement.id))}</p>
-                  <p className="text-sm text-gray-500 m-0">
+                  <p className="text-sm text-muted m-0">
                     {targetLabel(t, announcement)}
                     {(announcement.startDate || announcement.endDate) && (
                       <>

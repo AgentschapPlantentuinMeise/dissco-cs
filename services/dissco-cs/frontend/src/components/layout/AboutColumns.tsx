@@ -7,7 +7,7 @@ import { buttonClass } from '../ui/Button';
 // column with a teal margin line on the right (style guide, "Projectpagina", S2). The text is cut
 // off at the height of that column (at least a few lines), so both end on the same line; "Read
 // more" shows the rest, and only appears when something is cut off.
-const PARAGRAPH_CLASS = 'm-0 whitespace-pre-line text-[1.02rem] leading-[1.65] text-gray-700';
+const PARAGRAPH_CLASS = 'm-0 whitespace-pre-line text-[1.02rem] leading-[1.65]';
 
 // Without an aside the text stands alone on reading width, in full.
 export function AboutColumns({ text, aside }: { text: string; aside?: React.ReactNode }) {

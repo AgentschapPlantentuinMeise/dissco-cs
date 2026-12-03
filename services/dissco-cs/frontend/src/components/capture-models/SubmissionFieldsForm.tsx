@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MadocCaptureModelDto, MadocModelFields, MadocNestedModelFields, MadocStructureNodeDto, MadocAnnotationDocumentDto, MadocBaseFieldDto } from '@dissco-cs/shared-types';
 import { DocumentPath } from '../../utility/annotation-document';
+import { eyebrowClass } from '../ui/text-styles';
 
 export interface SubmissionFieldsFormProps {
   model: MadocCaptureModelDto;
@@ -59,14 +60,14 @@ function FieldRow({ field, path, onChange, readOnly }: { field: MadocBaseFieldDt
   const { t } = useTranslation('dissco-cs');
   return (
     <div className="mb-3">
-      <label className="block text-[0.78rem] font-semibold text-gray-700 mb-1">{field.label}</label>
+      <label className="block text-[0.78rem] font-semibold mb-1">{field.label}</label>
       <input
         type="text"
         value={fieldToText(field.value)}
         placeholder={t('review_detail_field_empty')}
         readOnly={readOnly}
         onChange={e => onChange?.(path, textToFieldValue(e.target.value, field.value))}
-        className={`w-full px-[10px] py-2 rounded-md border border-gray-300 text-[0.85rem] focus:outline-none focus:ring-2 focus:ring-cs-accent focus:border-cs-accent ${readOnly ? 'bg-gray-50 text-gray-600 cursor-default' : ''}`}
+        className={`w-full px-[10px] py-2 rounded-md border border-line-strong text-[0.85rem] focus:outline-none focus:ring-2 focus:ring-cs-accent focus:border-cs-accent ${readOnly ? 'bg-surface-subtle text-muted cursor-default' : ''}`}
       />
     </div>
   );
@@ -161,9 +162,9 @@ export function SubmissionFieldsForm({ model, document, onChange, readOnly }: Su
     <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
       {chunkForGrid(blocks).map(block =>
         block.boxed ? (
-          <fieldset key={block.key} className="border border-gray-200 rounded-md p-3">
+          <fieldset key={block.key} className="border border-line rounded-md p-3">
             {block.label && (
-              <legend className="px-1 text-[0.68rem] font-bold uppercase tracking-wide text-cs-tertiary">
+              <legend className={`${eyebrowClass} px-1`}>
                 {block.label}
               </legend>
             )}
@@ -172,7 +173,7 @@ export function SubmissionFieldsForm({ model, document, onChange, readOnly }: Su
         ) : (
           <div key={block.key}>
             {block.label && (
-              <h3 className="text-[0.68rem] font-bold uppercase tracking-wide text-cs-tertiary mb-2.5 pb-1.5 border-b border-gray-200">
+              <h3 className={`${eyebrowClass} mb-2.5 pb-1.5 border-b border-line`}>
                 {block.label}
               </h3>
             )}

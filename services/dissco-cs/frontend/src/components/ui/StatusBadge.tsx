@@ -3,11 +3,11 @@ import { ReactNode } from 'react';
 export type StatusBadgeTone = 'neutral' | 'waiting' | 'active' | 'done' | 'rejected';
 
 const TONE_CLASSES: Record<StatusBadgeTone, string> = {
-  neutral: 'bg-gray-100 text-gray-600',
-  waiting: 'bg-[#fff3cd] text-[#856404]',
-  active: 'bg-[#cfe2ff] text-[#0a4a8f]',
-  done: 'bg-[#d1e7dd] text-[#0a5940]',
-  rejected: 'bg-[#f8d7da] text-[#842029]',
+  neutral: 'bg-surface-muted text-muted',
+  waiting: 'bg-attention-100 text-attention-800',
+  active: 'bg-info-100 text-info-800',
+  done: 'bg-success-100 text-success-800',
+  rejected: 'bg-danger-100 text-danger-700',
 };
 
 // The coloured pill with a task's status. It only knows colours: what a status number means

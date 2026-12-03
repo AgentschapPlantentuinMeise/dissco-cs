@@ -21,21 +21,21 @@ export function LayoutFieldChip({ term, field, projectCount }: {
       style={style}
       {...listeners}
       {...attributes}
-      className={`flex flex-1 min-w-0 items-center gap-2 bg-white border border-gray-300 rounded px-2 py-1.5 text-sm cursor-grab focus-visible:outline focus-visible:outline-2 focus-visible:outline-cs-accent ${
+      className={`flex flex-1 min-w-0 items-center gap-2 bg-surface border border-line-strong rounded px-2 py-1.5 text-sm cursor-grab focus-visible:outline focus-visible:outline-2 focus-visible:outline-cs-accent ${
         isDragging ? 'relative z-10 shadow-md cursor-grabbing' : ''
       }`}
     >
-      <LuGripVertical aria-hidden="true" className="flex-shrink-0 text-gray-400" />
+      <LuGripVertical aria-hidden="true" className="flex-shrink-0 text-subtle" />
       <span className="flex flex-col min-w-0">
-        <span className="font-medium text-gray-800 truncate">
+        <span className="font-medium truncate">
           {field?.label ?? term}
-          {field?.required && <span className="text-danger-500"> *</span>}
+          {field?.required && <span className="text-danger-700"> *</span>}
         </span>
-        <span className="font-mono text-xs text-gray-500 truncate">{term}</span>
+        <span className="font-mono text-xs text-muted truncate">{term}</span>
       </span>
-      {!field && <span className="ml-auto flex-shrink-0 text-xs font-semibold text-attention-700">{t('sm_form_layouts_not_in_form')}</span>}
+      {!field && <span className="ml-auto flex-shrink-0 text-xs font-semibold text-attention-800">{t('sm_form_layouts_not_in_form')}</span>}
       {field && field.inProjects < projectCount && (
-        <span className="ml-auto flex-shrink-0 text-xs font-semibold text-attention-700">
+        <span className="ml-auto flex-shrink-0 text-xs font-semibold text-attention-800">
           {t('sm_form_layouts_in_projects', { count: field.inProjects, total: projectCount })}
         </span>
       )}

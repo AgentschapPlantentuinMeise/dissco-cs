@@ -17,8 +17,8 @@ export function PageError({
 }) {
   return (
     <div role={role} className="max-w-xl mx-auto px-4 py-24 text-center">
-      <h1 className="text-2xl font-bold text-cs-dark mb-3">{title}</h1>
-      <p className="text-gray-700 mb-6">{text}</p>
+      <h1 className="text-2xl font-bold text-strong mb-3">{title}</h1>
+      <p className="mb-6">{text}</p>
       {children && <div className="flex flex-wrap justify-center gap-3">{children}</div>}
     </div>
   );

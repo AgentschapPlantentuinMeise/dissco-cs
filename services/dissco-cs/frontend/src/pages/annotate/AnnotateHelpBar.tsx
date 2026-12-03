@@ -21,7 +21,7 @@ export function AnnotateHelpBar({ open, onToggle, hidden }: {
   const { t } = useTranslation('dissco-cs');
 
   return (
-    <nav aria-label={t('annotate_help_bar_label')} className="flex-shrink-0 flex justify-end gap-5 px-4 bg-gray-50 border-b border-gray-200">
+    <nav aria-label={t('annotate_help_bar_label')} className="flex-shrink-0 flex justify-end gap-5 px-4 bg-surface-subtle border-b border-line">
       {ITEMS.filter(item => !hidden[item.kind]).map(({ kind, icon: Icon, labelKey, tooltipKey }) => {
         const isOpen = open === kind;
         const label = t(labelKey);
@@ -35,7 +35,7 @@ export function AnnotateHelpBar({ open, onToggle, hidden }: {
             title={tooltip}
             onClick={() => onToggle(kind)}
             className={`inline-flex items-center gap-1.5 py-2 border-0 border-b-2 bg-transparent text-[0.82rem] cursor-pointer transition-colors duration-150 ${
-              isOpen ? 'border-b-cs-primary text-cs-primary font-semibold' : 'border-b-transparent text-gray-500 hover:text-cs-primary'
+              isOpen ? 'border-b-cs-primary text-cs-primary font-semibold' : 'border-b-transparent text-muted hover:text-cs-primary'
             }`}
           >
             <Icon aria-hidden="true" className="text-base" />

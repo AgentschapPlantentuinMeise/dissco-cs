@@ -6,7 +6,7 @@ import { EmptyText } from '../../components/layout/EmptyText';
 import { formatMonth, formatMonthYear } from '../../utility/format-date';
 
 const factClass = 'flex flex-col border-l-[3px] border-cs-primary pl-3.5';
-const factValueClass = 'text-[1.35rem] font-semibold leading-tight text-gray-900';
+const factValueClass = 'text-[1.35rem] font-semibold leading-tight text-strong';
 
 // "Your year": the done tasks per month as bars, when the user started, their best month and the
 // next milestone. Only counts and dates, so it works for any kind of collection.
@@ -24,18 +24,18 @@ export function YourYear({ months, first, doneCount }: { months: MonthCount[]; f
       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-10 items-start">
         {best ? (
           <div>
-            <ol className="list-none m-0 p-0 grid grid-cols-12 gap-1.5 items-end h-36 border-b border-gray-200">
+            <ol className="list-none m-0 p-0 grid grid-cols-12 gap-1.5 items-end h-36 border-b border-line">
               {months.map(month => (
                 <li
                   key={`${month.year}-${month.month}`}
-                  className={`rounded-t-[3px] ${month.count ? 'bg-cs-primary' : 'bg-gray-200'}`}
+                  className={`rounded-t-[3px] ${month.count ? 'bg-cs-primary' : 'bg-surface-strong'}`}
                   style={{ height: month.count ? `${Math.round((month.count / highest) * 100)}%` : '2px' }}
                   title={t('dashboard_year_bar_label', { month: monthName(month, 'long'), count: month.count })}
                   aria-label={t('dashboard_year_bar_label', { month: monthName(month, 'long'), count: month.count })}
                 />
               ))}
             </ol>
-            <div aria-hidden="true" className="grid grid-cols-12 gap-1.5 mt-1.5 text-[0.7rem] text-gray-500 text-center">
+            <div aria-hidden="true" className="grid grid-cols-12 gap-1.5 mt-1.5 text-[0.7rem] text-muted text-center">
               {months.map(month => (
                 <span key={`${month.year}-${month.month}`}>{monthName(month, 'short')}</span>
               ))}
@@ -49,20 +49,20 @@ export function YourYear({ months, first, doneCount }: { months: MonthCount[]; f
           {first && (
             <div className={factClass}>
               <span className={factValueClass}>{formatMonthYear(first, i18n.language)}</span>
-              <span className="text-sm text-gray-500">{t('dashboard_year_first')}</span>
+              <span className="text-sm text-muted">{t('dashboard_year_first')}</span>
             </div>
           )}
           {best && (
             <div className={factClass}>
               <span className={factValueClass}>{monthName(best, 'long')}</span>
-              <span className="text-sm text-gray-500">{t('dashboard_year_best', { count: best.count })}</span>
+              <span className="text-sm text-muted">{t('dashboard_year_best', { count: best.count })}</span>
             </div>
           )}
           <div className={factClass}>
             <span className={factValueClass}>{t('dashboard_year_milestone_title', { next: milestone.next })}</span>
-            <span className="text-sm text-gray-500">{t('dashboard_year_milestone', { left: milestone.next - doneCount })}</span>
+            <span className="text-sm text-muted">{t('dashboard_year_milestone', { left: milestone.next - doneCount })}</span>
             <div
-              className="h-2 mt-2 mb-1 bg-gray-200 rounded overflow-hidden"
+              className="h-2 mt-2 mb-1 bg-surface-strong rounded overflow-hidden"
               role="progressbar"
               aria-valuemin={milestone.previous}
               aria-valuemax={milestone.next}
@@ -70,7 +70,7 @@ export function YourYear({ months, first, doneCount }: { months: MonthCount[]; f
             >
               <div className="h-full bg-cs-secondary" style={{ width: `${milestoneWidth}%` }} />
             </div>
-            <div className="flex justify-between text-[0.72rem] text-gray-500 tabular-nums">
+            <div className="flex justify-between text-[0.72rem] text-muted tabular-nums">
               <span>{formatNumber(milestone.previous, i18n.language)}</span>
               <span>{t('dashboard_year_now', { done: doneCount })}</span>
               <span>{formatNumber(milestone.next, i18n.language)}</span>

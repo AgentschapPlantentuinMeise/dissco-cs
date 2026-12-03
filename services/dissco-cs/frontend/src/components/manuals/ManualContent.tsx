@@ -57,7 +57,7 @@ export function ManualContent({ manual, projectSlug }: { manual: ManualDetailDto
                 {body}
               </Disclosure>
             ) : (
-              <div key={index} className="border border-gray-200 rounded px-3.5 py-4">
+              <div key={index} className="border border-line rounded px-3.5 py-4">
                 {body}
               </div>
             );

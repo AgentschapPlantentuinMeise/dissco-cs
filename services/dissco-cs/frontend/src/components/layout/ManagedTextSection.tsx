@@ -14,7 +14,7 @@ export function ManagedTextSection({ pageKey }: { pageKey: Exclude<NavItemConten
   return (
     <PageSection tone="white">
       <div className="max-w-[70ch]">
-        {content ? <CsMarkdown content={content} /> : <p className="text-base text-gray-600 m-0">{t('common_no_content')}</p>}
+        {content ? <CsMarkdown content={content} /> : <p className="text-base text-muted m-0">{t('common_no_content')}</p>}
       </div>
     </PageSection>
   );

@@ -58,19 +58,19 @@ export function QuarterManagement({ quarter, mode }: { quarter: HonourBoardQuart
           <section className="flex flex-col gap-2.5">
             <h3 className={eyebrowClass}>{t('sm_honour_board_pool', { threshold: data.threshold })}</h3>
             {withPrize && data.winnerChosenAt && (
-              <p className="m-0 text-sm text-gray-600">
+              <p className="m-0 text-sm text-muted">
                 {t('sm_honour_board_pool_frozen', { date: formatDay(data.winnerChosenAt, i18n.language) })}
               </p>
             )}
             {data.pool.length === 0 ? (
               <EmptyText>{t('sm_honour_board_pool_empty')}</EmptyText>
             ) : (
-              <ul className="list-none m-0 p-0 flex flex-col divide-y divide-gray-100">
+              <ul className="list-none m-0 p-0 flex flex-col divide-y divide-line-subtle">
                 {data.pool.map(entry => (
                   <li key={entry.userUrn} className="flex items-center justify-between gap-3 py-2">
                     <span className="min-w-0">
-                      <span className="font-semibold text-gray-900">{entry.name}</span>{' '}
-                      <span className="text-sm text-gray-600">{t('sm_honour_board_pool_tasks', { count: entry.count })}</span>
+                      <span className="font-semibold text-strong">{entry.name}</span>{' '}
+                      <span className="text-sm text-muted">{t('sm_honour_board_pool_tasks', { count: entry.count })}</span>
                     </span>
                     {withPrize && entry.userUrn === data.winner?.userUrn ? (
                       <span className="text-sm font-semibold text-cs-secondary">{t('sm_honour_board_winner')}</span>

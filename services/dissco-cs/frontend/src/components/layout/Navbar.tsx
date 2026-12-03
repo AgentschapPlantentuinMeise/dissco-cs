@@ -52,7 +52,7 @@ export function Navbar() {
                   href={link.href}
                   aria-current={isCurrent ? 'page' : undefined}
                   className={`flex items-center border-y-2 border-t-transparent text-[0.92rem] no-underline transition-colors duration-150 hover:text-cs-primary ${
-                    isCurrent ? 'border-b-cs-primary font-semibold text-cs-primary' : 'border-b-transparent text-gray-500'
+                    isCurrent ? 'border-b-cs-primary font-semibold text-cs-primary' : 'border-b-transparent text-muted'
                   }`}
                 >
                   {t(link.labelKey, { platformName })}
@@ -63,7 +63,7 @@ export function Navbar() {
         </ul>
 
         {/* Separates the pages from the tools on the right. */}
-        <span className="hidden lg:block w-px h-6 bg-gray-200" aria-hidden="true" />
+        <span className="hidden lg:block w-px h-6 bg-line" aria-hidden="true" />
 
         <div className="flex items-center gap-3 lg:gap-5">
           <span className="hidden lg:flex">
@@ -89,7 +89,7 @@ export function Navbar() {
           )}
           <DisclosureButton
             aria-label={t('nav_menu_label')}
-            className="group lg:hidden grid place-items-center w-[34px] h-[34px] bg-transparent border-0 p-0 text-gray-600 text-xl cursor-pointer"
+            className="group lg:hidden grid place-items-center w-[34px] h-[34px] bg-transparent border-0 p-0 text-muted text-xl cursor-pointer"
           >
             <LuMenu aria-hidden="true" className="group-data-[open]:hidden" />
             <LuX aria-hidden="true" className="hidden group-data-[open]:block" />

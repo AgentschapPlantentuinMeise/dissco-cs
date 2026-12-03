@@ -105,12 +105,12 @@ export function QuarterStrip({ board, selected, onSelect }: {
             </div>
 
             <div className="pl-0.5">
-              <span className="text-[0.92rem] font-bold text-gray-900 group-hover:underline">
+              <span className="text-[0.92rem] font-bold text-strong group-hover:underline">
                 {quarterLabel(quarter.key)}
               </span>
-              <span className="ml-1 text-[0.76rem] text-gray-500">{t('honour_board_quarter_until', { date: dayMonth(quarter.lastDay) })}</span>
+              <span className="ml-1 text-[0.76rem] text-muted">{t('honour_board_quarter_until', { date: dayMonth(quarter.lastDay) })}</span>
             </div>
-            <div className={`pl-0.5 mt-0.5 text-[0.78rem] ${quarter.kind === 'current' ? 'text-cs-secondary font-semibold' : 'text-gray-500'}`}>
+            <div className={`pl-0.5 mt-0.5 text-[0.78rem] ${quarter.kind === 'current' ? 'text-cs-secondary font-semibold' : 'text-muted'}`}>
               {meta}
             </div>
             {quarter.kind === 'past' && you && you.count > 0 && (
@@ -132,7 +132,7 @@ export function QuarterStrip({ board, selected, onSelect }: {
               </div>
             )}
             {withPrize && quarter.kind === 'past' && !winner && (
-              <div className="pl-0.5 mt-0.5 text-[0.74rem] text-gray-500">{t('honour_board_winner_pending')}</div>
+              <div className="pl-0.5 mt-0.5 text-[0.74rem] text-muted">{t('honour_board_winner_pending')}</div>
             )}
 
             {/* The selected quarter is marked like a tab: only a line below it, no surface of its own. */}

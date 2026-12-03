@@ -19,8 +19,8 @@ export function NumberedSteps({ steps, compact = false }: { steps: NumberedStep[
           <span className={`block font-bold text-cs-primary leading-none tabular-nums ${compact ? 'text-[1.5rem]' : 'text-[2rem]'}`}>
             {index + 1}
           </span>
-          <h3 className={`font-semibold text-gray-900 ${compact ? 'mt-2 mb-1 text-base' : 'mt-2.5 mb-1.5 text-[1.15rem]'}`}>{step.title}</h3>
-          <p className={`m-0 text-gray-600 ${compact ? 'text-[0.85rem]' : 'text-[0.93rem]'}`}>{step.text}</p>
+          <h3 className={`font-semibold text-strong ${compact ? 'mt-2 mb-1 text-base' : 'mt-2.5 mb-1.5 text-[1.15rem]'}`}>{step.title}</h3>
+          <p className={`m-0 text-muted ${compact ? 'text-[0.85rem]' : 'text-[0.93rem]'}`}>{step.text}</p>
         </li>
       ))}
     </ol>

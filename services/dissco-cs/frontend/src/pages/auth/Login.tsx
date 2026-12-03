@@ -93,7 +93,7 @@ export function Login() {
         />
 
         {sessionExpired && (
-          <p className="mb-4 text-sm text-gray-600 bg-gray-100 rounded-lg p-3">{t('login_session_expired')}</p>
+          <p className="mb-4 text-sm text-muted bg-surface-muted rounded-lg p-3">{t('login_session_expired')}</p>
         )}
 
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
@@ -109,7 +109,7 @@ export function Login() {
           {termsMutation.isError && <FormError>{t(authErrorKey(termsMutation.error, 'login_terms_accept_error'))}</FormError>}
 
           <div className="flex items-center justify-between mt-2">
-            <HrefLink href="/forgot-password" className="text-sm text-gray-600 hover:text-cs-primary">
+            <HrefLink href="/forgot-password" className="text-sm text-muted hover:text-cs-primary">
               {t('login_forgot_password_link')}
             </HrefLink>
             <Button type="submit" disabled={!!pendingTerms} loading={loginMutation.isPending}>

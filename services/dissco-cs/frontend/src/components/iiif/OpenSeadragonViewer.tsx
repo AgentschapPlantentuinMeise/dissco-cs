@@ -86,8 +86,7 @@ export function OpenSeadragonViewer({
         start = viewer.viewport.viewerElementToImageCoordinates(evt.position);
         overlayEl = document.createElement('div');
         overlayEl.style.position = 'absolute';
-        overlayEl.style.border = '2px solid #ffb703';
-        overlayEl.style.background = 'rgba(255,183,3,0.2)';
+        overlayEl.classList.add('border-2', 'border-attention-400', 'bg-attention-400/20');
         // addOverlay/updateOverlay expect viewport-relative coordinates, not image pixels —
         // without this conversion the box is positioned far outside the visible viewport.
         viewer.addOverlay(overlayEl, viewer.viewport.imageToViewportRectangle(new OpenSeadragon.Rect(start.x, start.y, 0, 0)));
@@ -139,8 +138,7 @@ export function OpenSeadragonViewer({
       .map(({ state }) => {
         const el = document.createElement('div');
         el.style.position = 'absolute';
-        el.style.border = '2px solid var(--cs-primary)';
-        el.style.background = 'rgba(0,0,0,0.04)';
+        el.classList.add('border-2', 'border-cs-primary', 'bg-black/[0.04]');
         el.style.pointerEvents = 'none';
         viewer.addOverlay(
           el,
@@ -181,7 +179,7 @@ export function OpenSeadragonViewer({
           <button className={btnClass} onClick={onCancelDrawing}>{t('common_cancel')}</button>
         )}
       </div>
-      <div ref={containerRef} style={{ height }} className="flex-1 bg-[#1e1e1e]" />
+      <div ref={containerRef} style={{ height }} className="flex-1 bg-media" />
     </div>
   );
 }

@@ -23,7 +23,7 @@ export function ManifestInfo({ manifestId }: { manifestId: number }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {summaryText && <p className="m-0 text-gray-700 whitespace-pre-line">{summaryText}</p>}
+      {summaryText && <p className="m-0 whitespace-pre-line">{summaryText}</p>}
       {items.length > 0 && (
         <dl className="m-0 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2">
           {items.map((item, index) => (
@@ -42,8 +42,8 @@ function MetadataRow({ item }: { item: MadocMetadataItemDto }) {
 
   return (
     <>
-      <dt className="text-gray-500">{plainText(label)}</dt>
-      <dd className="m-0 text-gray-800 break-words whitespace-pre-line">
+      <dt className="text-muted">{plainText(label)}</dt>
+      <dd className="m-0 break-words whitespace-pre-line">
         {isWebLink(text) ? (
           <a href={text} target="_blank" rel="noopener noreferrer" className="text-cs-primary hover:underline">
             {text}

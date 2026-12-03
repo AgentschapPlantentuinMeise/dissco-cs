@@ -81,10 +81,10 @@ export function MarkdownToolbar({ textareaRef, value, onChange }: MarkdownToolba
     });
 
   const btnClass =
-    'w-7 h-7 rounded-md border-none bg-transparent text-gray-700 flex items-center justify-center hover:bg-gray-200 cursor-pointer';
+    'w-7 h-7 rounded-md border-none bg-transparent flex items-center justify-center hover:bg-surface-strong cursor-pointer';
 
   return (
-    <div className="flex items-center gap-0.5 border border-gray-300 border-b-0 rounded-t p-1.5 bg-gray-50">
+    <div className="flex items-center gap-0.5 border border-line-strong border-b-0 rounded-t p-1.5 bg-surface-subtle">
       <button type="button" title={t('md_toolbar_bold')} aria-label={t('md_toolbar_bold')} onClick={applyBold} className={`${btnClass} font-bold text-sm`}>
         B
       </button>
@@ -97,11 +97,11 @@ export function MarkdownToolbar({ textareaRef, value, onChange }: MarkdownToolba
       <button type="button" title={t('md_toolbar_heading3')} aria-label={t('md_toolbar_heading3')} onClick={applyHeading3} className={`${btnClass} text-xs font-bold`}>
         H3
       </button>
-      <div className="w-px h-4 bg-gray-300 mx-1" />
+      <div className="w-px h-4 bg-line mx-1" />
       <button type="button" title={t('md_toolbar_bullet_list')} aria-label={t('md_toolbar_bullet_list')} onClick={applyBulletList} className={btnClass}>
         <LuList />
       </button>
-      <div className="w-px h-4 bg-gray-300 mx-1" />
+      <div className="w-px h-4 bg-line mx-1" />
       <button type="button" title={t('md_toolbar_link')} aria-label={t('md_toolbar_link')} onClick={applyLink} className={btnClass}>
         <LuLink />
       </button>

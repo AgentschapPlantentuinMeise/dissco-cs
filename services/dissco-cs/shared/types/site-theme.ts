@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 // The five brand colors a site admin can set. Each one overrides the CSS variable --cs-<key>
-// (defaults in the frontend's citizen-science-theme.css), which the Tailwind tokens cs-<key> read.
+// (defaults in the frontend's default-site-colors.json), which the Tailwind tokens cs-<key> read.
 export const SITE_COLOR_KEYS = ['primary', 'secondary', 'accent', 'dark', 'tertiary'] as const;
 export type SiteColorKey = (typeof SITE_COLOR_KEYS)[number];
 

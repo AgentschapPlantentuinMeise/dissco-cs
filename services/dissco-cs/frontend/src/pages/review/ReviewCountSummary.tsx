@@ -11,7 +11,7 @@ interface ReviewCountSummaryProps {
 export function ReviewCountSummary({ visibleCount, totalCount, className = '' }: ReviewCountSummaryProps) {
   const { t } = useTranslation('dissco-cs');
   return (
-    <p className={`text-sm text-gray-500 whitespace-nowrap ${className}`}>
+    <p className={`text-sm text-muted whitespace-nowrap ${className}`}>
       {t('review_count_summary', { count: visibleCount, total: totalCount })}
     </p>
   );

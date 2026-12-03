@@ -25,7 +25,7 @@ export function NewPasswordFields({ password, passwordProps, passwordError, conf
         {password && (
           <ul className="flex flex-col gap-0.5 mt-1">
             {getPasswordRequirements(password).map(req => (
-              <li key={req.key} className={`text-sm flex items-center gap-1.5 ${req.met ? 'text-success-700' : 'text-gray-500'}`}>
+              <li key={req.key} className={`text-sm flex items-center gap-1.5 ${req.met ? 'text-success-700' : 'text-muted'}`}>
                 {req.met ? <LuCheck aria-hidden="true" /> : <LuCircle aria-hidden="true" />} {t(req.key)}
               </li>
             ))}

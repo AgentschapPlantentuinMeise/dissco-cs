@@ -12,7 +12,7 @@ import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { Button } from '../../../components/ui/Button';
 import { MadocCrowdsourcingTaskDto } from '@dissco-cs/shared-types';
 import { reportClientError } from '../../../api/cs-client/client-errors';
-import { rowHoverClass } from '../../../components/ui/list-styles';
+import { rowHoverClass, rowNameLinkClass } from '../../../components/ui/list-styles';
 import { Table, Td, Th } from '../../../components/ui/Table';
 import { loadState } from '../../../api/query-state';
 import { LoadingText } from '../../../components/layout/LoadingText';
@@ -67,7 +67,7 @@ export function StuckTasksSubview() {
 
   return (
     <div>
-      <p className="text-sm text-gray-600 mb-6">{t('sm_stuck_tasks_intro')}</p>
+      <p className="text-sm text-muted mb-6">{t('sm_stuck_tasks_intro')}</p>
 
       {load === 'loading' && <LoadingText />}
       {load === 'failed' && <SectionLoadError />}
@@ -79,11 +79,11 @@ export function StuckTasksSubview() {
       {tasks.length > 0 && (
         <Table className="mb-8" head={<>
                 <Th>{t('sm_stuck_tasks_col_manifest')}</Th>
-                <Th>{t('sm_stuck_tasks_col_project')}</Th>
-                <Th>{t('sm_stuck_tasks_col_assignee')}</Th>
-                <Th>{t('sm_stuck_tasks_col_status')}</Th>
-                <Th>{t('sm_stuck_tasks_col_modified')}</Th>
-                <Th />
+                <Th className="w-[20%]">{t('sm_stuck_tasks_col_project')}</Th>
+                <Th className="w-[15%]">{t('sm_stuck_tasks_col_assignee')}</Th>
+                <Th width="status">{t('sm_stuck_tasks_col_status')}</Th>
+                <Th width="date">{t('sm_stuck_tasks_col_modified')}</Th>
+                <Th width="button" />
               </>}>
               {tasks.map(task => {
                 const manifestLabel = localeText(task.metadata?.subject?.label, i18n.language) || task.subject || task.id;
@@ -92,7 +92,7 @@ export function StuckTasksSubview() {
                 return (
                   <tr key={task.id} className={rowHoverClass}>
                     <Td>
-                      <HrefLink href={buildTaskLink(task)} className="text-cs-primary no-underline font-medium hover:underline">
+                      <HrefLink href={buildTaskLink(task)} className={rowNameLinkClass}>
                         {manifestLabel}
                       </HrefLink>
                     </Td>
@@ -118,13 +118,13 @@ export function StuckTasksSubview() {
       {manifestCounters.length > 0 && (
         <>
           <h2 className="text-xl text-cs-primary mb-2">{t('sm_stuck_tasks_counters_title')}</h2>
-          <p className="text-sm text-gray-600 mb-4">{t('sm_stuck_tasks_counters_intro')}</p>
+          <p className="text-sm text-muted mb-4">{t('sm_stuck_tasks_counters_intro')}</p>
           <Table head={<>
                   <Th>{t('sm_stuck_tasks_col_manifest')}</Th>
-                  <Th>{t('sm_stuck_tasks_col_project')}</Th>
-                  <Th>{t('sm_stuck_tasks_col_count')}</Th>
-                  <Th>{t('sm_stuck_tasks_col_modified')}</Th>
-                  <Th />
+                  <Th className="w-[20%]">{t('sm_stuck_tasks_col_project')}</Th>
+                  <Th width="count">{t('sm_stuck_tasks_col_count')}</Th>
+                  <Th width="date">{t('sm_stuck_tasks_col_modified')}</Th>
+                  <Th width="button" />
                 </>}>
                 {manifestCounters.map(counter => {
                   const manifestLabel = counter.name || counter.subject || counter.id;
@@ -133,7 +133,7 @@ export function StuckTasksSubview() {
                   return (
                     <tr key={counter.id} className={rowHoverClass}>
                       <Td>
-                        <HrefLink href={buildTaskLink(counter)} className="text-cs-primary no-underline font-medium hover:underline">
+                        <HrefLink href={buildTaskLink(counter)} className={rowNameLinkClass}>
                           {manifestLabel}
                         </HrefLink>
                       </Td>

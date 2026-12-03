@@ -42,7 +42,7 @@ export function NavSearch({ variant = 'bar' }: { variant?: 'bar' | 'panel' }) {
 
   return (
     <form noValidate onSubmit={submit} role="search" className={`relative flex items-center ${isBar ? '' : 'w-full'}`}>
-      <LuSearch aria-hidden="true" className="absolute left-2.5 text-gray-400 pointer-events-none" />
+      <LuSearch aria-hidden="true" className="absolute left-2.5 text-subtle pointer-events-none" />
       <input
         ref={inputRef}
         type="search"
@@ -56,7 +56,7 @@ export function NavSearch({ variant = 'bar' }: { variant?: 'bar' | 'panel' }) {
         }}
         aria-label={t('search_nav_label')}
         placeholder={t('search_placeholder')}
-        className={`text-[0.86rem] border border-gray-300 rounded bg-gray-50 pl-8 pr-8 py-1.5 outline-none focus:border-cs-accent focus:bg-white [&::-webkit-search-cancel-button]:hidden ${
+        className={`text-[0.86rem] border border-line-strong rounded bg-surface-subtle pl-8 pr-8 py-1.5 outline-none focus:border-cs-accent focus:bg-surface [&::-webkit-search-cancel-button]:hidden ${
           isBar ? 'w-[170px]' : 'w-full'
         }`}
       />

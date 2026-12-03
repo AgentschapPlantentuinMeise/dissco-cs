@@ -15,7 +15,7 @@ export function LanguageSwitcher() {
     <Menu>
       <MenuButton
         aria-label={t('common_tabs_language')}
-        className="inline-flex items-center gap-0.5 bg-transparent border-0 px-1.5 py-1.5 text-[0.85rem] font-semibold text-gray-500 cursor-pointer hover:text-cs-primary"
+        className="inline-flex items-center gap-0.5 bg-transparent border-0 px-1.5 py-1.5 text-[0.85rem] font-semibold text-muted cursor-pointer hover:text-cs-primary"
       >
         {currentLang.code.toUpperCase()} <LuChevronDown aria-hidden="true" />
       </MenuButton>

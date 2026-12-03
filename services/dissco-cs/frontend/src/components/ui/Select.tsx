@@ -21,14 +21,14 @@ export const Select = React.forwardRef<HTMLSelectElement, Props>(
         <select
           ref={ref}
           value={value}
-          className={`w-full appearance-none pr-8 [&>option]:text-gray-900 [&>option[value=""]]:text-gray-400 [&>option:disabled]:text-gray-300 ${isPlaceholder ? 'text-gray-400' : ''} ${className}`}
+          className={`w-full appearance-none pr-8 [&>option]:text-strong [&>option[value=""]]:text-subtle [&>option:disabled]:text-subtle ${isPlaceholder ? 'text-muted' : ''} ${className}`}
           {...props}
         >
           {children}
         </select>
         <LuChevronDown
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
         />
       </div>
     );

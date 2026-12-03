@@ -21,7 +21,7 @@ export function NoFormLayout({ copyOptions, onCreate, onCopy }: {
   };
 
   return (
-    <div className="border border-dashed border-gray-300 rounded bg-white px-6 pb-8 flex flex-col items-center gap-4">
+    <div className="border border-dashed border-line-strong rounded bg-surface px-6 pb-8 flex flex-col items-center gap-4">
       <EmptyText>{t('sm_forms_layout_empty')}</EmptyText>
       <div className="flex items-center gap-3 flex-wrap justify-center">
         <Button variant="secondary" size="sm" onClick={onCreate}>
@@ -29,7 +29,7 @@ export function NoFormLayout({ copyOptions, onCreate, onCopy }: {
         </Button>
         {copyOptions.length > 0 && (
           <>
-            <span className="text-sm text-gray-500">{t('sm_forms_or')}</span>
+            <span className="text-sm text-muted">{t('sm_forms_or')}</span>
             <Select value="" onChange={e => copy(e.target.value)} aria-label={t('sm_forms_copy_from')} className={inputClass}>
               <option value="">{t('sm_forms_copy_from')}</option>
               {copyOptions.map(form => (

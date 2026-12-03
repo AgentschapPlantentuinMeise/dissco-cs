@@ -57,7 +57,7 @@ export function FormEditor({ form, editor, forms, institutions, manuals }: {
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="min-w-0">
           <h2 className="text-xl font-semibold text-cs-primary m-0">{form.formName}</h2>
-          <div className="text-sm text-gray-500 mt-1">
+          <div className="text-sm text-muted mt-1">
             <FormProjectCounts projects={form.projects} />
           </div>
         </div>

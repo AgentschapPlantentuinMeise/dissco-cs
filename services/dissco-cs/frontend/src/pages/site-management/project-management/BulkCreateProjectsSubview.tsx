@@ -92,7 +92,7 @@ export function BulkCreateProjectsSubview({ projects }: { projects: MadocProject
 
   return (
     <div className="max-w-xl">
-      <p className="text-sm text-gray-600 mb-6">{t('sm_bulk_intro')}</p>
+      <p className="text-sm text-muted mb-6">{t('sm_bulk_intro')}</p>
 
       <div className="grid grid-cols-2 gap-5 mb-5">
         <FormField label={t('sm_bulk_count_label')}>
@@ -138,7 +138,7 @@ export function BulkCreateProjectsSubview({ projects }: { projects: MadocProject
             </option>
           ))}
         </select>
-        <span className="text-xs text-gray-500">{t('sm_bulk_manifest_hint')}</span>
+        <span className="text-xs text-muted">{t('sm_bulk_manifest_hint')}</span>
       </FormField>
 
       <FormField label={t('sm_bulk_title_label')} className="mb-5">
@@ -149,7 +149,7 @@ export function BulkCreateProjectsSubview({ projects }: { projects: MadocProject
           placeholder={t('sm_bulk_title_placeholder')}
           className={`${inputClass} w-full`}
         />
-        <span className="text-xs text-gray-500">{t('sm_bulk_title_hint')}</span>
+        <span className="text-xs text-muted">{t('sm_bulk_title_hint')}</span>
       </FormField>
 
       <FormField label={t('sm_bulk_description_label')} className="mb-6">
@@ -179,14 +179,14 @@ export function BulkCreateProjectsSubview({ projects }: { projects: MadocProject
           </Button>
         )}
         {progress.total > 0 && (running || finished) && (
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-muted">
             {t('sm_bulk_progress', { done: progress.done, total: progress.total, failed: progress.failed })}
           </span>
         )}
       </div>
 
       {progress.total > 0 && (running || finished) && (
-        <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden mt-3 max-w-sm">
+        <div className="h-1.5 bg-surface-strong rounded-full overflow-hidden mt-3 max-w-sm">
           <div
             className="h-full bg-cs-primary transition-[width] duration-300 ease-in-out"
             style={{ width: `${(progress.done / progress.total) * 100}%` }}

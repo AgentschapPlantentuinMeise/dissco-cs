@@ -131,7 +131,7 @@ function PlainTitle({ title, lead, back, actions }: PlainProps) {
         <h1 className="text-4xl text-cs-primary m-0">{title}</h1>
         {actions}
       </div>
-      {lead && <div className="text-lg text-gray-600 mt-3">{lead}</div>}
+      {lead && <div className="text-lg text-muted mt-3">{lead}</div>}
     </header>
   );
 }
@@ -159,7 +159,7 @@ export function HeaderImage({ src, credit, fit = 'cover' }: { src: string; credi
 /** An institution's logo on white, closed off by a teal line. */
 export function HeaderLogo({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className="absolute inset-0 bg-white grid place-items-center p-10 border-b-[3px] border-cs-primary">
+    <div className="absolute inset-0 bg-surface grid place-items-center p-10 border-b-[3px] border-cs-primary">
       <img src={src} alt={alt} className="max-h-40 max-w-full object-contain" />
     </div>
   );
@@ -190,7 +190,7 @@ export function HeaderMosaic({ items, fit = 'cover' }: { items: HeaderMosaicItem
   return (
     // The seams match the white one beside the teal panel; the logos sit on white tiles, so there a
     // light grey seam keeps the tiles apart.
-    <div className={`absolute inset-0 grid grid-cols-[2fr_1fr_1fr] grid-rows-2 gap-[3px] ${isLogo ? 'bg-gray-200' : 'bg-white'}`}>
+    <div className={`absolute inset-0 grid grid-cols-[2fr_1fr_1fr] grid-rows-2 gap-[3px] ${isLogo ? 'bg-line' : 'bg-surface'}`}>
       {withImage.map((item, i) => (
         <HrefLink
           key={item.href}
@@ -198,7 +198,7 @@ export function HeaderMosaic({ items, fit = 'cover' }: { items: HeaderMosaicItem
           state={returnState}
           title={isLogo ? item.label : undefined}
           aria-label={isLogo ? item.label : undefined}
-          className={`group relative block overflow-hidden text-white no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-cs-accent ${isLogo ? 'bg-white' : ''} ${i === 0 ? 'row-span-2' : ''}`}
+          className={`group relative block overflow-hidden text-white no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-cs-accent ${isLogo ? 'bg-surface' : ''} ${i === 0 ? 'row-span-2' : ''}`}
         >
           <div
             className={`absolute bg-center bg-no-repeat transition-[transform,filter,opacity] duration-300 group-hover:scale-[1.04] ${

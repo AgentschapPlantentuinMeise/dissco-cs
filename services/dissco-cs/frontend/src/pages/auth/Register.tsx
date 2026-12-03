@@ -79,7 +79,7 @@ export function Register() {
     return (
       <PageBody width="narrow">
         <PageHeader variant="plain" title={t('register_title')} />
-        <p className="text-base text-gray-600">{t('register_already_logged_in', { name: user.name })}</p>
+        <p className="text-base text-muted">{t('register_already_logged_in', { name: user.name })}</p>
       </PageBody>
     );
   }

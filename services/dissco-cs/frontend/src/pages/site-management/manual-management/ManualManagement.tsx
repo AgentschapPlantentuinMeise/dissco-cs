@@ -21,7 +21,7 @@ import { manualHasContent } from '../../../components/manuals/manual-content';
 import { projectLabel } from '../../../utility/locale-text';
 import { manualLabel } from '../../../utility/site-lang-text';
 import { ManualSummaryDto, SITE_PAGE_LANGS, SitePageLang, manualSaveSchema } from '@dissco-cs/shared-types';
-import { rowHoverClass, savedRowClass } from '../../../components/ui/list-styles';
+import { rowHoverClass, rowNameClass, savedRowClass } from '../../../components/ui/list-styles';
 import { SortableTh, Table, Td, Th } from '../../../components/ui/Table';
 import { useTableRows } from '../../../hooks/use-table-rows';
 import { Pagination } from '../../../components/ui/Pagination';
@@ -169,9 +169,9 @@ export function ManualManagement() {
         head={
           <>
             <SortableTh column="title" sort={sort} onSort={toggleSort} label={t('sm_manuals_table_title')} />
-            <SortableTh column="linked" sort={sort} onSort={toggleSort} label={t('sm_manuals_table_linked')} />
-            <SortableTh column="updated" sort={sort} onSort={toggleSort} label={t('sm_manuals_table_updated')} />
-            <Th />
+            <SortableTh column="linked" sort={sort} onSort={toggleSort} label={t('sm_manuals_table_linked')} className="w-[35%]" />
+            <SortableTh column="updated" sort={sort} onSort={toggleSort} label={t('sm_manuals_table_updated')} width="date" />
+            <Th width="actions" />
           </>
         }
       >
@@ -180,7 +180,7 @@ export function ManualManagement() {
                 key={manual.id}
                 className={`${rowHoverClass} ${
                   editingId === manual.id
-                    ? 'bg-gray-50'
+                    ? 'bg-surface-subtle'
                     : savedId === manual.id
                       ? savedRowClass
                       : manual.linkedProjectSlugs.length === 0
@@ -188,10 +188,10 @@ export function ManualManagement() {
                         : ''
                 }`}
               >
-                <Td className="text-gray-900">
-                  <b>{manualLabel(manual, i18n.language)}</b>
+                <Td>
+                  <span className={rowNameClass}>{manualLabel(manual, i18n.language)}</span>
                   {manual.linkedProjectSlugs.length === 0 && (
-                    <div className="text-xs font-semibold text-attention-700 mt-0.5">{t('sm_manuals_orphan_note')}</div>
+                    <div className="text-xs font-semibold text-attention-800 mt-0.5">{t('sm_manuals_orphan_note')}</div>
                   )}
                   {!manualHasContent(manual) && (
                     <div className="text-xs font-semibold text-danger-700 mt-0.5">{t('sm_manuals_empty_note')}</div>

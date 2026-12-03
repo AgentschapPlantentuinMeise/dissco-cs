@@ -50,7 +50,7 @@ export function FeedbackModal({ target, onSend, onClose, sending }: FeedbackModa
         </div>
       }
     >
-      <label htmlFor="feedback-subject" className="block text-[0.78rem] font-semibold text-gray-600 mb-2">
+      <label htmlFor="feedback-subject" className="block text-[0.78rem] font-semibold text-muted mb-2">
         {t('feedback_subject_label')}
       </label>
       <input
@@ -63,7 +63,7 @@ export function FeedbackModal({ target, onSend, onClose, sending }: FeedbackModa
         autoFocus
         className={`${inputClass} w-full mb-4`}
       />
-      <label htmlFor="feedback-body" className="block text-[0.78rem] font-semibold text-gray-600 mb-2">
+      <label htmlFor="feedback-body" className="block text-[0.78rem] font-semibold text-muted mb-2">
         {t('feedback_body_label')}
       </label>
       <textarea

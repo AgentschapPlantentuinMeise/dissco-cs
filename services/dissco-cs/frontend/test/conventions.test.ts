@@ -86,15 +86,12 @@ const rules: ConventionRule[] = [
   {
     name: 'Brand colors are Tailwind tokens, not arbitrary CSS variables',
     pattern: /\[var\(--cs-/,
-    instead: "bg-cs-primary, text-cs-dark, border-cs-accent/40, ... (tailwind.config.js); they read the same variables and also allow opacity",
+    instead: "bg-cs-primary, bg-cs-dark, border-cs-accent/40, ... (tailwind.config.js); they read the same variables and also allow opacity",
   },
   {
     name: 'No hard-coded brand color: it would ignore the palette set in site management',
     pattern: /#(1a5b66|00a877|139b94|124048|6e3466)\b|rgba?\(\s*(26,\s*91,\s*102|0,\s*168,\s*119|19,\s*155,\s*148|18,\s*64,\s*72|110,\s*52,\s*102)\b/i,
     instead: 'the token with an opacity if needed: bg-cs-primary/[0.07], border-cs-accent/35, hover:shadow-cs-primary/[0.14]',
-    allowedIn: {
-      'pages/site-management/site-colors/palette.ts': 'the defaults for the colors form; a test keeps them equal to citizen-science-theme.css',
-    },
   },
   {
     name: 'Action buttons are <Button>, not a class string of their own',
@@ -112,7 +109,7 @@ const rules: ConventionRule[] = [
   },
   {
     name: 'A text field takes its look from inputClass, not a copy of it or a look of its own',
-    pattern: /py-\[9px\] px-3 border border-gray-300|border-gray-300 rounded(-[a-z]+)? p-/,
+    pattern: /py-\[9px\] px-3 border border-line-strong|border-line-strong rounded(-[a-z]+)? p-/,
     instead: "inputClass from components/ui/input-styles.ts (add classes after it, e.g. `${inputClass} w-full`)",
     allowedIn: {
       'components/ui/input-styles.ts': 'the one definition',
@@ -126,7 +123,7 @@ const rules: ConventionRule[] = [
   },
   {
     name: 'A management form sits in panelClass',
-    pattern: /border border-gray-200 rounded-\[10px\] p-6/,
+    pattern: /border border-line rounded-\[10px\] p-6/,
     instead: 'panelClass from components/ui/panel-styles.ts, or <ListWithPanel> for a form beside a list',
   },
   {
@@ -143,7 +140,7 @@ const rules: ConventionRule[] = [
   },
   {
     name: 'A small grey property label is a <Tag>',
-    pattern: /bg-gray-100 rounded px-1\.5 py-0\.5/,
+    pattern: /bg-surface-muted rounded px-1\.5 py-0\.5/,
     instead: '<Tag> (components/ui/Tag.tsx)',
     allowedIn: { 'components/ui/Tag.tsx': 'Tag itself' },
   },
@@ -155,8 +152,13 @@ const rules: ConventionRule[] = [
   },
   {
     name: 'A table cell takes its text size and colour from <Table>',
-    pattern: /<Td\b[^>]*\btext-(sm|gray-[56]00)\b/,
-    instead: 'nothing: <Table> sets text-sm text-gray-600 once, and cells inherit it; only a cell that differs sets its own class',
+    pattern: /<Td\b[^>]*\btext-(sm|muted)\b/,
+    instead: 'nothing: <Table> sets text-sm text-muted once, and cells inherit it; only a cell that differs sets its own class',
+  },
+  {
+    name: 'A column of a fixed size takes its width from <Table>',
+    pattern: /<(Sortable)?Th\b[^>]*\bw-\[\d+px\]/,
+    instead: 'width="icon" | "actions" | "button" | "status" | "date" | "count" on Th or SortableTh (COLUMN_WIDTHS in components/ui/Table.tsx); a content column gets a percentage',
   },
   {
     name: 'A save is confirmed with <SavedNotice>',
@@ -173,8 +175,13 @@ const rules: ConventionRule[] = [
   },
   {
     name: 'A list row lights up with rowHoverClass, not a hover colour of its own',
-    pattern: /hover:bg-gray-50\b/,
+    pattern: /hover:bg-surface-subtle\b/,
     instead: 'rowHoverClass from components/ui/list-styles.ts, so every list row lights up the same way',
+  },
+  {
+    name: 'The name of a row is rowNameClass or rowNameLinkClass',
+    pattern: /<b>|text-cs-primary no-underline font-medium/,
+    instead: 'rowNameLinkClass (a name that is a link) or rowNameClass (plain text) from components/ui/list-styles.ts',
   },
   {
     name: 'A row of tabs is <Tabs>',
@@ -402,13 +409,59 @@ const rules: ConventionRule[] = [
     instead: 'danger (errors, required), success (saved), attention (announcements, warnings) or award (the winner), e.g. text-danger-700 -- defined once in tailwind.config.js',
   },
   {
+    name: 'A text colour is chosen by the role of the text',
+    pattern: /\btext-gray-\d{2,3}\b|\btext-cs-(dark|tertiary|accent)\b/,
+    instead:
+      'text-strong (headings, names, emphasis), no class (running text, labels), text-muted (intros, descriptions, meta, dates, hints), text-subtle (only decorative icons, placeholders, disabled) or text-cs-primary (links, active) -- tailwind.config.js',
+  },
+  {
+    name: 'Red text has one shade',
+    pattern: /\btext-danger-(?!700\b)\d{2,3}\b/,
+    instead: 'text-danger-700, for error messages and the required asterisk alike',
+  },
+  {
+    name: 'A line or surface is named after its role',
+    pattern: /\b(bg|border(-[trblxy])?|divide|ring|outline|from|via|to|fill|stroke)-gray-\d{2,3}\b|(?<![\w-])bg-white\b(?![/[])/,
+    instead:
+      'border-line-strong (fields), border-line (frames, between blocks), border-line-subtle (between rows); bg-surface (cards, panels), bg-surface-subtle (recessed), bg-surface-muted (neutral fill), bg-surface-strong (empty bar), bg-surface-tint -- tailwind.config.js',
+    allowedIn: {
+      'components/ui/ToggleSwitch.tsx': 'the knob is white on the track in any colour, not a surface',
+      'pages/projects/ProjectDetail.tsx': 'the filled part of the progress bar on the dark header band is white, not a surface',
+    },
+  },
+  {
+    name: 'A colour value lives in tailwind.config.js',
+    pattern: /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?|oklch)\(|\bcolor-mix\(/,
+    instead: 'a named colour from tailwind.config.js (text-muted, border-line, bg-surface-subtle, bg-media, info-100, ...), or add a role there',
+    allowedIn: {
+      'pages/site-management/site-colors/palette.ts': 'the contrast check calculates against white as a real value',
+      'pages/site-management/site-colors/ColorRow.tsx': 'a colour input needs a valid value while the typed code is not one yet',
+    },
+  },
+  {
+    name: 'A floating panel takes a named shadow',
+    pattern: /\bshadow-\[/,
+    instead: 'shadow-menu (dropdown, popover) or shadow-dialog (dialog, window) from tailwind.config.js',
+  },
+  {
+    name: 'A small heading in capitals is eyebrowClass',
+    pattern: /\buppercase tracking-/,
+    instead: 'eyebrowClass from components/ui/text-styles.ts (add margins next to it)',
+    allowedIn: {
+      'components/ui/text-styles.ts': 'eyebrowClass itself',
+      'components/ui/Table.tsx': 'column headers, a part of the table rather than a heading',
+      'components/ui/StatBanner.tsx': 'the label under a number, sized to the number',
+      'components/layout/SiteFooter.tsx': 'on the dark footer band, where muted text would not be readable',
+      'components/announcements/AnnouncementPin.tsx': 'in the attention colour of the announcements',
+    },
+  },
+  {
     name: 'No tertiary (plum) colour in new UI',
     pattern: /cs-tertiary|variant="tertiary"/,
     instead: 'teal or green: cs-primary, cs-secondary (Button variant primary or secondary)',
     allowedIn: {
       'components/ui/Button.tsx': 'defines the variant',
       'pages/site-management/site-colors/PalettePreview.tsx': 'shows every colour of the palette',
-      'components/capture-models/SubmissionFieldsForm.tsx': 'existing, from before the choice for teal and green',
       'pages/user-dashboard/FeedbackThreadRow.tsx': 'existing, from before the choice for teal and green',
       'pages/review/FeedbackModal.tsx': 'existing, from before the choice for teal and green',
     },

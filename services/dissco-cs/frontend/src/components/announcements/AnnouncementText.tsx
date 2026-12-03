@@ -23,7 +23,7 @@ export function AnnouncementText({ announcement, inline = false }: { announcemen
   return (
     <div className={inline ? 'flex flex-wrap items-baseline gap-x-3 min-w-0' : 'min-w-0'}>
       <span className="font-semibold">{siteLangText(announcement.title, i18n.language, '')}</span>
-      <div className={inline ? 'min-w-0' : 'text-gray-600 mt-0.5'}>
+      <div className={inline ? 'min-w-0' : 'text-muted mt-0.5'}>
         <ReactMarkdown components={markdownComponents}>{siteLangText(announcement.description, i18n.language, '')}</ReactMarkdown>
       </div>
     </div>

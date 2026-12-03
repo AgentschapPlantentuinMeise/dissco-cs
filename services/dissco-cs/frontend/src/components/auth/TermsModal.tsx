@@ -45,11 +45,11 @@ export function TermsModal({
         </div>
       }
     >
-      {intro && <p className="text-base text-gray-600 mb-4">{intro}</p>}
+      {intro && <p className="text-base text-muted mb-4">{intro}</p>}
       {terms.terms?.markdown ? (
         <CsMarkdown content={terms.terms.markdown} />
       ) : (
-        <p className="text-gray-800 whitespace-pre-line">{terms.terms?.text}</p>
+        <p className="whitespace-pre-line">{terms.terms?.text}</p>
       )}
     </Modal>
   );

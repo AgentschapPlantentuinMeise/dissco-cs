@@ -88,7 +88,7 @@ function UnplacedFields({ children }: { children: ReactNode }) {
       className={`mt-5 p-3 rounded border border-dashed transition-colors ${isOver ? 'border-cs-secondary bg-cs-secondary/10' : 'border-attention-200 bg-attention-50'}`}
     >
       <h3 className="text-sm font-semibold text-attention-800 m-0">{t('sm_form_layouts_unplaced')}</h3>
-      <p className="text-xs text-gray-600 mt-0.5 mb-2">{t('sm_form_layouts_unplaced_hint')}</p>
+      <p className="text-xs text-muted mt-0.5 mb-2">{t('sm_form_layouts_unplaced_hint')}</p>
       <div className="flex flex-col gap-2">{children}</div>
     </div>
   );

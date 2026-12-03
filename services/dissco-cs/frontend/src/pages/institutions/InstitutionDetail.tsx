@@ -102,9 +102,9 @@ export function InstitutionDetail() {
             text={description}
             aside={
               hasContact && (
-                <div className="flex flex-col gap-3 text-[0.95rem] text-gray-700">
+                <div className="flex flex-col gap-3 text-[0.95rem]">
                   {institution.email && (
-                    <a className="inline-flex items-center gap-2.5 no-underline text-gray-700 hover:text-cs-primary" href={`mailto:${institution.email}`}>
+                    <a className="inline-flex items-center gap-2.5 no-underline hover:text-cs-primary" href={`mailto:${institution.email}`}>
                       <LuMail aria-hidden="true" className="text-cs-primary shrink-0" /> {institution.email}
                     </a>
                   )}
@@ -114,7 +114,7 @@ export function InstitutionDetail() {
                     </span>
                   )}
                   {institution.website && (
-                    <a className="inline-flex items-center gap-2.5 no-underline text-gray-700 hover:text-cs-primary" href={institution.website} target="_blank" rel="noreferrer">
+                    <a className="inline-flex items-center gap-2.5 no-underline hover:text-cs-primary" href={institution.website} target="_blank" rel="noreferrer">
                       <LuGlobe aria-hidden="true" className="text-cs-primary shrink-0" /> {displayUrl(institution.website)}
                     </a>
                   )}

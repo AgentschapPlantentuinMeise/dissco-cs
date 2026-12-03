@@ -36,7 +36,7 @@ export function AutocompleteField({ field, path, onChange }: FieldProps) {
     return (
       <input
         type="text"
-        className="w-full border border-gray-300 rounded px-2 py-1 text-[0.9rem]"
+        className="w-full border border-line-strong rounded px-2 py-1 text-[0.9rem]"
         value={field.value ?? ''}
         onChange={e => onChange(path, e.target.value)}
       />
@@ -89,7 +89,7 @@ export function AutocompleteField({ field, path, onChange }: FieldProps) {
     <div className="relative">
       <input
         type="text"
-        className="w-full border border-gray-300 rounded px-2 py-1 text-[0.9rem]"
+        className="w-full border border-line-strong rounded px-2 py-1 text-[0.9rem]"
         placeholder={placeholder}
         value={query}
         onChange={e => handleInputChange(e.target.value)}
@@ -97,18 +97,18 @@ export function AutocompleteField({ field, path, onChange }: FieldProps) {
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
       {open && (loading || options.length > 0) && (
-        <ul className="absolute z-10 w-full bg-white border border-gray-300 rounded mt-1 max-h-56 overflow-y-auto shadow">
-          {loading && <li className="px-2 py-1 text-[0.85rem] text-gray-400">Zoeken...</li>}
+        <ul className="absolute z-10 w-full bg-surface border border-line-strong rounded mt-1 max-h-56 overflow-y-auto shadow">
+          {loading && <li className="px-2 py-1 text-[0.85rem] text-muted">Zoeken...</li>}
           {!loading &&
             options.map(option => (
               <li
                 key={option.uri}
-                className="px-2 py-1 text-[0.9rem] cursor-pointer hover:bg-gray-100"
+                className="px-2 py-1 text-[0.9rem] cursor-pointer hover:bg-surface-muted"
                 onMouseDown={() => selectOption(option)}
               >
                 {option.label}
                 {option.resource_class && (
-                  <span className="ml-1 text-[0.78rem] text-gray-400">({option.resource_class})</span>
+                  <span className="ml-1 text-[0.78rem] text-muted">({option.resource_class})</span>
                 )}
               </li>
             ))}

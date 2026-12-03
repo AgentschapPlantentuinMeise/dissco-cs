@@ -23,7 +23,7 @@ export function SelectorControl({ path, hasRegion, isDrawing, controls }: {
     return (
       <div className="mt-1 flex items-center gap-2 text-[0.8rem] text-cs-primary">
         <span>{t('annotate_draw_hint')}</span>
-        <button type="button" className="text-gray-500 underline" onClick={() => controls.onCancelDraw?.()}>
+        <button type="button" className="text-muted underline" onClick={() => controls.onCancelDraw?.()}>
           {t('common_cancel')}
         </button>
       </div>
@@ -45,7 +45,7 @@ export function SelectorControl({ path, hasRegion, isDrawing, controls }: {
         {hasRegion ? t('annotate_redraw') : t('annotate_draw_on_image')}
       </button>
       {hasRegion && (
-        <button type="button" className="text-gray-500 underline" onClick={() => controls.onClearSelector?.(path)}>
+        <button type="button" className="text-muted underline" onClick={() => controls.onClearSelector?.(path)}>
           {t('annotate_clear_region')}
         </button>
       )}

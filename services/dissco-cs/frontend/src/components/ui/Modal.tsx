@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuX } from 'react-icons/lu';
+import { eyebrowClass } from './text-styles';
 
 type ModalProps = {
   open: boolean;
@@ -61,31 +62,31 @@ export function Modal({
       onClick={onClose}
     >
       <div
-        className={`relative flex w-full ${SIZE_CLASS[size]} max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_25px_60px_rgba(0,0,0,0.3)] transition-all duration-300 motion-reduce:transition-none ${
+        className={`relative flex w-full ${SIZE_CLASS[size]} max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-surface shadow-dialog transition-all duration-300 motion-reduce:transition-none ${
           entered ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         }`}
         onClick={e => e.stopPropagation()}
       >
         {(title || eyebrow) && (
-          <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-gray-200 px-6 py-4">
+          <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-line px-6 py-4">
             <div className="flex flex-col gap-0.5">
               {eyebrow && (
-                <span className="text-[0.68rem] font-bold uppercase tracking-wide text-cs-secondary">{eyebrow}</span>
+                <span className={eyebrowClass}>{eyebrow}</span>
               )}
-              {title && <h4 className="m-0 text-lg font-semibold text-cs-primary">{title}</h4>}
+              {title && <h4 className="m-0 text-lg font-semibold text-strong">{title}</h4>}
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label={t('common_close')}
-              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-none bg-gray-100 text-gray-600 cursor-pointer hover:bg-gray-200"
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-none bg-surface-muted text-muted cursor-pointer hover:bg-surface-strong"
             >
               <LuX />
             </button>
           </div>
         )}
         <div className="overflow-y-auto px-6 py-5">{children}</div>
-        {footer && <div className="flex-shrink-0 border-t border-gray-200 px-6 py-4">{footer}</div>}
+        {footer && <div className="flex-shrink-0 border-t border-line px-6 py-4">{footer}</div>}
       </div>
     </div>
   );

@@ -25,18 +25,18 @@ export const markdownComponents = {
     );
   },
   h1: ({ children }: { children?: React.ReactNode }) => (
-    <h4 className="mb-2 mt-0 text-base font-semibold text-cs-primary">{children}</h4>
+    <h4 className="mb-2 mt-0 text-base font-semibold text-strong">{children}</h4>
   ),
   h3: ({ children }: { children?: React.ReactNode }) => (
-    <h5 className="mb-2 mt-3 text-sm font-semibold text-cs-primary">{children}</h5>
+    <h5 className="mb-2 mt-3 text-sm font-semibold text-strong">{children}</h5>
   ),
   p: ({ children }: { children?: React.ReactNode }) => (
-    <p className="mb-3 text-[0.87rem] leading-relaxed text-gray-700 last:mb-0">{children}</p>
+    <p className="mb-3 text-[0.87rem] leading-relaxed last:mb-0">{children}</p>
   ),
   ul: ({ children }: { children?: React.ReactNode }) => (
-    <ul className="mb-3 list-disc pl-5 text-[0.87rem] leading-relaxed text-gray-700">{children}</ul>
+    <ul className="mb-3 list-disc pl-5 text-[0.87rem] leading-relaxed">{children}</ul>
   ),
   ol: ({ children }: { children?: React.ReactNode }) => (
-    <ol className="mb-3 list-decimal pl-5 text-[0.87rem] leading-relaxed text-gray-700">{children}</ol>
+    <ol className="mb-3 list-decimal pl-5 text-[0.87rem] leading-relaxed">{children}</ol>
   ),
 };

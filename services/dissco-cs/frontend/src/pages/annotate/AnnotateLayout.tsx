@@ -35,13 +35,13 @@ export function AnnotateLayout({ osdViewer, form, helpBar, panel }: AnnotateLayo
 
   return (
     <div ref={rowRef} className="flex flex-row flex-1 min-h-0">
-      <div className="flex-shrink-0 min-w-[200px] bg-[#1e1e1e] flex flex-col overflow-hidden" style={{ width: `${splitPercent}%` }}>
+      <div className="flex-shrink-0 min-w-[200px] bg-media flex flex-col overflow-hidden" style={{ width: `${splitPercent}%` }}>
         <div className="flex-1 overflow-hidden min-h-0">{osdViewer}</div>
       </div>
 
       <ResizeHandle onDrag={resizeImage} />
 
-      <div ref={besideImageRef} className="flex-1 min-w-0 flex flex-col bg-white border-l border-gray-300">
+      <div ref={besideImageRef} className="flex-1 min-w-0 flex flex-col bg-surface border-l border-line-strong">
         {helpBar}
         <div className="flex-1 min-h-0 flex flex-row">
           {/* No overflow here — only CaptureModelForm's own fields area scrolls, so the save/submit

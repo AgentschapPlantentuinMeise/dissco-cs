@@ -25,13 +25,13 @@ export function HonourBoardSettingsForm({ saved, onSave, saving, isSaved }: {
   return (
     <div className={`${panelClass} flex flex-col gap-5`}>
       <fieldset className="m-0 p-0 border-0 flex flex-col gap-2.5">
-        <legend className="text-sm font-medium text-gray-700 mb-1.5">{t('sm_honour_board_mode')}</legend>
+        <legend className="text-sm font-medium mb-1.5">{t('sm_honour_board_mode')}</legend>
         {HONOUR_BOARD_MODES.map(mode => (
           <label key={mode} className="flex items-start gap-2.5 cursor-pointer">
             <input type="radio" className="mt-1" checked={settings.mode === mode} onChange={() => setDraft({ ...settings, mode })} />
             <span className="flex flex-col">
-              <span className="text-[0.95rem] font-semibold text-gray-900">{t(`sm_honour_board_mode_${mode}`)}</span>
-              <span className="text-sm text-gray-600">{t(`sm_honour_board_mode_${mode}_desc`)}</span>
+              <span className="text-[0.95rem] font-semibold text-strong">{t(`sm_honour_board_mode_${mode}`)}</span>
+              <span className="text-sm text-muted">{t(`sm_honour_board_mode_${mode}_desc`)}</span>
             </span>
           </label>
         ))}
@@ -49,7 +49,7 @@ export function HonourBoardSettingsForm({ saved, onSave, saving, isSaved }: {
               className={inputClass}
             />
           </FormField>
-          <p className="m-0 text-sm text-gray-600">{t('sm_honour_board_threshold_note')}</p>
+          <p className="m-0 text-sm text-muted">{t('sm_honour_board_threshold_note')}</p>
         </div>
       )}
 

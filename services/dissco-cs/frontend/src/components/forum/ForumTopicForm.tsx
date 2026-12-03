@@ -36,7 +36,7 @@ type Props = {
   fixedProjectLabel?: string;
 };
 
-const labelClass = 'flex flex-col gap-[5px] text-[0.9rem] font-medium text-gray-800';
+const labelClass = 'flex flex-col gap-[5px] text-[0.9rem] font-medium';
 
 export function ForumTopicForm({
   onSubmit,
@@ -73,7 +73,7 @@ export function ForumTopicForm({
   });
 
   return (
-    <form noValidate className="bg-gray-50 border border-gray-200 rounded-lg p-6 mb-8 flex flex-col gap-[14px]" onSubmit={handleSubmit}>
+    <form noValidate className="bg-surface-subtle border border-line rounded-lg p-6 mb-8 flex flex-col gap-[14px]" onSubmit={handleSubmit}>
       <h2 className="m-0 mb-2 text-[1.1rem] text-cs-primary">{t('forum_form_title') || 'Nieuw bericht'}</h2>
       <FormField label={`${t('forum_form_label_title') || 'Titel'} *`} error={form.errorFor('title')}>
         <input
@@ -87,7 +87,7 @@ export function ForumTopicForm({
       <FormField label={t('forum_form_label_link') || 'Link naar taak'} error={form.errorFor('taskUrl')}>
         <input
           {...form.field('taskUrl')}
-          className={`${inputClass}${taskUrlReadOnly ? ' bg-gray-100 text-gray-600 cursor-default' : ''}`}
+          className={`${inputClass}${taskUrlReadOnly ? ' bg-surface-muted text-muted cursor-default' : ''}`}
           type="url"
           maxLength={MAX_FORUM_TASK_URL_LENGTH}
           placeholder={'https://...'}
@@ -97,7 +97,7 @@ export function ForumTopicForm({
       {fixedProjectLabel ? (
         <div className={labelClass}>
           {t('forum_form_label_project') || 'Project'}
-          <div className="py-[9px] px-3 border border-gray-200 rounded text-[0.95rem] bg-gray-100 text-gray-600">
+          <div className="py-[9px] px-3 border border-line rounded text-[0.95rem] bg-surface-muted text-muted">
             {fixedProjectLabel}
           </div>
         </div>

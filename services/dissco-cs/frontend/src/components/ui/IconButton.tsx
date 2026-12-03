@@ -17,7 +17,7 @@ export function IconButton({ icon: Icon, label, onClick, disabled, className = '
       disabled={disabled}
       aria-label={label}
       title={label}
-      className={`flex items-center bg-transparent border-none cursor-pointer p-1 text-base text-gray-500 transition-colors duration-200 hover:text-cs-primary disabled:opacity-25 disabled:cursor-not-allowed ${className}`}
+      className={`flex items-center bg-transparent border-none cursor-pointer p-1 text-base text-muted transition-colors duration-200 hover:text-cs-primary disabled:opacity-25 disabled:cursor-not-allowed ${className}`}
     >
       <Icon aria-hidden="true" />
     </button>

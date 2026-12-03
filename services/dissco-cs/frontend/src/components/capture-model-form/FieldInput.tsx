@@ -22,7 +22,7 @@ export function FieldInput({ field, path, onChange, selectorControls, onShowHelp
   const labelText = (
     <>
       {field.label}
-      {isRequired(field.required) && <span className="text-danger-500"> *</span>}
+      {isRequired(field.required) && <span className="text-danger-700"> *</span>}
     </>
   );
   const helpButton = onShowHelp && field.description?.trim() && (
@@ -46,7 +46,7 @@ export function FieldInput({ field, path, onChange, selectorControls, onShowHelp
     return (
       <div className="mb-4">
         <div className="flex items-center gap-0.5">
-          <label className="flex items-center gap-2 text-[0.85rem] font-medium text-gray-700 cursor-pointer">
+          <label className="flex items-center gap-2 text-[0.85rem] font-medium cursor-pointer">
             <FieldComponent field={field} path={path} onChange={onChange} />
             <span>{labelText}</span>
           </label>
@@ -60,13 +60,13 @@ export function FieldInput({ field, path, onChange, selectorControls, onShowHelp
   return (
     <div className="mb-4">
       <div className="flex items-center gap-0.5 mb-1">
-        <label className="block text-[0.85rem] font-medium text-gray-700">{labelText}</label>
+        <label className="block text-[0.85rem] font-medium">{labelText}</label>
         {helpButton}
       </div>
       {FieldComponent ? (
         <FieldComponent field={field} path={path} onChange={onChange} />
       ) : (
-        <p className="text-[0.8rem] text-gray-400">{t('annotate_field_type_unsupported', { type: field.type })}</p>
+        <p className="text-[0.8rem] text-muted">{t('annotate_field_type_unsupported', { type: field.type })}</p>
       )}
       {selectorControl}
     </div>

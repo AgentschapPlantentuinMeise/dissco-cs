@@ -20,7 +20,7 @@ export function ResizeHandle({ onDrag }: { onDrag: (clientX: number) => void }) 
 
   return (
     <div
-      className="group w-[6px] flex-shrink-0 cursor-col-resize bg-gray-300 flex items-center justify-center transition-colors duration-150 select-none hover:bg-cs-primary active:bg-cs-primary"
+      className="group w-[6px] flex-shrink-0 cursor-col-resize bg-line-strong flex items-center justify-center transition-colors duration-150 select-none hover:bg-cs-primary active:bg-cs-primary"
       onMouseDown={handleMouseDown}
     >
       <span className="block w-[2px] h-8 bg-black/25 rounded-sm group-hover:bg-white/50" />

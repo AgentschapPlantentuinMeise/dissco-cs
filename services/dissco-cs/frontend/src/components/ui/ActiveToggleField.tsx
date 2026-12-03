@@ -9,7 +9,7 @@ export function ActiveToggleField({ checked, onChange }: {
   return (
     <label className="flex items-center gap-3 mb-6">
       <ToggleSwitch checked={checked} onChange={onChange} label={t('common_field_active')} />
-      <span className="text-sm font-medium text-gray-700">{t('common_field_active')}</span>
+      <span className="text-sm font-medium">{t('common_field_active')}</span>
     </label>
   );
 }

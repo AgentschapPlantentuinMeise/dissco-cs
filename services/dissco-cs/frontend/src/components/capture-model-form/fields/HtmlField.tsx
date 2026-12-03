@@ -4,7 +4,7 @@ import { FieldProps } from './registry';
 export function HtmlField({ field, path, onChange }: FieldProps) {
   return (
     <textarea
-      className="w-full border border-gray-300 rounded px-2 py-1 text-[0.9rem] font-mono"
+      className="w-full border border-line-strong rounded px-2 py-1 text-[0.9rem] font-mono"
       rows={5}
       value={field.value ?? ''}
       onChange={e => onChange(path, e.target.value)}

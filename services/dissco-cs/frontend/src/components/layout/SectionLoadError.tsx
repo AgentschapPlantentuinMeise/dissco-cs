@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 export function SectionLoadError() {
   const { t } = useTranslation('dissco-cs');
   return (
-    <p role="alert" className="py-8 text-center text-gray-600 m-0">
+    <p role="alert" className="py-8 text-center text-muted m-0">
       {t('error_section_load')}
     </p>
   );

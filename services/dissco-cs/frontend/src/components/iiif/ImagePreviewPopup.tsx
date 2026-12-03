@@ -103,7 +103,7 @@ export function ImagePreviewPopup({ subject, label, onClose }: ImagePreviewPopup
 
   return (
     <div
-      className="fixed z-[200] max-w-[95vw] max-h-[90vh] bg-white rounded-lg shadow-[0_25px_60px_rgba(0,0,0,0.35)] border border-gray-200 flex flex-col overflow-hidden"
+      className="fixed z-[200] max-w-[95vw] max-h-[90vh] bg-surface rounded-lg shadow-dialog border border-line flex flex-col overflow-hidden"
       style={{ left: position.x, top: position.y, width: size.width, height: size.height }}
     >
       <div
@@ -120,9 +120,9 @@ export function ImagePreviewPopup({ subject, label, onClose }: ImagePreviewPopup
           <LuX />
         </button>
       </div>
-      <div className="flex-1 min-h-0 bg-[#1e1e1e] relative">
+      <div className="flex-1 min-h-0 bg-media relative">
         {unavailable && (
-          <p className="absolute inset-0 flex items-center justify-center text-sm text-gray-300 px-4 text-center">
+          <p className="absolute inset-0 flex items-center justify-center text-sm text-white/70 px-4 text-center">
             {t('review_preview_unavailable')}
           </p>
         )}
@@ -142,10 +142,7 @@ export function ImagePreviewPopup({ subject, label, onClose }: ImagePreviewPopup
       <div onMouseDown={handleResizeMouseDown('s')} className="absolute left-0 right-0 bottom-0 h-1.5 cursor-ns-resize" />
       <div
         onMouseDown={handleResizeMouseDown('se')}
-        className="absolute right-0 bottom-0 w-4 h-4 cursor-nwse-resize"
-        style={{
-          background: 'linear-gradient(135deg, transparent 50%, rgba(0,0,0,0.35) 50%)',
-        }}
+        className="absolute right-0 bottom-0 w-4 h-4 cursor-nwse-resize bg-gradient-to-br from-transparent from-50% to-black/35 to-50%"
       />
     </div>
   );

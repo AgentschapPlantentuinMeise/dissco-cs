@@ -44,15 +44,15 @@ export function FeedbackThreadDetail({ threadId }: { threadId: number }) {
   }
 
   return (
-    <div className="mt-3 pl-3 border-l-2 border-gray-100" onClick={e => e.stopPropagation()}>
+    <div className="mt-3 pl-3 border-l-2 border-line-subtle" onClick={e => e.stopPropagation()}>
       <ul className="list-none m-0 p-0 flex flex-col gap-3 mb-3">
         {data.messages.map(message => (
           <li key={message.id} className="text-sm">
             <div className="flex items-baseline gap-2">
-              <strong className="text-gray-800">{message.authorName}</strong>
-              <span className="text-xs text-gray-400">{formatDate(message.createdAt, i18n.language)}</span>
+              <strong className="text-strong">{message.authorName}</strong>
+              <span className="text-xs text-muted">{formatDate(message.createdAt, i18n.language)}</span>
             </div>
-            <p className="text-gray-700 m-0 mt-0.5 whitespace-pre-wrap">{message.body}</p>
+            <p className="m-0 mt-0.5 whitespace-pre-wrap">{message.body}</p>
           </li>
         ))}
       </ul>

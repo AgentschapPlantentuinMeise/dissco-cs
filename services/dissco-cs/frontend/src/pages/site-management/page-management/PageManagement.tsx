@@ -158,14 +158,14 @@ export function PageManagement() {
         panelTitle={selectedKey && t(pageLabelKey(selectedKey))}
         onClose={() => discardGuard.guard(() => setSelectedKey(null))}
         list={
-        <ul className="list-none m-0 p-0 bg-white border-t border-gray-200 divide-y divide-gray-100">
+        <ul className="list-none m-0 p-0 bg-surface border-t border-line divide-y divide-line-subtle">
           {pages.map(page => {
             const key = page.pageKey;
             return (
               <li
                 key={key}
                 className={`flex items-center justify-between gap-2 px-4 py-3 border-l-4 ${rowHoverClass} ${
-                  selectedKey === key ? 'bg-gray-50 border-l-cs-primary' : savedKey === key ? savedRowClass : 'border-l-transparent'
+                  selectedKey === key ? 'bg-surface-subtle border-l-cs-primary' : savedKey === key ? savedRowClass : 'border-l-transparent'
                 }`}
               >
                 <span
@@ -214,7 +214,7 @@ export function PageManagement() {
                   maxLength={MAX_NAV_ITEM_INTRO_LENGTH}
                   className={inputClass}
                 />
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-muted">
                   {defaultIntroKey
                     ? t('sm_pages_intro_hint_default', { text: t(defaultIntroKey) })
                     : t('sm_pages_intro_hint_empty')}
@@ -244,7 +244,7 @@ export function PageManagement() {
             {contentError && <FieldErrorText>{contentError}</FieldErrorText>}
 
             {selectedKey === 'welcome' && (
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="text-sm text-muted mt-2">
                 {t('sm_pages_welcome_hint')} <code>{'{{name}}'}</code>
               </p>
             )}
@@ -257,7 +257,7 @@ export function PageManagement() {
                     onChange={() => setDraftShowContactForm(show => !show)}
                     label={t('sm_pages_contact_show_form')}
                   />
-                  <span className="text-sm font-medium text-gray-700">{t('sm_pages_contact_show_form')}</span>
+                  <span className="text-sm font-medium">{t('sm_pages_contact_show_form')}</span>
                 </div>
 
                 {draftShowContactForm && (

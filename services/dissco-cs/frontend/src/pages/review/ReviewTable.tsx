@@ -49,16 +49,16 @@ export function ReviewTable({
     <Table
       head={
         <>
-          <Th className="w-8">
+          <Th width="icon">
             <input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectAllVisible} aria-label={t('review_bulk_select_all')} />
           </Th>
-          <SortableTh column="project" sort={sort} onSort={toggleSort} label={t('review_col_project')} />
+          <SortableTh column="project" sort={sort} onSort={toggleSort} label={t('review_col_project')} className="w-[18%]" />
           <SortableTh column="subject" sort={sort} onSort={toggleSort} label={t('review_col_subject')} />
-          <SortableTh column="status" sort={sort} onSort={toggleSort} label={t('review_col_status')} />
-          <SortableTh column="submitter" sort={sort} onSort={toggleSort} label={t('review_col_submitter')} />
-          <SortableTh column="reviewer" sort={sort} onSort={toggleSort} label={t('review_col_reviewer')} />
-          <SortableTh column="modifiedAt" sort={sort} onSort={toggleSort} label={t('review_col_modified')} />
-          <Th />
+          <SortableTh column="status" sort={sort} onSort={toggleSort} label={t('review_col_status')} width="status" />
+          <SortableTh column="submitter" sort={sort} onSort={toggleSort} label={t('review_col_submitter')} className="w-[13%]" />
+          <SortableTh column="reviewer" sort={sort} onSort={toggleSort} label={t('review_col_reviewer')} className="w-[13%]" />
+          <SortableTh column="modifiedAt" sort={sort} onSort={toggleSort} label={t('review_col_modified')} width="date" />
+          <Th width="icon" />
         </>
       }
     >
@@ -75,7 +75,7 @@ export function ReviewTable({
               <tr
                 data-row-id={row.id}
                 onClick={() => onRowClick(row)}
-                className={`cursor-pointer border-l-4 ${rowHoverClass} ${isOpen ? 'bg-gray-50 border-l-cs-primary' : 'border-l-transparent'}`}
+                className={`cursor-pointer border-l-4 ${rowHoverClass} ${isOpen ? 'bg-surface-subtle border-l-cs-primary' : 'border-l-transparent'}`}
               >
                 <Td onClick={e => e.stopPropagation()}>
                   <input
@@ -102,7 +102,7 @@ export function ReviewTable({
                     '—'
                   )}
                 </Td>
-                <Td className={row.status === 2 ? 'font-semibold text-gray-900' : ''}>{row.reviewer ?? '—'}</Td>
+                <Td className={row.status === 2 ? 'font-semibold text-strong' : ''}>{row.reviewer ?? '—'}</Td>
                 <Td>{modified}</Td>
                 <Td className="text-right" onClick={e => e.stopPropagation()}>
                   {canPreview && (

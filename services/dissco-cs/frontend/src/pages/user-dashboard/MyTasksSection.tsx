@@ -61,7 +61,7 @@ export function MyTasksSection({ list, summary, userName, loading, onRelease }: 
         ) : (
           <>
             <TaskTable tasks={list.tasks} userName={userName} variant={list.tab} onRelease={onRelease} sort={list.sort} onSort={list.toggleSort} />
-            <p className="m-0 text-sm text-gray-500">
+            <p className="m-0 text-sm text-muted">
               {t('dashboard_tasks_range', { from, to: from + list.tasks.length - 1, total: list.total })}
             </p>
             <Pagination currentPage={list.page} totalPages={list.totalPages} onChange={list.setPage} label={t('dashboard_tasks_pagination_label')} />

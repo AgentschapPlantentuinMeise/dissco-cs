@@ -8,8 +8,8 @@ export type StatBannerItem = {
 
 // White on a teal header or StatBanner, or teal on a light page section.
 const ITEM_TONES = {
-  onDark: { divider: 'bg-white/25', value: '', label: 'text-[#e3f7f4]', note: 'text-[#bcebe6]' },
-  onLight: { divider: 'bg-gray-300', value: 'text-cs-primary', label: 'text-gray-600', note: 'text-gray-500' },
+  onDark: { divider: 'bg-white/25', value: '', label: 'text-white', note: 'text-on-dark-muted' },
+  onLight: { divider: 'bg-line', value: 'text-cs-primary', label: 'text-muted', note: 'text-muted' },
 };
 
 // The numbers themselves (big value, small uppercase label, hairline between them): inside a

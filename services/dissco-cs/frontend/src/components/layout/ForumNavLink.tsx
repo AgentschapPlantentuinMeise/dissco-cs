@@ -19,7 +19,7 @@ export function ForumNavLink() {
       href="/forum"
       aria-current={isCurrent ? 'page' : undefined}
       className={`inline-flex items-center gap-1 text-[0.92rem] no-underline transition-colors duration-150 hover:text-cs-primary ${
-        isCurrent ? 'text-cs-primary font-semibold' : 'text-gray-500'
+        isCurrent ? 'text-cs-primary font-semibold' : 'text-muted'
       }`}
     >
       {t('nav_forum')}

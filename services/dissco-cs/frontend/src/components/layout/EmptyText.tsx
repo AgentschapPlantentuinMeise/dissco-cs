@@ -5,5 +5,5 @@ import React from 'react';
 // the same as LoadingText, so a section does not jump between loading and empty. Compact for narrow
 // places such as the side panels on the annotate page.
 export function EmptyText({ compact = false, children }: { compact?: boolean; children: React.ReactNode }) {
-  return <p className={compact ? 'm-0 text-gray-500' : 'py-8 text-center text-gray-500 m-0'}>{children}</p>;
+  return <p className={compact ? 'm-0 text-muted' : 'py-8 text-center text-muted m-0'}>{children}</p>;
 }

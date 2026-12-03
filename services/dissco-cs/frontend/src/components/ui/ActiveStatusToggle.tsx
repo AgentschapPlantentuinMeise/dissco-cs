@@ -10,7 +10,7 @@ export function ActiveStatusToggle({ active, onChange, label, labelWidthClassNam
   const { t } = useTranslation('dissco-cs');
   return (
     <>
-      <span className={`text-xs text-gray-500 ${labelWidthClassName}`}>
+      <span className={`text-xs text-muted ${labelWidthClassName}`}>
         {active ? t('common_active') : t('common_inactive')}
       </span>
       <ToggleSwitch checked={active} onChange={onChange} label={label} />

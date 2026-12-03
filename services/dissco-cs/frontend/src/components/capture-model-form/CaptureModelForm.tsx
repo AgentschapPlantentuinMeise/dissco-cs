@@ -118,12 +118,12 @@ export function CaptureModelForm({
               <LuArrowLeft aria-hidden="true" /> {t('annotate_choice_back')}
             </button>
           )}
-          <p className="text-[0.95rem] font-medium text-gray-800 mb-3">{current.label}</p>
+          <p className="text-[0.95rem] font-medium mb-3">{current.label}</p>
           <div className="flex flex-col gap-2">
             {current.items.map(item => (
               <button
                 key={item.id}
-                className="px-4 py-2 bg-white border border-cs-primary text-cs-primary rounded text-[0.9rem] text-left hover:bg-cs-primary hover:text-white"
+                className="px-4 py-2 bg-surface border border-cs-primary text-cs-primary rounded text-[0.9rem] text-left hover:bg-cs-primary hover:text-white"
                 onClick={() => setStack(s => [...s, resolveSingleChoice(item)])}
               >
                 {item.label}
@@ -151,8 +151,8 @@ export function CaptureModelForm({
       )}
       <div className={`flex-1 min-h-0 px-5 py-5 pb-2 overflow-y-auto ${readOnly ? 'pointer-events-none opacity-60 select-none' : ''}`}>
         {activeModel && hasVisibleRequiredField(activeModel.fields, document) && (
-          <p className="text-[0.78rem] text-gray-500 mb-3">
-            <span className="text-danger-500">*</span> {t('annotate_required_legend')}
+          <p className="text-[0.78rem] text-muted mb-3">
+            <span className="text-danger-700">*</span> {t('annotate_required_legend')}
           </p>
         )}
         {layoutBlocks ? (
@@ -202,9 +202,9 @@ export function CaptureModelForm({
             )}
       </div>
       {!readOnly && (
-        <div className="px-5 py-3 border-t border-gray-300 bg-gray-50">
+        <div className="px-5 py-3 border-t border-line-strong bg-surface-subtle">
           {missingRequired.length > 0 && (
-            <p className="text-[0.8rem] text-danger-600 mb-2">
+            <p className="text-[0.8rem] text-danger-700 mb-2">
               {t('annotate_missing_required', { labels: missingRequired.join(', ') })}
             </p>
           )}

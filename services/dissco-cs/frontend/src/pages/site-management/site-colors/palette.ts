@@ -1,14 +1,9 @@
 import { SiteColorKey, SiteColors } from '@dissco-cs/shared-types';
+import defaultSiteColors from '../../../default-site-colors.json';
 
-// Same values as citizen-science-theme.css (a test keeps the two equal): the starting point of the
-// form for a site without a palette of its own.
-export const DEFAULT_SITE_COLORS: SiteColors = {
-  primary: '#1a5b66',
-  secondary: '#00a877',
-  accent: '#139b94',
-  dark: '#124048',
-  tertiary: '#6e3466',
-};
+// The starting point of the form for a site without a palette of its own. The same file gives
+// the CSS variables their defaults (tailwind.config.js).
+export const DEFAULT_SITE_COLORS: SiteColors = defaultSiteColors;
 
 // The colors that carry white text somewhere on the site (buttons, bands, badges); accent only
 // colors gradients and focus rings.

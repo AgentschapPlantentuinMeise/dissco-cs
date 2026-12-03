@@ -24,7 +24,7 @@ import { localeText } from '../../utility/locale-text';
 import { projectImageUrl } from '../../utility/project-image-url';
 import { currentLocation, withQuery } from '../../api/url';
 import { ManualModal } from '../../components/manuals/ManualModal';
-import { rowHoverClass } from '../../components/ui/list-styles';
+import { rowHoverClass, rowNameLinkClass } from '../../components/ui/list-styles';
 import { ProjectForumTopics } from './ProjectForumTopics';
 import { usePagedGrid } from '../../hooks/use-paged-grid';
 import { useProjectManual } from '../../hooks/use-project-manual';
@@ -188,13 +188,13 @@ export function ProjectDetail() {
                 <button
                   key={manifest.id}
                   onClick={() => navigateToFirstCanvas(manifest.id)}
-                  className="flex flex-col bg-white rounded overflow-hidden no-underline text-inherit transition-transform duration-200 border-none p-0 cursor-pointer text-left w-full hover:-translate-y-[3px]"
+                  className="flex flex-col bg-surface rounded overflow-hidden no-underline text-inherit transition-transform duration-200 border-none p-0 cursor-pointer text-left w-full hover:-translate-y-[3px]"
                 >
                   <div
-                    className="h-[100px] bg-[#dde8ea] bg-cover bg-center bg-no-repeat"
+                    className="h-[100px] bg-surface-muted bg-cover bg-center bg-no-repeat"
                     style={manifest.thumbnail ? { backgroundImage: `url(${manifest.thumbnail})` } : undefined}
                   />
-                  <LocaleString className="py-[7px] px-[9px] text-[0.78rem] text-[#343a40] leading-[1.35] m-0 line-clamp-2">
+                  <LocaleString className="py-[7px] px-[9px] text-[0.78rem] leading-[1.35] m-0 line-clamp-2">
                     {manifest.label || t('pdp_manifest_untitled')}
                   </LocaleString>
                 </button>
@@ -215,13 +215,13 @@ export function ProjectDetail() {
           {ownTasksFailed ? (
             <SectionLoadError />
           ) : (
-          <div className="border-t border-gray-100">
+          <div className="border-t border-line-subtle">
             {ownSavedTasks.map(task => {
               return (
                 <HrefLink
                   key={task.id}
                   href={buildTaskLink(task)}
-                  className={`block px-4 py-3 text-[0.9rem] text-cs-primary no-underline font-medium border-b border-[#f0f0f0] last:border-b-0 ${rowHoverClass}`}
+                  className={`block px-4 py-3 text-[0.9rem] ${rowNameLinkClass} border-b border-line-subtle last:border-b-0 ${rowHoverClass}`}
                 >
                   {taskDisplayName(task, user!.name)}
                 </HrefLink>

@@ -1,17 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { contrastRatio, contrastWarnings, DEFAULT_SITE_COLORS, isHexColor } from '../../../../src/pages/site-management/site-colors/palette';
-
-describe('DEFAULT_SITE_COLORS', () => {
-  it('matches the defaults in citizen-science-theme.css', () => {
-    const css = readFileSync(join(__dirname, '../../../../src/citizen-science-theme.css'), 'utf8');
-    for (const [key, hex] of Object.entries(DEFAULT_SITE_COLORS)) {
-      expect(css).toMatch(new RegExp(`--cs-${key}:\\s*${hex};`, 'i'));
-    }
-  });
-});
 
 describe('isHexColor', () => {
   it('accepts #rrggbb in either case', () => {

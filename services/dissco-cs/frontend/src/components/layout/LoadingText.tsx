@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 export function LoadingText({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation('dissco-cs');
   return (
-    <p role="status" className={compact ? 'm-0 text-gray-500' : 'py-8 text-center text-gray-500 m-0'}>
+    <p role="status" className={compact ? 'm-0 text-muted' : 'py-8 text-center text-muted m-0'}>
       {t('common_loading')}
     </p>
   );

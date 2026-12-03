@@ -151,13 +151,13 @@ export function InstitutionManagement() {
           onClose={cancelForm}
           panelTitle={editingId !== null ? t('sm_institutions_edit') : t('sm_institutions_new')}
           list={
-          <ul className="list-none m-0 p-0 bg-white border-t border-gray-200 divide-y divide-gray-100">
+          <ul className="list-none m-0 p-0 bg-surface border-t border-line divide-y divide-line-subtle">
             {isFormOpen && editingId === null && (
-              <li className="flex items-center gap-3 px-4 py-3 border-l-4 border-l-cs-primary bg-gray-50">
-                <div className="h-10 w-10 flex-shrink-0 border border-dashed border-gray-300 rounded" />
+              <li className="flex items-center gap-3 px-4 py-3 border-l-4 border-l-cs-primary bg-surface-subtle">
+                <div className="h-10 w-10 flex-shrink-0 border border-dashed border-line-strong rounded" />
                 <div className="min-w-0">
-                  <p className="font-semibold m-0 italic text-gray-500 truncate">{t('sm_institutions_draft_name')}</p>
-                  <p className="text-xs text-gray-400 m-0">{t('sm_institutions_draft_hint')}</p>
+                  <p className="font-semibold m-0 italic text-muted truncate">{t('sm_institutions_draft_name')}</p>
+                  <p className="text-xs text-muted m-0">{t('sm_institutions_draft_hint')}</p>
                 </div>
               </li>
             )}
@@ -166,7 +166,7 @@ export function InstitutionManagement() {
                 key={institution.id}
                 className={`flex items-center justify-between gap-4 px-4 py-3 border-l-4 ${rowHoverClass} ${
                   editingId === institution.id
-                    ? 'bg-gray-50 border-l-cs-primary'
+                    ? 'bg-surface-subtle border-l-cs-primary'
                     : savedId === institution.id
                       ? savedRowClass
                       : 'border-l-transparent'
@@ -174,7 +174,7 @@ export function InstitutionManagement() {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className="h-10 w-10 flex-shrink-0 bg-contain bg-center bg-no-repeat bg-gray-100 rounded"
+                    className="h-10 w-10 flex-shrink-0 bg-contain bg-center bg-no-repeat bg-surface-muted rounded"
                     style={{ backgroundImage: institution.logoUpdatedAt ? `url(${institutionsApi.logoUrl(institution)})` : undefined }}
                   />
                   <p className="font-semibold m-0 truncate">{siteLangText(institution.name, i18n.language, institution.slug)}</p>

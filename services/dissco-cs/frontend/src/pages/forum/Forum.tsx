@@ -67,7 +67,7 @@ export function Forum() {
                 {c.activeFilter || c.searchQuery.trim() || c.projectFilterLabel ? t('forum_filter_empty') : t('forum_empty')}
               </EmptyText>
             ) : (
-              <div id="forum-list" className="bg-white border-t-[3px] border-cs-primary scroll-mt-[90px]">
+              <div id="forum-list" className="bg-surface border-t-[3px] border-cs-primary scroll-mt-[90px]">
                 {c.pageTopics.map(topic => (
                   <ForumTopicCard
                     key={topic.id}

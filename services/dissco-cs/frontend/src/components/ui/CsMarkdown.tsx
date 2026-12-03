@@ -15,19 +15,19 @@ export function CsMarkdown({ content }: CsMarkdownProps) {
   return (
     <ReactMarkdown
       components={{
-        h1: ({ node, ...props }) => <h1 className="text-3xl text-cs-primary mb-4" {...props} />,
-        h2: ({ node, ...props }) => <h2 className="text-2xl text-cs-primary mb-4" {...props} />,
-        h3: ({ node, ...props }) => <h3 className="text-xl text-cs-primary mb-3" {...props} />,
+        h1: ({ node, ...props }) => <h1 className="text-3xl text-strong mb-4" {...props} />,
+        h2: ({ node, ...props }) => <h2 className="text-2xl text-strong mb-4" {...props} />,
+        h3: ({ node, ...props }) => <h3 className="text-xl text-strong mb-3" {...props} />,
         p: ({ node, ...props }) => {
           if (!introRendered.current) {
             introRendered.current = true;
-            return <p className="text-lg leading-relaxed text-gray-600 mb-6" {...props} />;
+            return <p className="text-lg leading-relaxed text-muted mb-6" {...props} />;
           }
-          return <p className="text-base leading-relaxed text-gray-800 mb-5 last:mb-0" {...props} />;
+          return <p className="text-base leading-relaxed mb-5 last:mb-0" {...props} />;
         },
         hr: ({ node, ...props }) => <hr className="my-8" {...props} />,
-        ul: ({ node, ...props }) => <ul className="list-disc pl-6 mb-5 text-base leading-relaxed text-gray-800" {...props} />,
-        ol: ({ node, ...props }) => <ol className="list-decimal pl-6 mb-5 text-base leading-relaxed text-gray-800" {...props} />,
+        ul: ({ node, ...props }) => <ul className="list-disc pl-6 mb-5 text-base leading-relaxed" {...props} />,
+        ol: ({ node, ...props }) => <ol className="list-decimal pl-6 mb-5 text-base leading-relaxed" {...props} />,
       }}
     >
       {content}

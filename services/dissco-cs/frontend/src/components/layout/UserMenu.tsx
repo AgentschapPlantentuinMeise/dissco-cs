@@ -43,7 +43,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
     <Menu>
       <MenuButton
         aria-label={t('nav_account_menu', { name: user.name })}
-        className="inline-flex items-center gap-1.5 rounded border-0 bg-transparent px-2 py-1.5 text-[0.9rem] text-gray-600 cursor-pointer hover:text-cs-primary hover:bg-cs-primary/[0.07] data-[open]:text-cs-primary data-[focus]:outline data-[focus]:outline-2 data-[focus]:outline-cs-accent"
+        className="inline-flex items-center gap-1.5 rounded border-0 bg-transparent px-2 py-1.5 text-[0.9rem] text-muted cursor-pointer hover:text-cs-primary hover:bg-cs-primary/[0.07] data-[open]:text-cs-primary data-[focus]:outline data-[focus]:outline-2 data-[focus]:outline-cs-accent"
       >
         <span className="relative inline-flex">
           <LuUser aria-hidden="true" className="text-[1.15em]" />
@@ -60,7 +60,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
         <LuChevronDown aria-hidden="true" className="hidden sm:inline" />
       </MenuButton>
       <MenuItems anchor={{ to: 'bottom end', gap: 8 }} className={`${menuItemsClass} w-[240px]`}>
-        <div className="px-4 pt-2 pb-2.5 font-semibold text-gray-900 truncate">{user.name}</div>
+        <div className="px-4 pt-2 pb-2.5 font-semibold text-strong truncate">{user.name}</div>
         <MenuSeparator className={menuSeparatorClass} />
         <MenuItem>
           <HrefLink href="/my-dashboard" className={menuItemClass}>
@@ -91,8 +91,8 @@ export function UserMenu({ user }: { user: CurrentUser }) {
                 type="button"
                 onClick={() => changeLanguage(i18n, lng.code)}
                 aria-label={lng.label}
-                className={`rounded border bg-white px-2 py-0.5 text-[0.8rem] font-semibold cursor-pointer data-[focus]:border-cs-primary ${
-                  lng.code === i18n.language ? 'border-cs-primary text-cs-primary' : 'border-gray-200 text-gray-500'
+                className={`rounded border bg-surface px-2 py-0.5 text-[0.8rem] font-semibold cursor-pointer data-[focus]:border-cs-primary ${
+                  lng.code === i18n.language ? 'border-cs-primary text-cs-primary' : 'border-line text-muted'
                 }`}
               >
                 {lng.code.toUpperCase()}

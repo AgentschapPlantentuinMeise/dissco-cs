@@ -9,7 +9,7 @@ import { PageBody } from '../../../components/layout/PageBody';
 import { ManageLoadError } from '../ManageLoadError';
 import { IconButton } from '../../../components/ui/IconButton';
 import { SavedNotice } from '../../../components/ui/SavedNotice';
-import { rowHoverClass, savedRowClass } from '../../../components/ui/list-styles';
+import { rowHoverClass, rowNameClass, savedRowClass } from '../../../components/ui/list-styles';
 import { SortableTh, Table, Td, Th } from '../../../components/ui/Table';
 import { useTableRows } from '../../../hooks/use-table-rows';
 import { Pagination } from '../../../components/ui/Pagination';
@@ -82,11 +82,11 @@ export function FormManagement() {
     return page(<FormEditor form={editor.editing} editor={editor} forms={forms} institutions={institutions} manuals={manuals} />);
   }
 
-  const noneText = <span className="text-gray-400">{t('sm_manuals_chip_none')}</span>;
+  const noneText = <span className="text-muted">{t('sm_manuals_chip_none')}</span>;
 
   return page(
     <div>
-      <p className="text-sm text-gray-600 mt-0 mb-4">{t('sm_form_layouts_intro')}</p>
+      <p className="text-sm text-muted mt-0 mb-4">{t('sm_form_layouts_intro')}</p>
       {forms.length === 0 ? (
         <EmptyText>{t('sm_form_layouts_empty')}</EmptyText>
       ) : (
@@ -94,12 +94,12 @@ export function FormManagement() {
           head={
             <>
               <SortableTh column="form" sort={sort} onSort={toggleSort} label={t('sm_form_layouts_table_form')} />
-              <SortableTh column="projects" sort={sort} onSort={toggleSort} label={t('sm_form_layouts_table_projects')} />
-              <SortableTh column="template" sort={sort} onSort={toggleSort} label={t('sm_forms_template_label')} />
-              <SortableTh column="layout" sort={sort} onSort={toggleSort} label={t('sm_form_layouts_table_layout')} />
-              <SortableTh column="institution" sort={sort} onSort={toggleSort} label={t('sm_project_institution_label')} />
-              <SortableTh column="manual" sort={sort} onSort={toggleSort} label={t('sm_project_manual_label')} />
-              <Th />
+              <SortableTh column="projects" sort={sort} onSort={toggleSort} label={t('sm_form_layouts_table_projects')} className="w-[17%]" />
+              <SortableTh column="template" sort={sort} onSort={toggleSort} label={t('sm_forms_template_label')} className="w-[20%]" />
+              <SortableTh column="layout" sort={sort} onSort={toggleSort} label={t('sm_form_layouts_table_layout')} className="w-[10%]" />
+              <SortableTh column="institution" sort={sort} onSort={toggleSort} label={t('sm_project_institution_label')} className="w-[14%]" />
+              <SortableTh column="manual" sort={sort} onSort={toggleSort} label={t('sm_project_manual_label')} className="w-[16%]" />
+              <Th width="icon" />
             </>
           }
         >
@@ -110,7 +110,7 @@ export function FormManagement() {
                 const isSaved = editor.savedFormName === form.formName;
                 return (
                   <tr key={form.formName} className={`${rowHoverClass} ${isSaved ? savedRowClass : ''}`}>
-                    <Td className="font-semibold text-gray-900">{form.formName}</Td>
+                    <Td className={rowNameClass}>{form.formName}</Td>
                     <Td>
                       <FormProjectCounts projects={form.projects} />
                     </Td>
@@ -120,11 +120,11 @@ export function FormManagement() {
                       {template ? <MadocProjectAdminLink project={template} title={t('sm_forms_template_open')} /> : noneText}
                     </Td>
                     <Td>
-                      {form.layout ? t('sm_forms_layout_own') : <span className="text-gray-400">{t('sm_forms_layout_default')}</span>}
+                      {form.layout ? t('sm_forms_layout_own') : <span className="text-muted">{t('sm_forms_layout_default')}</span>}
                     </Td>
                     <Td>
                       {institution ? (
-                        <span className={institution.isActive ? '' : 'text-gray-400'}>
+                        <span className={institution.isActive ? '' : 'text-subtle'}>
                           {institutionLabel(institution, i18n.language, t('sm_institution_inactive'))}
                         </span>
                       ) : noneText}

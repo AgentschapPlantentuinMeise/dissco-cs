@@ -71,9 +71,9 @@ export function Review() {
           <div className="cs-container cs-container--wide pointer-events-none flex justify-center">
           <div className="pointer-events-auto mb-4 max-w-full">
             {c.selectedIds.size > 0 ? (
-              <div className="flex items-center gap-2 p-1.5 bg-[#f3f8f8] rounded border-2 border-cs-accent/35">
-                <span className="px-3 text-sm text-gray-600 whitespace-nowrap">{t('review_bulk_selected_count', { count: c.selectedIds.size })}</span>
-                <span className="w-px self-stretch bg-gray-200" />
+              <div className="flex items-center gap-2 p-1.5 bg-surface-tint rounded border-2 border-cs-accent/35">
+                <span className="px-3 text-sm text-muted whitespace-nowrap">{t('review_bulk_selected_count', { count: c.selectedIds.size })}</span>
+                <span className="w-px self-stretch bg-line" />
                 <FeedbackBarAction
                   sent={c.feedbackSent}
                   onClick={c.openFeedbackForSelection}
@@ -85,15 +85,15 @@ export function Review() {
                 </Button>
               </div>
             ) : c.bulkRunning ? (
-              <div className="flex items-center px-5 py-3 bg-[#f3f8f8] rounded border-2 border-cs-accent/35">
-                <p className="text-sm text-gray-500 m-0 whitespace-nowrap">
+              <div className="flex items-center px-5 py-3 bg-surface-tint rounded border-2 border-cs-accent/35">
+                <p className="text-sm text-muted m-0 whitespace-nowrap">
                   {t('review_bulk_progress', { current: c.bulkProgress.current, total: c.bulkProgress.total })}
                 </p>
               </div>
             ) : c.bulkResults ? (
-              <div className="p-3 bg-[#f3f8f8] rounded border-2 border-cs-accent/35">
+              <div className="p-3 bg-surface-tint rounded border-2 border-cs-accent/35">
                 <div className="flex flex-wrap items-center justify-center gap-3">
-                  <p className="text-sm text-gray-700 m-0 whitespace-nowrap">
+                  <p className="text-sm m-0 whitespace-nowrap">
                     {t('review_bulk_results_summary', { success: c.successCount, failed: c.failedResults.length })}
                   </p>
                   {c.canSendLastBatchFeedback && (
@@ -121,8 +121,8 @@ export function Review() {
                 )}
               </div>
             ) : c.lastBatchTasks ? (
-              <div className="flex items-center gap-2 p-1.5 bg-[#f3f8f8] rounded border-2 border-cs-accent/35">
-                <span className="flex items-center gap-2 px-3 text-sm text-gray-700 whitespace-nowrap">
+              <div className="flex items-center gap-2 p-1.5 bg-surface-tint rounded border-2 border-cs-accent/35">
+                <span className="flex items-center gap-2 px-3 text-sm whitespace-nowrap">
                   <span className="w-2 h-2 rounded-full bg-cs-secondary" />
                   {t('feedback_last_batch_summary', { count: c.lastBatchTasks.length })}
                 </span>
@@ -156,7 +156,7 @@ export function Review() {
 
         {c.load === 'ready' && c.rows.length > 0 && (
           // White behind the pagination too; the table brings its own top border.
-          <div className="bg-white">
+          <div className="bg-surface">
             <ReviewTable
               visibleRows={c.pageRows}
               sort={c.sort}

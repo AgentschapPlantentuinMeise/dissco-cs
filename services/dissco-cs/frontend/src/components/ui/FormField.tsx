@@ -13,7 +13,7 @@ interface FormFieldProps {
 export function FormField({ label, className = '', error, children }: FormFieldProps) {
   return (
     <label className={`flex flex-col gap-1 ${className}`}>
-      {label && <span className="text-sm font-medium text-gray-700">{label}</span>}
+      {label && <span className="text-sm font-medium">{label}</span>}
       {children}
       {error && <FieldErrorText>{error}</FieldErrorText>}
     </label>

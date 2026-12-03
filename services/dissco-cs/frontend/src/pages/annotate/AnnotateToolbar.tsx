@@ -27,8 +27,8 @@ export function AnnotateToolbar({ projectSlug, projectLabel, canvasLabel, onLeav
   };
 
   return (
-    <div className="px-4 py-2 border-b border-gray-300 flex items-center justify-between flex-shrink-0">
-      <nav className="text-[0.85rem] text-gray-500 flex items-center" aria-label={t('annotate_breadcrumb_label')}>
+    <div className="px-4 py-2 border-b border-line-strong flex items-center justify-between flex-shrink-0">
+      <nav className="text-[0.85rem] text-muted flex items-center" aria-label={t('annotate_breadcrumb_label')}>
         <Link to="/explore" onClick={leaveLink('/explore')} className="text-cs-primary no-underline hover:underline">
           {t('nav_projects')}
         </Link>

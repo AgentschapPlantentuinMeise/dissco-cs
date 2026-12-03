@@ -19,10 +19,12 @@ export function MadocProjectAdminLink({ project, title }: {
       target="_blank"
       rel="noopener noreferrer"
       title={title ?? t('sm_project_open_in_madoc')}
-      className="inline-flex items-center gap-1 text-cs-primary hover:underline"
+      // Inline, not inline-flex: text in a flex box does not wrap, so a long project name would run
+      // over the next column of a fixed-layout table.
+      className="text-cs-primary hover:underline"
     >
       {projectLabel(project, i18n.language)}
-      <LuExternalLink aria-hidden="true" className="flex-shrink-0" />
+      <LuExternalLink aria-hidden="true" className="inline ml-1 align-[-0.125em]" />
     </a>
   );
 }

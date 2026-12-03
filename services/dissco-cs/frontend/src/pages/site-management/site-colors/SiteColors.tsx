@@ -38,7 +38,7 @@ export function SiteColors() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
             <div>
-              <ul className="list-none m-0 p-0 divide-y divide-gray-100 border-y border-gray-200 bg-white px-4">
+              <ul className="list-none m-0 p-0 divide-y divide-line-subtle border-y border-line bg-surface px-4">
                 {SITE_COLOR_KEYS.map(key => (
                   <ColorRow
                     key={key}

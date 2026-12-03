@@ -24,7 +24,7 @@ export function SiteLogo() {
             className="max-h-11 max-w-[200px] w-auto h-auto object-contain block"
           />
         ) : (
-          <span className="truncate text-lg font-semibold text-cs-dark">{siteName}</span>
+          <span className="truncate text-lg font-semibold text-strong">{siteName}</span>
         ))}
     </span>
   );

@@ -13,7 +13,7 @@ export function FormLayoutPreview({ items, fields }: { items: FormLayoutItem[]; 
   const blocks = useMemo(() => applyFormLayout(items, preview.fields), [items, preview]);
 
   return (
-    <div className="pointer-events-none select-none bg-white border border-gray-200 rounded p-4">
+    <div className="pointer-events-none select-none bg-surface border border-line rounded p-4">
       <FormBlocks blocks={blocks} document={preview.document} pathPrefix={[]} onChange={ignoreChange} selectorControls={{}} />
     </div>
   );

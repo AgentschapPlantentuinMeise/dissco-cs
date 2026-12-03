@@ -9,7 +9,7 @@ export type PageSectionTone = 'page' | 'white' | 'tint';
 
 const TONES: Record<PageSectionTone, string> = {
   page: '',
-  white: 'bg-white',
+  white: 'bg-surface',
   tint: 'bg-cs-primary/[0.07] border-t-[3px] border-cs-primary',
 };
 
@@ -29,8 +29,8 @@ export function PageSection({ title, intro, action, tone = 'page', children }: {
         {(title || action) && (
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <div className="min-w-0">
-              {title && <h2 className="text-[1.6rem] font-medium text-gray-900 m-0">{title}</h2>}
-              {intro && <p className="text-gray-600 mt-1.5 mb-0 max-w-[64ch]">{intro}</p>}
+              {title && <h2 className="text-[1.6rem] font-medium text-strong m-0">{title}</h2>}
+              {intro && <p className="text-muted mt-1.5 mb-0 max-w-[64ch]">{intro}</p>}
             </div>
             {action && (
               <HrefLink href={action.href} className={buttonClass({ variant: 'secondary', size: 'sm' })}>

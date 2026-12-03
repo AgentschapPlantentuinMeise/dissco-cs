@@ -24,15 +24,15 @@ export function ForumReplyThread({ replies, closed, canDeleteReply, onDeleteRepl
   const { t, i18n } = useTranslation('dissco-cs');
 
   return (
-    <div className="mt-3 border-t border-gray-100 pt-3 flex flex-col gap-2">
+    <div className="mt-3 border-t border-line-subtle pt-3 flex flex-col gap-2">
       <QueryState query={replies}>
         {list => list.length > 0 && (
           <div className="flex flex-col gap-[6px]">
             {list.map(reply => (
-              <div key={reply.id} className="flex items-start justify-between gap-2 bg-gray-50 border-l-[3px] border-cs-primary rounded-r-[6px] py-2 px-3 ml-2">
+              <div key={reply.id} className="flex items-start justify-between gap-2 bg-surface-subtle border-l-[3px] border-cs-primary rounded-r-[6px] py-2 px-3 ml-2">
                 <div className="min-w-0">
-                  <span className="text-xs text-gray-400">{reply.authorName} · {formatDate(reply.createdAt, i18n.language)}</span>
-                  <p className="m-0 mt-1 text-[0.9rem] text-gray-800 leading-[1.5] whitespace-pre-line">{reply.body}</p>
+                  <span className="text-xs text-muted">{reply.authorName} · {formatDate(reply.createdAt, i18n.language)}</span>
+                  <p className="m-0 mt-1 text-[0.9rem] leading-[1.5] whitespace-pre-line">{reply.body}</p>
                 </div>
                 {canDeleteReply(reply) && <DeleteIconButton onClick={() => onDeleteReply(reply)} />}
               </div>
@@ -41,7 +41,7 @@ export function ForumReplyThread({ replies, closed, canDeleteReply, onDeleteRepl
         )}
       </QueryState>
       {closed ? (
-        <p className="text-xs text-gray-400 italic mt-1">{t('forum_closed_notice')}</p>
+        <p className="text-xs text-muted italic mt-1">{t('forum_closed_notice')}</p>
       ) : (
         <ReplyForm draft={replyDraft} onDraftChange={onReplyDraftChange} onSubmit={onSubmitReply} />
       )}

@@ -12,7 +12,7 @@ import { ImagePreviewPopup } from '../../components/iiif/ImagePreviewPopup';
 import { msUntilRelease, TaskSort, TaskTab, taskProjectName, taskStatusBadge } from './dashboard-tasks';
 import { SortState } from '../../utility/table-sort';
 import { taskDisplayName } from '../../utility/task-display-name';
-import { rowHoverClass } from '../../components/ui/list-styles';
+import { rowHoverClass, rowNameLinkClass } from '../../components/ui/list-styles';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { SortableTh, Table, Td, Th } from '../../components/ui/Table';
 
@@ -38,10 +38,10 @@ export function TaskTable({ tasks, userName, variant, onRelease, sort, onSort }:
         head={
           <>
             <SortableTh column="name" sort={sort} onSort={onSort} label={t('my_tasks_col_task')} />
-            <SortableTh column="project" sort={sort} onSort={onSort} label={t('my_tasks_col_project')} />
-            <Th>{t('my_tasks_col_status')}</Th>
-            <SortableTh column="date" sort={sort} onSort={onSort} label={t('my_tasks_col_modified')} />
-            <Th />
+            <SortableTh column="project" sort={sort} onSort={onSort} label={t('my_tasks_col_project')} className="w-[30%]" />
+            <Th width="status">{t('my_tasks_col_status')}</Th>
+            <SortableTh column="date" sort={sort} onSort={onSort} label={t('my_tasks_col_modified')} width="date" />
+            <Th width="icon" />
           </>
         }
       >
@@ -56,7 +56,7 @@ export function TaskTable({ tasks, userName, variant, onRelease, sort, onSort }:
                   {variant === 'done' ? (
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : task.id)}
-                      className="bg-transparent border-0 p-0 text-cs-primary font-medium cursor-pointer hover:underline"
+                      className={`bg-transparent border-0 p-0 text-left cursor-pointer ${rowNameLinkClass}`}
                     >
                       {displayName}
                     </button>
@@ -64,7 +64,7 @@ export function TaskTable({ tasks, userName, variant, onRelease, sort, onSort }:
                     <HrefLink
                       href={buildMyTaskLink(task)}
                       state={{ returnTo: '/my-dashboard' }}
-                      className="text-cs-primary no-underline font-medium hover:underline"
+                      className={rowNameLinkClass}
                     >
                       {displayName}
                     </HrefLink>
@@ -77,7 +77,7 @@ export function TaskTable({ tasks, userName, variant, onRelease, sort, onSort }:
                 <Td className="whitespace-nowrap max-[600px]:text-[0.8rem]">
                   {task.modifiedAt ? formatTimeAgo(new Date(task.modifiedAt).toISOString(), i18n.language) : '—'}
                   {variant === 'saved' && task.modifiedAt && (
-                    <span className="block text-[0.78rem] text-gray-400">
+                    <span className="block text-[0.78rem] text-muted">
                       {t('my_tasks_releases_in', { time: formatTimeUntil(msUntilRelease(task.modifiedAt, new Date()), i18n.language) })}
                     </span>
                   )}
@@ -94,10 +94,10 @@ export function TaskTable({ tasks, userName, variant, onRelease, sort, onSort }:
                 </Td>
               </tr>
               {variant === 'done' && isExpanded && (
-                <tr className="bg-gray-50">
+                <tr className="bg-surface-subtle">
                   <Td colSpan={columnCount}>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[0.8rem] font-semibold text-gray-700">{displayName}</span>
+                      <span className="text-[0.8rem] font-semibold text-strong">{displayName}</span>
                       <Button variant="text" size="sm" onClick={() => setExpandedId(null)}>
                         {t('review_detail_close')}
                       </Button>
