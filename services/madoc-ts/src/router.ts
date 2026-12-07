@@ -192,11 +192,17 @@ import { ping } from './routes/ping';
 import { assignRandomResource } from './routes/projects/assign-random-resource';
 import { assignReview } from './routes/projects/assign-review';
 import { createNewProject } from './routes/projects/create-new-project';
-import { createProjectExport } from './routes/projects/create-project-export';
+import {
+  createProjectExport,
+  downloadProjectExport,
+  downloadProjectExportErrors,
+  retryProjectExport,
+} from './routes/projects/create-project-export';
 import { createResourceClaim, prepareResourceClaim } from './routes/projects/create-resource-claim';
 import { deleteProjectCaptureModel } from './routes/projects/delete-project-capture-model';
 import { deleteProjectSummary } from './routes/projects/delete-project-summary';
 import { deleteResourceClaim } from './routes/projects/delete-resource-claim';
+import { submitManifestClaim } from './routes/projects/submit-manifest-claim';
 import { deleteProjectEndpoint } from './routes/projects/deleteProject';
 import { exportProjectTemplate } from './routes/projects/export-project-template';
 import { getAllProjectNotes } from './routes/projects/get-all-project-notes';
@@ -291,6 +297,7 @@ import { siteDetails } from './routes/site/site-details';
 import { siteListProjectAssigneeStats } from './routes/site/site-list-project-assignee-stats';
 import { siteManifest } from './routes/site/site-manifest';
 import {
+  siteCollectionBuild,
   siteManifestBuild,
   siteManifestBuildOptions,
   siteRootCollection,
@@ -347,6 +354,7 @@ import { updatePassword } from './routes/user/update-password';
 import { updateProfilePage } from './routes/user/update-profile';
 import { userAutocomplete } from './routes/user/user-autocomplete';
 import { userSettingsModel } from './routes/user/user-settings-model';
+import { getTrainingVideoWatched, markTrainingVideoWatchedRoute } from './routes/user/training-video';
 import { TypedRouter } from './utility/typed-router';
 import { router as webhookRoutes } from './webhooks/router';
 
@@ -434,6 +442,8 @@ export const router = new TypedRouter({
   'create-delegated-task': [TypedRouter.POST, '/api/madoc/delegated', createDelegatedRequest],
 
   'update-site-configuration': [TypedRouter.POST, '/api/madoc/configuration', updateSiteConfiguration],
+  'get-settings-configuration': [TypedRouter.GET, '/api/madoc/configuration', updateSiteConfiguration],
+  'patch-settings-configuration': [TypedRouter.PATCH, '/api/madoc/configuration', updateSiteConfiguration],
   'get-model-configuration': [TypedRouter.GET, '/api/madoc/configuration/model', getModelConfiguration],
   'update-model-configuration': [TypedRouter.POST, '/api/madoc/configuration/model', updateModelConfiguration],
   'update-search-facet-configuration': [
@@ -526,6 +536,13 @@ export const router = new TypedRouter({
   // User.
   'get-user-settings-model': [TypedRouter.GET, '/api/madoc/me/settings', userSettingsModel],
   'update-user-settings-model': [TypedRouter.POST, '/api/madoc/me/settings', saveUserSettings],
+  'get-training-video-watched': [TypedRouter.GET, '/api/madoc/me/training-video', getTrainingVideoWatched],
+  'mark-training-video-watched': [
+    TypedRouter.POST,
+    '/api/madoc/me/training-video',
+    markTrainingVideoWatchedRoute,
+    { schemaName: 'TrainingVideoWatchedRequest' },
+  ],
 
   // Badges
   'create-badge': [TypedRouter.POST, '/api/madoc/badges', createBadge],
@@ -720,7 +737,12 @@ export const router = new TypedRouter({
 
   // Stats.
   'get-analytics': [TypedRouter.GET, '/api/madoc/analytics', getAnalytics],
-  'record-page-view': [TypedRouter.POST, '/s/:slug/madoc/api/analytics/page-view', recordPageView, { schemaName: 'RecordPageViewRequest' }],
+  'record-page-view': [
+    TypedRouter.POST,
+    '/s/:slug/madoc/api/analytics/page-view',
+    recordPageView,
+    { schemaName: 'RecordPageViewRequest' },
+  ],
   'get-statistics': [TypedRouter.GET, '/api/madoc/iiif/statistics', statistics],
   'post-batch-index': [TypedRouter.POST, '/api/madoc/iiif/batch-index', batchIndex],
   'post-full-index': [TypedRouter.POST, '/api/madoc/iiif/reindex', fullReindex],
@@ -760,7 +782,24 @@ export const router = new TypedRouter({
     indexProjectSearchIndex,
   ],
   'get-project-by-task': [TypedRouter.GET, '/api/madoc/project-by-task/:id', getProjectFromTask],
-  'export-project': [TypedRouter.POST, '/api/madoc/projects/:id/export', createProjectExport],
+  'export-project': [
+    TypedRouter.POST,
+    '/api/madoc/projects/:id/export',
+    createProjectExport,
+    { schemaName: 'ProjectExportCreateRequest' },
+  ],
+  'retry-project-export': [TypedRouter.POST, '/api/madoc/projects/:id/export/:taskId/retry', retryProjectExport],
+  'download-project-export': [
+    TypedRouter.GET,
+    '/s/:slug/madoc/api/projects/:id/export/:taskId/download',
+    downloadProjectExport,
+  ],
+  'download-project-export-errors': [
+    TypedRouter.GET,
+    '/s/:slug/madoc/api/projects/:id/export/:taskId/errors',
+    downloadProjectExportErrors,
+  ],
+
   'get-project-structure': [TypedRouter.GET, '/api/madoc/projects/:id/structure', getProjectStructure],
   'get-project-metadata': [TypedRouter.GET, '/api/madoc/projects/:id/metadata', getProjectMetadata],
   'update-project-metadata': [TypedRouter.PUT, '/api/madoc/projects/:id/metadata', updateProjectMetadata],
@@ -803,6 +842,11 @@ export const router = new TypedRouter({
   ],
   'delete-project-resource-claim': [TypedRouter.POST, '/api/madoc/projects/:id/revoke-claim', deleteResourceClaim],
   'update-project-resource-claim': [TypedRouter.POST, '/api/madoc/projects/:id/claim/:claimId', updateResourceClaim],
+  'submit-project-manifest-claim': [
+    TypedRouter.POST,
+    '/api/madoc/projects/:id/manifests/:manifestId/claims/:claimId/submit',
+    submitManifestClaim,
+  ],
   'assign-review': [TypedRouter.POST, '/api/madoc/projects/:id/reviews', assignReview],
   'get-project-model': [TypedRouter.GET, '/api/madoc/projects/:id/models/:subject', getProjectModel],
   'get-project-task': [TypedRouter.GET, '/api/madoc/projects/:id/task', getProjectTask],
@@ -1111,7 +1155,7 @@ export const router = new TypedRouter({
     siteManifestBuildOptions,
     { isPublic: true },
   ],
-  'collection-build': [TypedRouter.GET, '/s/:slug/madoc/api/collections/:id/export/:version', siteManifestBuild],
+  'collection-build': [TypedRouter.GET, '/s/:slug/madoc/api/collections/:id/export/:version', siteCollectionBuild],
   'manifest-project-build-options': [
     TypedRouter.OPTIONS,
     '/s/:slug/madoc/api/projects/:projectSlug/export/manifest/:id/:version',

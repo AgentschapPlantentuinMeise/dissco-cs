@@ -22,6 +22,11 @@ export type TypesenseSearchOptions = {
   canvases?: boolean;
 };
 
+export interface TrainingVideoOptions {
+  showOnContributionPage?: boolean;
+  hideHeaderButton?: boolean;
+}
+
 export type ProjectConfiguration = TabularProjectConfigurationFields & {
   _version?: 1;
   _source?: {
@@ -37,6 +42,8 @@ export type ProjectConfiguration = TabularProjectConfigurationFields & {
   allowSubmissionsWhenCanvasComplete: boolean;
   randomlyAssignReviewer: boolean;
   manuallyAssignedReviewer?: number | null;
+  reviewerPool?: number[];
+  keepManifestReviewsTogether?: boolean;
   adminsAreReviewers: boolean;
   hideCompletedResources: boolean;
   contributionWarningTime: false | number;
@@ -79,6 +86,7 @@ export type ProjectConfiguration = TabularProjectConfigurationFields & {
 
   modelPageOptions?: TabularModelPageOptions & {
     fixedTranscriptionBar?: boolean;
+    allowEarlyManifestSubmission?: boolean;
     preventContributionAfterRejection?: boolean;
     preventContributionAfterSubmission?: boolean;
     preventMultipleUserSubmissionsPerResource?: boolean;
@@ -141,6 +149,10 @@ export type ProjectConfiguration = TabularProjectConfigurationFields & {
     collection?: boolean;
     canvas?: boolean;
   };
+
+  // Training video, shown from the project's help page.
+  trainingVideoPage?: string;
+  trainingVideoOptions?: TrainingVideoOptions;
 
   // Configuration that's not available from the editor.
   shadow?: {
@@ -255,6 +267,7 @@ export type ProjectConfigurationNEW = TabularProjectConfigurationFields & {
 
   //new parent
   submissionOptions?: {
+    allowEarlyManifestSubmission?: boolean;
     showSaveForLaterAlongsideSubmit?: boolean;
     disablePreview?: boolean; //changed parent
     disableNextCanvas?: boolean; // changed parent
@@ -271,6 +284,8 @@ export type ProjectConfigurationNEW = TabularProjectConfigurationFields & {
   randomlyAssignReviewer: boolean;
   adminsAreReviewers: boolean;
   manuallyAssignedReviewer?: number | null;
+  reviewerPool?: number[];
+  keepManifestReviewsTogether?: boolean;
   revisionApprovalsRequired: number;
 
   reviewOptions?: {
@@ -293,6 +308,10 @@ export type ProjectConfigurationNEW = TabularProjectConfigurationFields & {
     curated?: boolean;
     published?: boolean;
   };
+
+  // Training video, shown from the project's help page.
+  trainingVideoPage?: string;
+  trainingVideoOptions?: TrainingVideoOptions;
 
   // Configuration that's not available from the editor.
   shadow?: {

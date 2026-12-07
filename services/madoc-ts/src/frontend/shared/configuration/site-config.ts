@@ -46,6 +46,12 @@ const DEFAULT_POLYGON_TOOL_FIELD = {
   ],
 } as const;
 
+const EARLY_MANIFEST_SUBMISSION_OPTION = {
+  label: 'Let contributors submit the whole manifest early (canvas annotation with manifest claims)',
+  description: 'Submitting the last page still submits the manifest automatically.',
+  value: 'allowEarlyManifestSubmission',
+};
+
 export function postProcessConfiguration(config: Partial<ProjectConfiguration>): ProjectConfiguration {
   if (config.revisionApprovalsRequired) {
     config.revisionApprovalsRequired = Number(config.revisionApprovalsRequired);
@@ -130,6 +136,13 @@ export const siteConfigurationModel: {
     label: 'After a canvas has been marked as complete',
     type: 'checkbox-field',
     inlineLabel: 'Allow further submissions',
+  },
+  keepManifestReviewsTogether: {
+    label: 'Manifest review assignment',
+    description:
+      'For projects that assign whole manifests to contributors, assign reviews for that manifest to the same reviewer.',
+    type: 'checkbox-field',
+    inlineLabel: 'Keep reviews for a manifest together',
   },
   randomlyAssignReviewer: {
     label: 'When assigning a reviewer',
@@ -328,6 +341,7 @@ export const siteConfigurationModel: {
         label: 'Prevent contribution after submission',
         value: 'preventContributionAfterSubmission',
       },
+      EARLY_MANIFEST_SUBMISSION_OPTION,
       {
         label: 'Only one submission per user, per resource',
         value: 'preventMultipleUserSubmissionsPerResource',
@@ -632,6 +646,26 @@ export const NonProjectOptions: ProjectConfigTemplate = {
 };
 
 export const ProjectConfigInterface: ProjectConfigTemplate = {
+  trainingVideoPage: {
+    label: 'Training video help page',
+    description:
+      "Path of the help page that holds this project's Training video block, for example /help/my-project. Leave empty for no training video.",
+    type: 'text-field',
+  },
+  trainingVideoOptions: {
+    label: 'Training video options',
+    type: 'checkbox-list-field',
+    options: [
+      {
+        label: 'Show the training video on the contribution page until the volunteer marks it as watched',
+        value: 'showOnContributionPage',
+      },
+      {
+        label: 'Hide the training video button in the site header',
+        value: 'hideHeaderButton',
+      },
+    ],
+  },
   projectPageOptions: {
     label: 'Project page options',
     description: 'UI customisations for the default page blocks on the project page',
@@ -872,6 +906,7 @@ const ASSIGNING_CANVAS_OPTIONS = [
 ];
 
 const SUBMISSION_OPTIONS = [
+  EARLY_MANIFEST_SUBMISSION_OPTION,
   {
     label: 'Disable preview popup (direct submit)',
     value: 'disablePreview',
@@ -1146,6 +1181,13 @@ export const ProjectConfigContributionsTabular: ProjectConfigTemplate = {
 };
 
 export const ProjectConfigReview: ProjectConfigTemplate = {
+  keepManifestReviewsTogether: {
+    label: 'Manifest review assignment',
+    description:
+      'For projects that assign whole manifests to contributors, assign reviews for that manifest to the same reviewer.',
+    type: 'checkbox-field',
+    inlineLabel: 'Keep reviews for a manifest together',
+  },
   randomlyAssignReviewer: {
     label: 'When assigning a reviewer',
     type: 'checkbox-field',

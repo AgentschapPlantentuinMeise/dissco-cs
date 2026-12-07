@@ -13,6 +13,7 @@
     "maxContributionsPerResource": false,
     "allowSubmissionsWhenCanvasComplete": false,
     "randomlyAssignReviewer": false,
+    "keepManifestReviewsTogether": true,
     "manuallyAssignedReviewer": null,
     "adminsAreReviewers": true,
     "hideCompletedResources": false,
@@ -41,10 +42,16 @@
     "canvasPageShowAnnotations": "when-open",
     "canvasPageShowDocument": "when-open",
     "forkMode": false,
+    "trainingVideoPage": "",
+    "trainingVideoOptions": {
+      "showOnContributionPage": false,
+      "hideHeaderButton": false
+    },
     "reviewOptions": {
       "allowMerging": false
     },
     "modelPageOptions": {
+      "allowEarlyManifestSubmission": false,
       "fixedTranscriptionBar": false,
       "preventContributionAfterRejection": false,
       "preventContributionAfterSubmission": false,

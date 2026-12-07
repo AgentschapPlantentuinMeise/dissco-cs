@@ -111,6 +111,15 @@
         "manuallyAssignedReviewer": {
           "type": "number"
         },
+        "reviewerPool": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "keepManifestReviewsTogether": {
+          "type": "boolean"
+        },
         "adminsAreReviewers": {
           "type": "boolean"
         },
@@ -316,6 +325,9 @@
                 "fixedTranscriptionBar": {
                   "type": "boolean"
                 },
+                "allowEarlyManifestSubmission": {
+                  "type": "boolean"
+                },
                 "preventContributionAfterRejection": {
                   "type": "boolean"
                 },
@@ -496,6 +508,12 @@
               "type": "boolean"
             }
           }
+        },
+        "trainingVideoPage": {
+          "type": "string"
+        },
+        "trainingVideoOptions": {
+          "$ref": "#/definitions/TrainingVideoOptions"
         },
         "shadow": {
           "type": "object",

@@ -9,21 +9,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added a Standard export preview index with manifest links, approved contribution counts and short samples.
+- Included source Madoc and IIIF links in Standard project exports, plus canvas dimensions for scaling contribution regions.
 - Added anonymous site analytics (NS-86)
 - Preserved additional IIIF manifest and canvas properties through import and export, and added storage and administration of embedded and remote annotation pages. ([MAD-1527](https://digirati.atlassian.net/browse/MAD-1527), [MAD-1528](https://digirati.atlassian.net/browse/MAD-1528))
 - Added imported annotations to the Madoc viewer on project and standalone manifest pages, with region highlighting and zoom controls.
 - Added annotation plaintext to transcriptions, search and capture-model prefilling, and displayed plaintext `seeAlso` resources as viewer transcriptions.
 - Added source-property restoration for existing manifests and a global-administrator-only backfill across all sites from System status, with progress and failure reporting.
+- Added draft canvas release on My work and admin unassignment in the canvas Assign dialog so another volunteer can claim the canvas. ([NS-94](https://digirati.atlassian.net/browse/NS-94))
+- Added named project reviewer pools and assigned reviews for the same manifest to one reviewer by default in manifest-claim projects. ([MAD-1541](https://digirati.atlassian.net/browse/MAD-1541), [MAD-1538](https://digirati.atlassian.net/browse/MAD-1538))
 
 ### Changed
 
+- Unified site and project settings in searchable panels with grouped contribution controls and read-only template locks. Specialist pages are listed under Settings in the admin sidebar. Each panel keeps its unsaved edits as admins navigate. Project settings show which values differ from the site defaults and can restore inheritance field by field. ([MAD-1618](https://digirati.atlassian.net/browse/MAD-1618))
 - Refreshed System status with migration and restart selectors, grouped service cards and access to each process instance's logs.
 - Combined slow-request statistics across server instances and added route search, sorting and reporting-instance details.
+- Made early whole-manifest submission opt-in. Contributors can confirm submission or continue working, and completed manifests still submit automatically. ([MAD-1609](https://digirati.atlassian.net/browse/MAD-1609))
+- Added a Clear all filters button to Typesense search. It keeps the search text and scope and resets pagination. ([MAD-1614](https://digirati.atlassian.net/browse/MAD-1614))
 
 ### Fixed
 
+- Report selected manifest and canvas counts separately from whole-project totals in Standard exports.
+- Return a 404 and show a missing-collection message when an admin collection URL points to a manifest or missing collection.
+- Distinguish imported annotation page removal controls by source when pages share a title.
+- Set the HTML document language from the active display language.
+- Prevent narrow-screen overflow in project statistics, project grids and canvas navigation.
+- Show image crops for nested box regions in the inline review panel.
+- Refresh the signed-in view when returning to a tab after signing in or out elsewhere.
+- Reject stale sessions for missing or inactive users on admin pages and allow signing in again.
+- Let editors remove or restore the breadcrumbs and visible title independently on custom pages. ([MAD-1591](https://digirati.atlassian.net/browse/MAD-1591), [MAD-1558](https://digirati.atlassian.net/browse/MAD-1558))
+- Fixed project collection listings showing a single manifest as a collection. Collection administration also rejects manifest IDs. ([MAD-1604](https://digirati.atlassian.net/browse/MAD-1604))
+- Shortened oversized IIIF metadata during import and showed a warning while allowing the import to complete. ([MAD-1583](https://digirati.atlassian.net/browse/MAD-1583))
+- Fixed navigation and reloads on later pages of manifest import history. ([MAD-1601](https://digirati.atlassian.net/browse/MAD-1601))
+- Enforced the project’s review lock on the submitted canvas while keeping other canvases in the manifest available. ([MAD-1605](https://digirati.atlassian.net/browse/MAD-1605))
+- Fixed the Show and Hide manifests labels on the standard and tabular reviewer dashboards. ([MAD-1615](https://digirati.atlassian.net/browse/MAD-1615))
+- Preserved the original author’s byline when another administrator edits a project update. ([MAD-1549](https://digirati.atlassian.net/browse/MAD-1549))
+- Sorted project contributor statistics by completed submissions, highest first, with a stable order for ties. ([MAD-1552](https://digirati.atlassian.net/browse/MAD-1552))
+- [NS-30](https://digirati.atlassian.net/browse/NS-30) Fix saving the default capture field type, including fields registered while the editor is open ([d262a9c0](https://github.com/digirati-co-uk/madoc-platform/commit/d262a9c0)).
+- Fixed the H1 editor’s horizontal alignment label and made background images visible without enabling full width. ([MAD-1600](https://digirati.atlassian.net/browse/MAD-1600))
+- Clarified the registration CAPTCHA prompt in English, Dutch and Welsh. ([MAD-1616](https://digirati.atlassian.net/browse/MAD-1616))
+- Used the configured display language on single-language sites, including the page-block editor default, and hid the language switcher when there is no choice. ([MAD-1611](https://digirati.atlassian.net/browse/MAD-1611))
+- [NS-10](https://digirati.atlassian.net/browse/NS-10) Allow updating transcription instructions and descriptions ([512549af](https://github.com/digirati-co-uk/madoc-platform/commit/512549af)).
+- Kept the progress bar and action button aligned across project grid cards with different description lengths. ([MAD-1603](https://digirati.atlassian.net/browse/MAD-1603))
 - Fixed the capture model editor freezing or crashing when dropdown options contain repeated values, including repeated blank lines.
+- Explained missing required fields or regions, cleared removed nested entries, and restored region previews on compatible IIIF services without tile metadata. ([MAD-1597](https://digirati.atlassian.net/browse/MAD-1597))
 - NS-92: Fixed duplicate capture model field labels and descriptions in the simple review panel for models with nested entities, preserving read-only field region details and crop previews.
+- Fixed the admin Media icon’s contrast on light and dark sidebar accents. ([MAD-1613](https://digirati.atlassian.net/browse/MAD-1613))
+- Wrapped long contributor lists and names inside the project contributors block to prevent horizontal scrolling. ([MAD-1619](https://digirati.atlassian.net/browse/MAD-1619))
+
+### Added
+
+- [NS-30](https://digirati.atlassian.net/browse/NS-30) Add guided capture formats with visible templates, automatic separators, examples and custom patterns ([25ad5527](https://github.com/digirati-co-uk/madoc-platform/commit/25ad5527)).
+- [NS-73](https://digirati.atlassian.net/browse/NS-73) [NS-78](https://digirati.atlassian.net/browse/NS-78) Show CSV export previews as tables with sticky headers and a 100-row preview limit ([dade49bb](https://github.com/digirati-co-uk/madoc-platform/commit/dade49bb)).
+- [NS-30](https://digirati.atlassian.net/browse/NS-30) Add numeric, time and date-time formats to capture text fields ([90623bc2](https://github.com/digirati-co-uk/madoc-platform/commit/90623bc2)).
+- [NS-49](https://digirati.atlassian.net/browse/NS-49) Allow bounded approved-contribution corrections with preserved attribution and search refresh ([56fb805c](https://github.com/digirati-co-uk/madoc-platform/commit/56fb805c)).
+- [NS-53](https://digirati.atlassian.net/browse/NS-53) Add a paginated crowdsourcing overview with status filters, sorting and cached canvas counts ([c3a9bbb0](https://github.com/digirati-co-uk/madoc-platform/commit/c3a9bbb0)).
+- [NS-73](https://digirati.atlassian.net/browse/NS-73) Add contributions CSV per manifest with resilient partial ZIP exports ([3b55501d](https://github.com/digirati-co-uk/madoc-platform/commit/3b55501d)).
+- [NS-78](https://digirati.atlassian.net/browse/NS-78) Add manifest CSV preview and download for a selected project ([3b55501d](https://github.com/digirati-co-uk/madoc-platform/commit/3b55501d)).
+- Added anonymous site analytics (NS-86)
 - Accepted remote annotation pages that omit empty `items` arrays, including Wellcome manifests, and isolated malformed embedded pages so they do not fail the resource import.
 - Preserved local annotation edits and removals during backfill, retained Presentation 2 extension properties and transcription text, and enforced publication restrictions when displaying imported annotations and plaintext.
 - NS-93: fixed CSS and styling issues from continued Tailwind migration

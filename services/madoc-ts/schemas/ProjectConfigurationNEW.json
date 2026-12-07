@@ -401,6 +401,9 @@
         "submissionOptions": {
           "type": "object",
           "properties": {
+            "allowEarlyManifestSubmission": {
+              "type": "boolean"
+            },
             "showSaveForLaterAlongsideSubmit": {
               "type": "boolean"
             },
@@ -462,6 +465,15 @@
         "manuallyAssignedReviewer": {
           "type": "number"
         },
+        "reviewerPool": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "keepManifestReviewsTogether": {
+          "type": "boolean"
+        },
         "revisionApprovalsRequired": {
           "type": "number"
         },
@@ -515,6 +527,12 @@
               "type": "boolean"
             }
           }
+        },
+        "trainingVideoPage": {
+          "type": "string"
+        },
+        "trainingVideoOptions": {
+          "$ref": "#/definitions/TrainingVideoOptions"
         },
         "shadow": {
           "type": "object",
