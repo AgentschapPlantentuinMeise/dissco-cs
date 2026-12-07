@@ -76,12 +76,14 @@ export function FormEditor({ form, editor, forms, institutions, manuals }: {
         <NoFormLayout
           copyOptions={forms.filter(other => other.formName !== form.formName && other.layout !== null)}
           onCreate={() => setDraft(prev => ({ ...prev, layout: [] }))}
-          onCopy={copied => setDraft(prev => ({ ...prev, layout: copied }))}
+          onCopy={copied => setDraft(prev => ({ ...prev, layout: copied.layout, fieldOptions: copied.fieldOptions }))}
         />
       ) : (
         <FormLayoutEditor
           items={layout}
           onChange={items => setDraft(prev => ({ ...prev, layout: items }))}
+          fieldOptions={draft.fieldOptions}
+          onFieldOptionsChange={fieldOptions => setDraft(prev => ({ ...prev, fieldOptions }))}
           selectedLang={editor.selectedLang}
           onSelectLang={editor.setSelectedLang}
           fieldsQuery={fieldsQuery}

@@ -32,7 +32,7 @@ const collisionDetection: CollisionDetection = args => {
 // own), or back to the unplaced fields.
 export function LayoutStructure({ lang, editing }: { lang: SitePageLang; editing: LayoutEditing }) {
   const { t } = useTranslation('dissco-cs');
-  const { items, fields, projectCount, onChange } = editing;
+  const { items, fields, onChange } = editing;
   // A small distance before a drag starts, so a click on a field does not move it.
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }), useSensor(KeyboardSensor));
 
@@ -70,7 +70,7 @@ export function LayoutStructure({ lang, editing }: { lang: SitePageLang; editing
         {unplaced.length === 0 ? (
           <EmptyText compact>{t('sm_form_layouts_all_placed')}</EmptyText>
         ) : (
-          unplaced.map(field => <LayoutFieldChip key={field.term} term={field.term} field={field} projectCount={projectCount} />)
+          unplaced.map(field => <LayoutFieldChip key={field.term} term={field.term} editing={editing} />)
         )}
       </UnplacedFields>
     </DndContext>

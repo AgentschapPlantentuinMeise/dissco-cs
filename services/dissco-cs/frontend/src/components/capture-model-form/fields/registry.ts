@@ -1,5 +1,5 @@
 import { ComponentType } from 'react';
-import { MadocBaseFieldDto } from '@dissco-cs/shared-types';
+import { FormFieldOptions, MadocBaseFieldDto } from '@dissco-cs/shared-types';
 import { DocumentPath } from '../../../utility/annotation-document';
 import { TextField } from './TextField';
 import { HtmlField } from './HtmlField';
@@ -13,6 +13,11 @@ export type FieldProps = {
   field: MadocBaseFieldDto;
   path: DocumentPath;
   onChange: (path: DocumentPath, value: unknown) => void;
+  // The field's settings from the form layout (e.g. a partial date), if any.
+  options?: FormFieldOptions;
+  // An empty spot at the right of the field's label row, where a field may put an action of its
+  // own with createPortal (e.g. the date's "Date incomplete?" link). Null until it is mounted.
+  labelSlot?: HTMLElement | null;
 };
 
 /** Field type -> the component that renders it; this keeps the form generic. A type missing here is shown as "not supported yet". */

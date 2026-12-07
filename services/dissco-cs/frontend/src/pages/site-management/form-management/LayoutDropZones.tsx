@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
-import { FormLayoutFieldDto, FormLayoutItem, FormLayoutRow } from '@dissco-cs/shared-types';
+import { FormFieldOptionsMap, FormLayoutFieldDto, FormLayoutItem, FormLayoutRow } from '@dissco-cs/shared-types';
 import { RowPlace, canJoinRow, dropId } from './form-layout-editor';
 import { LayoutFieldChip } from './LayoutFieldChip';
 
@@ -8,6 +8,8 @@ export interface LayoutEditing {
   fields: FormLayoutFieldDto[];
   projectCount: number;
   onChange: (items: FormLayoutItem[]) => void;
+  fieldOptions: FormFieldOptionsMap;
+  onFieldOptionsChange: (fieldOptions: FormFieldOptionsMap) => void;
 }
 
 // The space before a row: dropping a field here gives it a new row of its own. It only takes room
@@ -41,7 +43,7 @@ export function LayoutRow({ row, place, editing }: { row: FormLayoutRow; place: 
       className={`flex flex-wrap gap-2 p-1 rounded border transition-colors ${isOver && accepts ? 'border-cs-secondary bg-cs-secondary/10' : 'border-transparent'}`}
     >
       {row.terms.map(term => (
-        <LayoutFieldChip key={term} term={term} field={editing.fields.find(field => field.term === term)} projectCount={editing.projectCount} />
+        <LayoutFieldChip key={term} term={term} editing={editing} />
       ))}
     </div>
   );

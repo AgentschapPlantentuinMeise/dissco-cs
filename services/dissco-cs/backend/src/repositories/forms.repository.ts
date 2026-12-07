@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 import { fromBigint } from '../database/bigint.js';
-import { FormDto, FormLayoutDto, FormLayoutItem, FormSave } from '@dissco-cs/shared-types';
+import { FormDto, FormFieldOptionsMap, FormLayoutDto, FormLayoutItem, FormSave } from '@dissco-cs/shared-types';
 
 export type FormRow = {
   site_id: number;
@@ -9,6 +9,7 @@ export type FormRow = {
   institution_id: string | null;
   manual_id: string | null;
   layout_items: FormLayoutItem[] | null;
+  field_options: FormFieldOptionsMap;
   updated_at: Date;
   updated_by: number;
 };
@@ -50,11 +51,11 @@ export class FormsRepository {
 
     await this.pool.query(
       `
-      INSERT INTO ${this.table('forms')} (site_id, form_name, template_project_id, institution_id, manual_id, layout_items, updated_by)
-      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      INSERT INTO ${this.table('forms')} (site_id, form_name, template_project_id, institution_id, manual_id, layout_items, field_options, updated_by)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       ON CONFLICT (site_id, form_name) DO UPDATE
       SET template_project_id = EXCLUDED.template_project_id, institution_id = EXCLUDED.institution_id,
-          manual_id = EXCLUDED.manual_id, layout_items = EXCLUDED.layout_items,
+          manual_id = EXCLUDED.manual_id, layout_items = EXCLUDED.layout_items, field_options = EXCLUDED.field_options,
           updated_at = NOW(), updated_by = EXCLUDED.updated_by
     `,
       [
@@ -64,6 +65,8 @@ export class FormsRepository {
         input.institutionId,
         input.manualId,
         input.layout === null ? null : JSON.stringify(input.layout),
+        // Without a layout the form follows Madoc, so options for its fields mean nothing.
+        JSON.stringify(input.layout === null ? {} : input.fieldOptions),
         userId,
       ]
     );
@@ -80,10 +83,11 @@ export function toStoredFormDto(row: FormRow): Omit<FormDto, 'projects'> {
     institutionId: row.institution_id === null ? null : fromBigint(row.institution_id),
     manualId: row.manual_id === null ? null : fromBigint(row.manual_id),
     layout: row.layout_items,
+    fieldOptions: row.field_options,
   };
 }
 
 // Null when the form has no layout of its own.
 export function toFormLayoutDto(row: FormRow): FormLayoutDto | null {
-  return row.layout_items === null ? null : { formName: row.form_name, items: row.layout_items };
+  return row.layout_items === null ? null : { formName: row.form_name, items: row.layout_items, fieldOptions: row.field_options };
 }

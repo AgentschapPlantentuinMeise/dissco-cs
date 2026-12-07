@@ -52,7 +52,7 @@ describe('groupProjectsByFormName', () => {
     const groups = groupProjectsByFormName(
       [project(1, 'model-a'), project(2, 'model-b'), project(3, 'model-c')],
       models,
-      [{ formName: 'Review project 3', templateProjectId: null, institutionId: 5, manualId: null, layout }]
+      [{ formName: 'Review project 3', templateProjectId: null, institutionId: 5, manualId: null, layout, fieldOptions: {} }]
     );
     expect(groups.map(group => [group.formName, group.institutionId, group.layout, group.projects.map(p => p.id)])).toEqual([
       ['fgdsdfg', null, null, [3]],
@@ -62,7 +62,7 @@ describe('groupProjectsByFormName', () => {
 
   it('lists a stored form whose name no project has any more, without projects', () => {
     const groups = groupProjectsByFormName([project(3, 'model-c')], models, [
-      { formName: 'Renamed away', templateProjectId: null, institutionId: null, manualId: 2, layout },
+      { formName: 'Renamed away', templateProjectId: null, institutionId: null, manualId: 2, layout, fieldOptions: { habitat: { partialDate: true } } },
     ]);
     expect(groups.find(group => group.formName === 'Renamed away')).toEqual({
       formName: 'Renamed away',
@@ -70,21 +70,22 @@ describe('groupProjectsByFormName', () => {
       institutionId: null,
       manualId: 2,
       layout,
+      fieldOptions: { habitat: { partialDate: true } },
       projects: [],
     });
   });
 
   it('leaves out a stored form with nothing set, as if it were not stored', () => {
     const groups = groupProjectsByFormName([project(3, 'model-c')], models, [
-      { formName: 'Emptied', templateProjectId: null, institutionId: null, manualId: null, layout: null },
+      { formName: 'Emptied', templateProjectId: null, institutionId: null, manualId: null, layout: null, fieldOptions: {} },
     ]);
     expect(groups.map(group => group.formName)).toEqual(['fgdsdfg']);
   });
 
   it('keeps a template project that has the form, and drops one that no longer has it', () => {
     const groups = groupProjectsByFormName([project(1, 'model-a'), project(3, 'model-c')], models, [
-      { formName: 'Review project 3', templateProjectId: 1, institutionId: null, manualId: null, layout: null },
-      { formName: 'fgdsdfg', templateProjectId: 1, institutionId: null, manualId: null, layout: null },
+      { formName: 'Review project 3', templateProjectId: 1, institutionId: null, manualId: null, layout: null, fieldOptions: {} },
+      { formName: 'fgdsdfg', templateProjectId: 1, institutionId: null, manualId: null, layout: null, fieldOptions: {} },
     ]);
     expect(groups.map(group => [group.formName, group.templateProjectId])).toEqual([
       ['fgdsdfg', null],

@@ -1,5 +1,5 @@
 import React from 'react';
-import { MadocModelFields, MadocNestedModelFields, MadocAnnotationDocumentDto, isRequired } from '@dissco-cs/shared-types';
+import { FormFieldOptionsMap, MadocModelFields, MadocNestedModelFields, MadocAnnotationDocumentDto, isRequired } from '@dissco-cs/shared-types';
 import { DocumentPath } from '../../utility/annotation-document';
 import { FieldRow, groupRangeFields, isDependentSatisfied, isEntityList } from './capture-model-rules';
 import { Fieldset } from './Fieldset';
@@ -13,6 +13,9 @@ export interface FieldContext {
   selectorControls: SelectorControls;
   // Opens the Uitleg panel at a field's help; a field with a description then gets a question mark.
   onShowHelp?: (helpKey: string) => void;
+  // The layout's settings per field, by term. Only top-level fields have them: the layout editor
+  // places a group of fields (an entity) as one block, so a field inside one cannot be set.
+  fieldOptions?: FormFieldOptionsMap;
 }
 
 // The inputs for a list of model fields, with a From/To pair side by side (see groupRangeFields).
@@ -24,7 +27,7 @@ export function ModelFields({ fields, ...context }: FieldContext & { fields: Mad
 // own fields again with ModelFields, one level deeper in the document path. A row of several fields
 // puts them side by side; on a narrow panel they wrap below each other.
 export function FieldRows({ rows, ...context }: FieldContext & { rows: FieldRow[] }) {
-  const { document, pathPrefix, onChange, selectorControls, onShowHelp } = context;
+  const { document, pathPrefix, onChange, selectorControls, onShowHelp, fieldOptions } = context;
 
   const renderFields = (term: string) => {
     const list = document.properties[term] ?? [];
@@ -39,6 +42,7 @@ export function FieldRows({ rows, ...context }: FieldContext & { rows: FieldRow[
               onChange={onChange}
               selectorControls={selectorControls}
               onShowHelp={onShowHelp}
+              options={pathPrefix.length === 0 ? fieldOptions?.[term] : undefined}
             />,
           ]
         : []

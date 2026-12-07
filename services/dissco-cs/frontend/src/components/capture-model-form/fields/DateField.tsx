@@ -1,12 +1,8 @@
 import { FieldProps } from './registry';
+import { DateInput } from './DateInput';
 
-export function DateField({ field, path, onChange }: FieldProps) {
-  return (
-    <input
-      type="date"
-      className="w-full border border-line-strong rounded px-2 py-1 text-[0.9rem]"
-      value={field.value ?? ''}
-      onChange={e => onChange(path, e.target.value)}
-    />
-  );
+// A date field, stored as ISO 8601; with the layout's partialDate also a date that is not complete.
+export function DateField({ field, path, onChange, options, labelSlot }: FieldProps) {
+  const value = typeof field.value === 'string' ? field.value : '';
+  return <DateInput value={value} onChange={next => onChange(path, next)} partial={!!options?.partialDate} reportKey={path.join('.')} labelSlot={labelSlot} />;
 }

@@ -254,6 +254,8 @@ export function AnnotateScreen() {
               readOnlyBanner={isSubmittedTask ? t('annotate_already_submitted') : undefined}
               onShowHelp={key => forumGuard.guard(() => panel.showHelp(key))}
               layout={formLayoutQuery.data?.items}
+              fieldOptions={formLayoutQuery.data?.fieldOptions}
+              onInvalidChange={autosave.setHasInvalidFields}
             />
           }
           panel={

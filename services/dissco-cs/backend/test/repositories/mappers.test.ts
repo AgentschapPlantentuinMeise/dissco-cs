@@ -35,15 +35,19 @@ describe('DTO mappers', () => {
     const layout_items = [{ kind: 'row' as const, terms: ['habitat'] }];
     const dto = toStoredFormDto({
       site_id: 3, form_name: 'Review project 3', template_project_id: 4, institution_id: '5', manual_id: null, layout_items,
-      updated_at: later, updated_by: 11,
+      field_options: { habitat: { partialDate: true } }, updated_at: later, updated_by: 11,
     });
-    expect(dto).toEqual({ formName: 'Review project 3', templateProjectId: 4, institutionId: 5, manualId: null, layout: layout_items });
+    expect(dto).toEqual({ formName: 'Review project 3', templateProjectId: 4, institutionId: 5, manualId: null, layout: layout_items,
+      fieldOptions: { habitat: { partialDate: true } } });
   });
 
   it('toFormLayoutDto', () => {
     const layout_items = [{ kind: 'row' as const, terms: ['habitat'] }];
-    const row = { site_id: 3, form_name: 'Review project 3', template_project_id: null, institution_id: null, manual_id: null, updated_at: later, updated_by: 11 };
-    expect(toFormLayoutDto({ ...row, layout_items })).toEqual({ formName: 'Review project 3', items: layout_items });
+    const row = { site_id: 3, form_name: 'Review project 3', template_project_id: null, institution_id: null, manual_id: null,
+      field_options: { habitat: { partialDate: true } }, updated_at: later, updated_by: 11 };
+    expect(toFormLayoutDto({ ...row, layout_items })).toEqual({
+      formName: 'Review project 3', items: layout_items, fieldOptions: { habitat: { partialDate: true } },
+    });
     expect(toFormLayoutDto({ ...row, layout_items: null })).toBeNull();
   });
 

@@ -25,3 +25,4 @@ export * from './user-profile.js';
 export * from './site-settings.js';
 export * from './form-layout.js';
 export * from './forms.js';
+export * from './field-value.js';

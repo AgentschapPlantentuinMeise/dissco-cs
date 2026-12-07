@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FormLayoutFieldsDto, FormLayoutItem, SitePageLang } from '@dissco-cs/shared-types';
+import { FormFieldOptionsMap, FormLayoutFieldsDto, FormLayoutItem, SitePageLang } from '@dissco-cs/shared-types';
 import { LanguageTabs } from '../../../components/ui/LanguageTabs';
 import { LoadingText } from '../../../components/layout/LoadingText';
 import { SectionLoadError } from '../../../components/layout/SectionLoadError';
@@ -10,9 +10,11 @@ import { FormLayoutPreview } from './FormLayoutPreview';
 
 // A form's layout: its structure beside a preview of the form, with a tab per site language for the
 // section titles. Whether it may be saved is decided by the form editor around it.
-export function FormLayoutEditor({ items, onChange, selectedLang, onSelectLang, fieldsQuery }: {
+export function FormLayoutEditor({ items, onChange, fieldOptions, onFieldOptionsChange, selectedLang, onSelectLang, fieldsQuery }: {
   items: FormLayoutItem[];
   onChange: (items: FormLayoutItem[]) => void;
+  fieldOptions: FormFieldOptionsMap;
+  onFieldOptionsChange: (fieldOptions: FormFieldOptionsMap) => void;
   selectedLang: SitePageLang;
   onSelectLang: (lang: SitePageLang) => void;
   fieldsQuery: { data: FormLayoutFieldsDto | undefined; errorUpdateCount: number };
@@ -32,11 +34,11 @@ export function FormLayoutEditor({ items, onChange, selectedLang, onSelectLang, 
       <div className="grid gap-6 lg:grid-cols-2 items-start">
         <section className="min-w-0">
           <h3 className="text-sm font-semibold text-strong mt-0 mb-2">{t('sm_form_layouts_structure')}</h3>
-          <LayoutStructure lang={selectedLang} editing={{ items, fields, projectCount, onChange }} />
+          <LayoutStructure lang={selectedLang} editing={{ items, fields, projectCount, onChange, fieldOptions, onFieldOptionsChange }} />
         </section>
         <section className="min-w-0 lg:sticky lg:top-[calc(var(--cs-navbar-height)+1rem)]">
           <h3 className="text-sm font-semibold text-strong mt-0 mb-2">{t('sm_form_layouts_preview')}</h3>
-          <FormLayoutPreview items={items} fields={fields} />
+          <FormLayoutPreview items={items} fields={fields} fieldOptions={fieldOptions} />
         </section>
       </div>
     </>

@@ -101,6 +101,7 @@ export function groupProjectsByFormName(projects: MadocProjectDto[], models: Mod
         institutionId: form?.institutionId ?? null,
         manualId: form?.manualId ?? null,
         layout: form?.layout ?? null,
+        fieldOptions: form?.fieldOptions ?? {},
         projects: formProjects,
       };
     });

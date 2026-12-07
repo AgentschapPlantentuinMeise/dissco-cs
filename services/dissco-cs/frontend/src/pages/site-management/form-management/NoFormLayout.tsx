@@ -1,23 +1,23 @@
 import { useTranslation } from 'react-i18next';
-import { FormDto, FormLayoutItem } from '@dissco-cs/shared-types';
+import { FormDto } from '@dissco-cs/shared-types';
 import { Button } from '../../../components/ui/Button';
 import { Select } from '../../../components/ui/Select';
 import { inputClass } from '../../../components/ui/input-styles';
 import { EmptyText } from '../../../components/layout/EmptyText';
 
 // A form without a layout of its own shows Madoc's field order. A layout starts empty or as a copy
-// of another form's; the copy keeps the terms the other form has, which the editor marks as not in
-// this form.
+// of another form's, with its field settings; the copy keeps the terms the other form has, which
+// the editor marks as not in this form.
 export function NoFormLayout({ copyOptions, onCreate, onCopy }: {
   copyOptions: FormDto[];
   onCreate: () => void;
-  onCopy: (layout: FormLayoutItem[]) => void;
+  onCopy: (form: FormDto) => void;
 }) {
   const { t } = useTranslation('dissco-cs');
 
   const copy = (formName: string) => {
-    const layout = copyOptions.find(form => form.formName === formName)?.layout;
-    if (layout) onCopy(layout);
+    const form = copyOptions.find(candidate => candidate.formName === formName);
+    if (form?.layout) onCopy(form);
   };
 
   return (

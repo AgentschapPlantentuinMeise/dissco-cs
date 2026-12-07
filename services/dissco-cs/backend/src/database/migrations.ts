@@ -292,7 +292,7 @@ export async function runMigrations(pool: Pool, schemaRef: string): Promise<void
     `);
 
     // What every project with this Madoc form name gets: its institution, manual and layout (null:
-    // Madoc's own field order). Deleting the institution or manual only empties its column, so the
+    // Madoc's own field order), with how each field of the layout is shown (FormFieldOptionsMap). Deleting the institution or manual only empties its column, so the
     // rest of the form stays. template_project_id is a Madoc project id (no foreign key: projects
     // live in Madoc's database); the admin list ignores it once that project no longer has the form.
     await client.query(`
@@ -303,6 +303,7 @@ export async function runMigrations(pool: Pool, schemaRef: string): Promise<void
         institution_id BIGINT REFERENCES ${schemaRef}.institutions (id) ON DELETE SET NULL,
         manual_id BIGINT REFERENCES ${schemaRef}.manuals (id) ON DELETE SET NULL,
         layout_items JSONB,
+        field_options JSONB NOT NULL DEFAULT '{}',
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_by INTEGER NOT NULL,
         PRIMARY KEY (site_id, form_name)

@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuArrowLeft, LuCircleHelp } from 'react-icons/lu';
 import { SavedNotice } from '../ui/SavedNotice';
-import { FormLayoutItem, MadocCaptureModelDto, MadocStructureNodeDto, MadocAnnotationDocumentDto } from '@dissco-cs/shared-types';
+import { FormFieldOptionsMap, FormLayoutItem, MadocCaptureModelDto, MadocStructureNodeDto, MadocAnnotationDocumentDto } from '@dissco-cs/shared-types';
 import { DocumentPath } from '../../utility/annotation-document';
 import { applyFormLayout, collectMissingRequiredLabels, hasVisibleRequiredField, resolveSectionModels, resolveSingleChoice } from './capture-model-rules';
 import { Fieldset } from './Fieldset';
 import { FormBlocks } from './FormBlocks';
 import { ModelFields } from './ModelFields';
+import { InvalidFieldsContext } from './invalid-fields';
+import { FieldErrorText } from '../ui/FormField';
 import { SelectorControls } from './SelectorControl';
 import { Button } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
@@ -39,6 +41,10 @@ export interface CaptureModelFormProps {
   onShowHelp?: (helpKey: string) => void;
   /** The project's form layout; it replaces Madoc's own order and sections. Without one the form follows the model. */
   layout?: FormLayoutItem[];
+  /** The layout's settings per field (e.g. a partial date). */
+  fieldOptions?: FormFieldOptionsMap;
+  /** Whether a field holds input that cannot be stored yet (see invalid-fields.ts); the caller skips its autosave meanwhile. */
+  onInvalidChange?: (hasInvalid: boolean) => void;
 }
 
 export function CaptureModelForm({
@@ -58,6 +64,8 @@ export function CaptureModelForm({
   readOnlyBanner,
   onShowHelp,
   layout,
+  fieldOptions,
+  onInvalidChange,
 }: CaptureModelFormProps) {
   const { t } = useTranslation('dissco-cs');
   const selectorControls: SelectorControls = { drawingPath, onRequestDraw, onCancelDraw, onClearSelector };
@@ -71,6 +79,39 @@ export function CaptureModelForm({
 
   const current = stack[stack.length - 1];
   const [missingRequired, setMissingRequired] = useState<string[]>([]);
+  // Fields whose typed value cannot be stored yet (see invalid-fields.ts), by their report key.
+  const [invalidKeys, setInvalidKeys] = useState<ReadonlySet<string>>(new Set());
+  const [showInvalid, setShowInvalid] = useState(false);
+  const reportInvalid = useCallback(
+    (key: string, invalid: boolean) =>
+      setInvalidKeys(prev => {
+        if (prev.has(key) === invalid) return prev;
+        const next = new Set(prev);
+        if (invalid) next.add(key);
+        else next.delete(key);
+        return next;
+      }),
+    []
+  );
+  // Once every field is fixed, the message waits for the next submit again, instead of showing
+  // while the volunteer is still typing another date. Set during render, as React advises for
+  // state that follows other state.
+  if (showInvalid && invalidKeys.size === 0) setShowInvalid(false);
+
+  const invalidFields = useMemo(() => ({ report: reportInvalid, showInvalid }), [reportInvalid, showInvalid]);
+
+  const hasInvalid = invalidKeys.size > 0;
+  useEffect(() => {
+    onInvalidChange?.(hasInvalid);
+  }, [hasInvalid, onInvalidChange]);
+
+  // A draft holds the last valid value of an invalid field, not what the volunteer sees, so it is
+  // refused like a submit.
+  const handleSaveDraft = () => {
+    setShowInvalid(hasInvalid);
+    if (hasInvalid) return;
+    onSaveDraft();
+  };
 
   // Non-null when `current` is a choice opted into 'tabs' — its models are shown together as
   // sections instead of a pick-one-then-navigate screen. See resolveSectionModels above.
@@ -100,7 +141,8 @@ export function CaptureModelForm({
     if (!activeModel) return;
     const missing = collectMissingRequiredLabels(activeModel.fields, document);
     setMissingRequired(missing);
-    if (missing.length > 0) return;
+    setShowInvalid(invalidKeys.size > 0);
+    if (missing.length > 0 || invalidKeys.size > 0) return;
     onSubmit();
   };
 
@@ -136,89 +178,97 @@ export function CaptureModelForm({
   }
 
   return (
-    <div className="flex flex-col h-full">
-      {readOnly && readOnlyBanner && (
-        <div className="px-5 py-3 bg-attention-50 border-b border-attention-200 text-attention-800 text-[0.88rem] font-medium flex-shrink-0">
-          {readOnlyBanner}
-        </div>
-      )}
-      {stack.length > 1 && (
-        <div className="px-5 pt-3">
-          <button className="text-[0.85rem] text-cs-primary inline-flex items-center gap-1" onClick={() => setStack(s => s.slice(0, -1))}>
-            <LuArrowLeft aria-hidden="true" /> {t('annotate_other_choice')}
-          </button>
-        </div>
-      )}
-      <div className={`flex-1 min-h-0 px-5 py-5 pb-2 overflow-y-auto ${readOnly ? 'pointer-events-none opacity-60 select-none' : ''}`}>
-        {activeModel && hasVisibleRequiredField(activeModel.fields, document) && (
-          <p className="text-[0.78rem] text-muted mb-3">
-            <span className="text-danger-700">*</span> {t('annotate_required_legend')}
-          </p>
+    <InvalidFieldsContext.Provider value={invalidFields}>
+      <div className="flex flex-col h-full">
+        {readOnly && readOnlyBanner && (
+          <div className="px-5 py-3 bg-attention-50 border-b border-attention-200 text-attention-800 text-[0.88rem] font-medium flex-shrink-0">
+            {readOnlyBanner}
+          </div>
         )}
-        {layoutBlocks ? (
-          <FormBlocks
-            blocks={layoutBlocks}
-            document={document}
-            pathPrefix={[]}
-            onChange={onChange}
-            selectorControls={selectorControls}
-            onShowHelp={onShowHelp}
-          />
-        ) : sectionModels
-          ? sectionModels.map(sectionModel => (
-              <Fieldset
-                key={sectionModel.id}
-                label={sectionModel.label}
-                required={false}
-                action={
-                  onShowHelp && sectionModels.length > 1 && sectionModel.instructions?.trim() ? (
-                    <IconButton
-                      icon={LuCircleHelp}
-                      label={t('annotate_field_help_label', { label: sectionModel.label })}
-                      onClick={() => onShowHelp(sectionModel.id)}
-                    />
-                  ) : undefined
-                }
-              >
+        {stack.length > 1 && (
+          <div className="px-5 pt-3">
+            <button className="text-[0.85rem] text-cs-primary inline-flex items-center gap-1" onClick={() => setStack(s => s.slice(0, -1))}>
+              <LuArrowLeft aria-hidden="true" /> {t('annotate_other_choice')}
+            </button>
+          </div>
+        )}
+        <div className={`flex-1 min-h-0 px-5 py-5 pb-2 overflow-y-auto ${readOnly ? 'pointer-events-none opacity-60 select-none' : ''}`}>
+          {activeModel && hasVisibleRequiredField(activeModel.fields, document) && (
+            <p className="text-[0.78rem] text-muted mb-3">
+              <span className="text-danger-700">*</span> {t('annotate_required_legend')}
+            </p>
+          )}
+          {layoutBlocks ? (
+            <FormBlocks
+              blocks={layoutBlocks}
+              document={document}
+              pathPrefix={[]}
+              onChange={onChange}
+              selectorControls={selectorControls}
+              onShowHelp={onShowHelp}
+              fieldOptions={fieldOptions}
+            />
+          ) : sectionModels
+            ? sectionModels.map(sectionModel => (
+                <Fieldset
+                  key={sectionModel.id}
+                  label={sectionModel.label}
+                  required={false}
+                  action={
+                    onShowHelp && sectionModels.length > 1 && sectionModel.instructions?.trim() ? (
+                      <IconButton
+                        icon={LuCircleHelp}
+                        label={t('annotate_field_help_label', { label: sectionModel.label })}
+                        onClick={() => onShowHelp(sectionModel.id)}
+                      />
+                    ) : undefined
+                  }
+                >
+                  <ModelFields
+                    fields={sectionModel.fields}
+                    document={document}
+                    pathPrefix={[]}
+                    onChange={onChange}
+                    selectorControls={selectorControls}
+                    onShowHelp={onShowHelp}
+                  />
+                </Fieldset>
+              ))
+            : current.type === 'model' && (
                 <ModelFields
-                  fields={sectionModel.fields}
+                  fields={current.fields}
                   document={document}
                   pathPrefix={[]}
                   onChange={onChange}
                   selectorControls={selectorControls}
                   onShowHelp={onShowHelp}
                 />
-              </Fieldset>
-            ))
-          : current.type === 'model' && (
-              <ModelFields
-                fields={current.fields}
-                document={document}
-                pathPrefix={[]}
-                onChange={onChange}
-                selectorControls={selectorControls}
-                onShowHelp={onShowHelp}
-              />
-            )}
-      </div>
-      {!readOnly && (
-        <div className="px-5 py-3 border-t border-line-strong bg-surface-subtle">
-          {missingRequired.length > 0 && (
-            <p className="text-[0.8rem] text-danger-700 mb-2">
-              {t('annotate_missing_required', { labels: missingRequired.join(', ') })}
-            </p>
-          )}
-          <div className="flex gap-2 items-center flex-wrap">
-            <Button variant="secondary" size="sm" className="flex-shrink-0" onClick={onSaveDraft} disabled={saving}>
-              {t('task_save_draft')}
-            </Button>
-            <Button size="sm" className="flex-shrink-0" onClick={handleSubmit} disabled={saving}>
-              {t('task_submit')}
-            </Button>
-            {confirmation && <SavedNotice>{confirmation}</SavedNotice>}
-          </div>
+              )}
         </div>
-      )}
-    </div>
+        {!readOnly && (
+          <div className="px-5 py-3 border-t border-line-strong bg-surface-subtle">
+            {missingRequired.length > 0 && (
+              <p className="text-[0.8rem] text-danger-700 mb-2">
+                {t('annotate_missing_required', { labels: missingRequired.join(', ') })}
+              </p>
+            )}
+            {showInvalid && invalidKeys.size > 0 && (
+              <div className="mb-2">
+                <FieldErrorText>{t('annotate_invalid_dates')}</FieldErrorText>
+              </div>
+            )}
+            <div className="flex gap-2 items-center flex-wrap">
+              <Button variant="secondary" size="sm" className="flex-shrink-0" onClick={handleSaveDraft} disabled={saving}>
+                {t('task_save_draft')}
+              </Button>
+              <Button size="sm" className="flex-shrink-0" onClick={handleSubmit} disabled={saving}>
+                {t('task_submit')}
+              </Button>
+              {confirmation && <SavedNotice>{confirmation}</SavedNotice>}
+            </div>
+          </div>
+        )}
+      </div>
+    </InvalidFieldsContext.Provider>
   );
 }

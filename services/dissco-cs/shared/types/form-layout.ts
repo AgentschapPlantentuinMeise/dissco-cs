@@ -26,6 +26,29 @@ export const formLayoutItemSchema = z.discriminatedUnion('kind', [formLayoutRowS
 
 export const formLayoutItemsSchema = z.array(formLayoutItemSchema).max(MAX_FORM_LAYOUT_ITEMS);
 
+export const MAX_NOT_STATED_VALUE_LENGTH = 100;
+// The Madoc field types that can get a "Not stated" box (notStatedValue).
+export const NOT_STATED_FIELD_TYPES = ['text-field', 'date-field'];
+const MAX_FIELD_OPTIONS = 500;
+
+// How one field of the layout is shown and stored, by its term. A field without an entry works as
+// Madoc defines it.
+// - partialDate: a date field gets "Date incomplete?", which opens day/month/year boxes for a
+//   date of which only the month or year is known (see field-value.ts).
+// - notStatedValue: a text or date field gets a "Not stated" box that stores this value (e.g.
+//   'unknown', 'S.L.'), so a volunteer does not need to know or type the agreed code.
+export const formFieldOptionsSchema = z.strictObject({
+  partialDate: z.literal(true).optional(),
+  notStatedValue: z.string().trim().min(1).max(MAX_NOT_STATED_VALUE_LENGTH).optional(),
+});
+
+export const formFieldOptionsMapSchema = z
+  .record(z.string().min(1).max(MAX_FORM_LAYOUT_TERM_LENGTH), formFieldOptionsSchema)
+  .refine(options => Object.keys(options).length <= MAX_FIELD_OPTIONS);
+
+export type FormFieldOptions = z.infer<typeof formFieldOptionsSchema>;
+export type FormFieldOptionsMap = Record<string, FormFieldOptions>;
+
 export type FormLayoutRow = z.infer<typeof formLayoutRowSchema>;
 export type FormLayoutSection = { kind: 'section'; title: MultilingualText; rows: FormLayoutRow[] };
 export type FormLayoutItem = FormLayoutRow | FormLayoutSection;
@@ -34,6 +57,7 @@ export type FormLayoutItem = FormLayoutRow | FormLayoutSection;
 export type FormLayoutDto = {
   formName: string;
   items: FormLayoutItem[];
+  fieldOptions: FormFieldOptionsMap;
 };
 
 // A field of the models behind one form name, as the layout editor lists it. A group of fields

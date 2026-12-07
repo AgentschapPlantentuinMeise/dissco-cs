@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { projectKeys } from '../../api/queries/projects';
 import { taskKeys } from '../../api/queries/tasks';
@@ -33,6 +33,13 @@ export function useAnnotationSave({
   const isDirty = useRef(false);
   const [firstSaveDone, setFirstSaveDone] = useState(false);
   const firstSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // While a field holds input that cannot be stored yet, the document still has its last valid
+  // value: an autosave then skips its turn, and the edits stay unsaved for the next one. A ref, so
+  // the timers read the current state instead of the one they were set up with.
+  const hasInvalidFields = useRef(false);
+  const setHasInvalidFields = useCallback((hasInvalid: boolean) => {
+    hasInvalidFields.current = hasInvalid;
+  }, []);
 
   const cancelPendingAutosave = () => {
     if (firstSaveTimerRef.current) {
@@ -89,7 +96,8 @@ export function useAnnotationSave({
     if (firstSaveDone || firstSaveTimerRef.current) return;
     firstSaveTimerRef.current = setTimeout(async () => {
       firstSaveTimerRef.current = null;
-      if (!isDirty.current) return;
+      // Skipped while invalid; the next edit (fixing the field) schedules it again.
+      if (!isDirty.current || hasInvalidFields.current) return;
       try {
         await save('draft');
         setFirstSaveDone(true);
@@ -106,7 +114,7 @@ export function useAnnotationSave({
     if (!enableAutoSave) return;
     if (!firstSaveDone) return;
     const interval = setInterval(() => {
-      if (!isDirty.current) return;
+      if (!isDirty.current || hasInvalidFields.current) return;
       // A failure is already reported and shown by the global MutationCache handler.
       save('draft').catch(() => undefined);
     }, 30000);
@@ -123,5 +131,7 @@ export function useAnnotationSave({
       scheduleFirstAutosave();
     },
     cancelPendingAutosave,
+    // For CaptureModelForm's onInvalidChange.
+    setHasInvalidFields,
   };
 }

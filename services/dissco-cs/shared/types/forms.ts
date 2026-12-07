@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { MadocInternationalString } from './common.js';
 import { MadocProjectStatus } from './madoc-project.js';
-import { FormLayoutItem, formLayoutItemsSchema } from './form-layout.js';
+import { FormFieldOptionsMap, FormLayoutItem, formFieldOptionsMapSchema, formLayoutItemsSchema } from './form-layout.js';
 
 // A form is a Madoc capture model, known by its name: the label of the model's top structure. A
 // project copied from another keeps that name, so everything stored for a form (its layout,
@@ -22,6 +22,8 @@ export const formSaveSchema = z.object({
   institutionId: idOrNull,
   manualId: idOrNull,
   layout: formLayoutItemsSchema.nullable(),
+  // Kept with the layout: without a layout (null) the form follows Madoc and these are dropped.
+  fieldOptions: formFieldOptionsMapSchema.default({}),
 });
 
 export type FormSave = z.infer<typeof formSaveSchema>;
@@ -41,5 +43,6 @@ export type FormDto = {
   institutionId: number | null;
   manualId: number | null;
   layout: FormLayoutItem[] | null;
+  fieldOptions: FormFieldOptionsMap;
   projects: FormProjectDto[];
 };

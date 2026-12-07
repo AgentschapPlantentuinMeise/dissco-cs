@@ -1,8 +1,11 @@
 import {
+  FormFieldOptions,
+  FormFieldOptionsMap,
   FormLayoutFieldDto,
   FormLayoutItem,
   FormLayoutRow,
   MAX_FIELDS_PER_ROW,
+  NOT_STATED_FIELD_TYPES,
   MadocAnnotationDocumentDto,
   MadocModelFields,
   SITE_PAGE_LANGS,
@@ -133,6 +136,27 @@ export function placedTerms(items: FormLayoutItem[]): Set<string> {
 export function missingTitleLangs(items: FormLayoutItem[]): SitePageLang[] {
   const sections = items.filter(item => item.kind === 'section');
   return SITE_PAGE_LANGS.filter(lang => sections.some(section => !(section.title[lang] ?? '').trim()));
+}
+
+// Which settings a field can have, by its Madoc type: a partial date on a date field, a "Not
+// stated" value on the types in NOT_STATED_FIELD_TYPES.
+export function fieldOptionChoices(type: string): { partialDate: boolean; notStatedValue: boolean } {
+  return { partialDate: type === 'date-field', notStatedValue: NOT_STATED_FIELD_TYPES.includes(type) };
+}
+
+/**
+ * Sets the settings of one field. Settings its type cannot have, and an empty "Not stated" value,
+ * are dropped; a field left without any setting leaves the map, so it works as Madoc defines it.
+ */
+export function setFieldOptions(map: FormFieldOptionsMap, term: string, type: string, options: FormFieldOptions): FormFieldOptionsMap {
+  const choices = fieldOptionChoices(type);
+  const kept: FormFieldOptions = {
+    ...(choices.partialDate && options.partialDate ? { partialDate: true as const } : {}),
+    ...(choices.notStatedValue && options.notStatedValue?.trim() ? { notStatedValue: options.notStatedValue } : {}),
+  };
+  const rest = { ...map };
+  delete rest[term];
+  return Object.keys(kept).length > 0 ? { ...rest, [term]: kept } : rest;
 }
 
 // The form the preview shows: the model's fields in their own order, each as an empty field (a

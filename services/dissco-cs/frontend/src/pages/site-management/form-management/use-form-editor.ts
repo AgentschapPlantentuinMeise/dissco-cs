@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FormDto, FormLayoutItem, SitePageLang, formSaveSchema } from '@dissco-cs/shared-types';
+import { FormDto, FormFieldOptionsMap, FormLayoutItem, SitePageLang, formSaveSchema } from '@dissco-cs/shared-types';
 import { formKeys, formQueries } from '../../../api/queries/forms';
 import { projectKeys } from '../../../api/queries/projects';
 import { institutionKeys } from '../../../api/queries/institutions';
@@ -12,21 +12,24 @@ import { useSavedFlash } from '../../../hooks/use-saved-flash';
 import { hasDraftChanged } from '../../../utility/draft-changes';
 import { defaultLang } from '../../../utility/site-lang-text';
 
-// A null layout means the form shows Madoc's own field order.
+// A null layout means the form shows Madoc's own field order; fieldOptions then mean nothing and
+// are not stored.
 export type FormDraft = {
   templateProjectId: number | null;
   institutionId: number | null;
   manualId: number | null;
   layout: FormLayoutItem[] | null;
+  fieldOptions: FormFieldOptionsMap;
 };
 
-const EMPTY_DRAFT: FormDraft = { templateProjectId: null, institutionId: null, manualId: null, layout: null };
+const EMPTY_DRAFT: FormDraft = { templateProjectId: null, institutionId: null, manualId: null, layout: null, fieldOptions: {} };
 
 const toDraft = (form: FormDto): FormDraft => ({
   templateProjectId: form.templateProjectId,
   institutionId: form.institutionId,
   manualId: form.manualId,
   layout: form.layout,
+  fieldOptions: form.fieldOptions,
 });
 
 // The forms, and the one form opened for editing: its template project, institution, manual and layout are edited
