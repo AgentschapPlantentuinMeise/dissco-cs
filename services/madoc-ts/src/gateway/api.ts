@@ -20,7 +20,7 @@ import { plainTextSource } from '../extensions/capture-models/DynamicDataSources
 import { ExtensionManager } from '../extensions/extension-manager';
 import { NotificationExtension } from '../extensions/notifications/extension';
 import { getDefaultPageBlockDefinitions } from '../extensions/page-blocks/default-definitions';
-import { ExportResourceRequest } from '../extensions/project-export/types';
+import type { ProjectExportCreateInput } from '../extensions/project-export/standard-plan';
 import { PageBlockExtension } from '../extensions/page-blocks/extension';
 import { MediaExtension } from '../extensions/media/extension';
 import { ProjectExportExtension } from '../extensions/project-export/extension';
@@ -46,11 +46,14 @@ import {
 import { PublicUserProfile, Site, SiteUser, UserInformationRequest } from '../extensions/site-manager/types';
 import { ProjectManifestTasks } from '../types/manifest-tasks';
 import { NoteListResponse } from '../types/personal-notes';
+import { TrainingVideoWatchedRequest, TrainingVideoWatchedResponse } from '../types/schemas/training-video';
 import { Pm2StatusResponse } from '../types/pm2';
 import type { IIIFBackfillTask } from './tasks/backfill-all-iiif-properties';
 import { CreateProjectUpdate, ProjectFeedback, ProjectMember, ProjectUpdate } from '../types/projects';
 import { BullMqCancelSearchIndexResult, BullMqResumeQueueResult, BullMqSnapshot } from '../types/bullmq-status';
 import { ResourceLinkResponse } from '../types/schemas/linking';
+import { configurationLayers } from '../utility/configuration-layers';
+import type { SettingsConfigurationSnapshot, SettingsConfigurationUpdate } from '../types/settings-configuration';
 import { ProjectConfiguration } from '../types/schemas/project-configuration';
 import { SearchIngestRequest, SearchResponse, SearchQuery } from '../types/search';
 import { SiteTerms } from '../types/site-terms';
@@ -950,18 +953,31 @@ export class ApiClient {
     });
   }
 
-  async createProjectExport(
-    id: string,
-    options: {
-      label: string;
-      summary?: string;
-      request: Omit<ExportResourceRequest, 'subject' | 'context'>;
-    }
-  ) {
+  async createProjectExport(id: string, options: ProjectExportCreateInput) {
     return this.request<{ task: ExportResourceTask }>(`/api/madoc/projects/${id}/export`, {
       method: 'POST',
       body: options,
     });
+  }
+
+  async retryProjectExport(id: string, taskId: string) {
+    return this.request<{ task: ExportResourceTask }>(
+      `/api/madoc/projects/${encodeURIComponent(id)}/export/${encodeURIComponent(taskId)}/retry`,
+      { method: 'POST' }
+    );
+  }
+
+  getProjectExportDownloadUrl(id: string, taskId: string) {
+    return this.projectExportFileUrl(id, taskId, 'download');
+  }
+
+  getProjectExportErrorsUrl(id: string, taskId: string) {
+    return this.projectExportFileUrl(id, taskId, 'errors');
+  }
+
+  private projectExportFileUrl(id: string, taskId: string, file: 'download' | 'errors') {
+    const site = this.getSiteSlug();
+    return `/s/${encodeURIComponent(site || 'default')}/madoc/api/projects/${encodeURIComponent(id)}/export/${encodeURIComponent(taskId)}/${file}`;
   }
 
   async getProjectDeletionSummary(id: number) {
@@ -1134,10 +1150,26 @@ export class ApiClient {
     );
   }
 
+  async submitManifestClaim(projectId: string | number, manifestId: string | number, taskId: string) {
+    return this.request<void>(`/api/madoc/projects/${projectId}/manifests/${manifestId}/claims/${taskId}/submit`, {
+      method: 'POST',
+    });
+  }
+
   async saveResourceClaim(projectId: string | number, taskId: string, body: { status: number; revisionId?: string }) {
     return this.request<{ claim: CrowdsourcingTask }>(`/api/madoc/projects/${projectId}/claim/${taskId}`, {
       method: 'POST',
       body,
+    });
+  }
+
+  async revokeResourceClaimOnCanvas(
+    projectId: string | number,
+    claim: { taskId: string; canvasId: number; manifestId?: number; userId?: number }
+  ) {
+    return this.request<void>(`/api/madoc/projects/${projectId}/revoke-claim`, {
+      method: 'POST',
+      body: claim,
     });
   }
 
@@ -1256,15 +1288,29 @@ export class ApiClient {
     );
   }
 
-  async getProjectConfiguration(projectId: number, siteUrn: string): Promise<Partial<ProjectConfiguration>> {
-    const projectConfig = await this.getConfiguration<ProjectConfiguration>('madoc', [
-      siteUrn,
-      `urn:madoc:project:${projectId}`,
-    ]);
+  async getProjectConfiguration(
+    projectId: number | string,
+    siteUrn: string,
+    defaults: ProjectConfiguration
+  ): Promise<ProjectConfiguration> {
+    const scope = [siteUrn, `urn:madoc:project:${projectId}`];
+    const { effective } = await configurationLayers(
+      keys => this.getConfiguration<Partial<ProjectConfiguration>>('madoc', keys),
+      scope,
+      defaults
+    );
+    return effective;
+  }
 
-    return projectConfig.config && projectConfig.config[0] && projectConfig.config[0].config_object
-      ? projectConfig.config[0].config_object
-      : {};
+  async getSettingsConfiguration(projectId?: string) {
+    return this.request<SettingsConfigurationSnapshot>(`/api/madoc/configuration${projectId ? `?project_id=${encodeURIComponent(projectId)}` : ''}`);
+  }
+
+  async updateSettingsConfiguration(update: SettingsConfigurationUpdate, version: string, projectId?: string) {
+    return this.request<SettingsConfigurationSnapshot>(
+      `/api/madoc/configuration${projectId ? `?project_id=${encodeURIComponent(projectId)}` : ''}`,
+      { method: 'PATCH', headers: { 'If-Match': `"${version}"` }, body: update }
+    );
   }
 
   async getModelConfiguration(query: import('../routes/site/site-model-configuration').SiteModelConfigurationQuery) {
@@ -1405,7 +1451,9 @@ export class ApiClient {
   }
 
   async getAnnotationPages(resourceId: number, summary = false) {
-    return this.request<{ pages: AnnotationPageRecord[] }>(`/api/madoc/iiif/resources/${resourceId}/annotations${summary ? '?summary=true' : ''}`);
+    return this.request<{ pages: AnnotationPageRecord[] }>(
+      `/api/madoc/iiif/resources/${resourceId}/annotations${summary ? '?summary=true' : ''}`
+    );
   }
 
   async addAnnotationPage(resourceId: number, body: AnnotationPageInput) {
@@ -1768,6 +1816,8 @@ export class ApiClient {
     target_type?: string;
     derived_from?: string;
     all_derivatives?: boolean;
+    page?: number;
+    _all?: boolean;
   }) {
     return this.crowdsourcing.getAllCaptureModels(query);
   }
@@ -2881,7 +2931,7 @@ export class ApiClient {
 
   async getProjectFieldsRaw(
     projectId: string | number,
-    query: { entity?: string; status?: 'approved' | 'drafts' | 'all' }
+    query: { entity?: string; status?: 'approved' | 'drafts' | 'all'; manifest_id?: number }
   ) {
     return this.request<
       Array<{
@@ -2893,6 +2943,9 @@ export class ApiClient {
         value: any;
         revision: string;
         revises: string;
+        selector?: import('../frontend/shared/capture-models/types/selector-types').BaseSelector | null;
+        document_selector?: import('../frontend/shared/capture-models/types/selector-types').BaseSelector | null;
+        status?: string | null;
         target: CaptureModel['target'];
       }>
     >(`/api/madoc/projects/${projectId}/raw-model-fields?${stringify(query)}`);
@@ -2904,6 +2957,17 @@ export class ApiClient {
 
   async getSettingsModel() {
     return this.request<{ model: CaptureModel }>(`/api/madoc/me/settings`);
+  }
+
+  async getTrainingVideoWatched() {
+    return this.request<TrainingVideoWatchedResponse>(`/api/madoc/me/training-video`);
+  }
+
+  async markTrainingVideoWatched(projectId: number) {
+    return this.request<TrainingVideoWatchedResponse>(`/api/madoc/me/training-video`, {
+      method: 'POST',
+      body: { projectId } as TrainingVideoWatchedRequest,
+    });
   }
 
   async getSiteTerms(selected?: string) {

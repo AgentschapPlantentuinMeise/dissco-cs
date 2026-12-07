@@ -125,7 +125,7 @@ export class SiteUserRepository extends BaseRepository {
     `,
 
     getSiteUserById: (id: number, siteId: number) => sql<SiteUser>`
-        select id, name, "user".role, sp.role as site_role, "user".terms_accepted
+        select id, name, "user".role, sp.role as site_role, "user".terms_accepted, "user".automated
         from "user"
                  left outer join site_permission sp on "user".id = sp.user_id and sp.site_id = ${siteId}
         where id = ${id}
@@ -285,7 +285,7 @@ export class SiteUserRepository extends BaseRepository {
         from "user" u
           left join site_permission sp
               on u.id = sp.user_id
-        where sp.site_id = ${siteId}
+        where sp.site_id = ${siteId} and u.is_active = true
           ${q ? sql`and (u.email ilike ${query} or u.name ilike ${query})` : SQL_EMPTY}
           ${roles.length ? sql`and sp.role = ANY(${sql.array(roles, 'text')}) and sp.role is not null` : SQL_EMPTY}
         group by u.id, sp.user_id, sp.role limit 50
@@ -630,8 +630,12 @@ export class SiteUserRepository extends BaseRepository {
       update "user" set user_info = ${sql.json(info)} where id = ${userId}
     `,
 
+    // Keep the watched map from the current row when saving profile preferences read earlier.
     setUserPreferences: (userId: number, preferences: any) => sql`
-      update "user" set user_preferences = ${sql.json(preferences)} where id = ${userId}
+      update "user"
+      set user_preferences = coalesce(user_preferences, '{}'::jsonb)
+        || (${sql.json(preferences)}::jsonb - 'trainingVideo')
+      where id = ${userId}
     `,
 
     // ==============================
@@ -1466,6 +1470,26 @@ export class SiteUserRepository extends BaseRepository {
       }
       throw e;
     }
+  }
+
+  /** Merge at the database row so simultaneous watched updates cannot replace each other. */
+  async markTrainingVideoWatched(userId: number, siteId: number, projectId: number): Promise<Record<string, string>> {
+    const siteKey = String(siteId);
+    const { watched } = await this.connection.one(sql<{ watched: Record<string, string> }>`
+      update "user"
+      set user_preferences = jsonb_set(
+        coalesce(user_preferences, '{}'::jsonb),
+        '{trainingVideo}',
+        coalesce(user_preferences->'trainingVideo', '{}'::jsonb) || jsonb_build_object(
+          ${siteKey}::text,
+          coalesce(user_preferences->'trainingVideo'->${siteKey}, '{}'::jsonb)
+            || jsonb_build_object(${String(projectId)}::text, ${new Date().toISOString()}::text)
+        )
+      )
+      where id = ${userId}
+      returning user_preferences->'trainingVideo'->${siteKey} as watched
+    `);
+    return watched;
   }
 
   async updateUserPreferences(userId: number, request: Record<string, any>) {

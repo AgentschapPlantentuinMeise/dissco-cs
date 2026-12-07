@@ -130,6 +130,7 @@ export function createServerRenderer(
       const routeContext: EditorialContext = {};
       const themeOverrides: any = {};
       let projectApplied = false;
+      const documentStatus = { notFound: false };
 
       for (const _match of matches) {
         const isExact = _match.pathnameBase === path || _match.pathname === path;
@@ -192,7 +193,9 @@ export function createServerRenderer(
                 }
                 return data;
               }
-            )
+            ).then(data => {
+              if (route.component.isNotFound?.(data)) documentStatus.notFound = true;
+            })
           );
         }
         const hooks = route.component ? route.component.hooks || [] : [];
@@ -259,7 +262,8 @@ export function createServerRenderer(
 
       const dehydratedState = dehydrate(prefetchCache);
       const mapLocalCodes = (ln: string) => {
-        let label = localeCodes.getByTag(ln).local || localeCodes.getByTag(ln).name;
+        const locale = localeCodes.getByTag(ln);
+        let label = locale?.local || locale?.name || ln;
         if (label === 'Welsh') {
           label = 'Cymraeg';
         }
@@ -347,6 +351,7 @@ export function createServerRenderer(
             user,
             locales: supportedLocales,
             defaultLocale: siteLocales.defaultLanguage || 'en',
+            language: i18next.language,
             navigationOptions: navigationOptions,
             contentLanguages,
             displayLanguages,
@@ -400,6 +405,7 @@ export function createServerRenderer(
 
       return {
         type: 'document',
+        notFound: documentStatus.notFound,
         htmlAttributes: helmet.htmlAttributes.toString(),
         bodyAttributes: helmet.bodyAttributes.toString(),
         head: `
@@ -417,6 +423,7 @@ export function createServerRenderer(
             ${routeData}
             ${devLoadingScript}
           `,
+        language: helmet.htmlAttributes.toComponent().lang ? undefined : i18next.language,
       } as const;
     } finally {
       userApi.dispose();

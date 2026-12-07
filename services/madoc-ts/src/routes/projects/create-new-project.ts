@@ -219,7 +219,11 @@ export const createNewProject: RouteMiddleware<unknown, CreateProject> = async c
     const configurationOptions = chosenTemplate?.configuration;
     if (configurationOptions && configurationOptions.defaults) {
       // Apply default configuration.
-      const siteConfig = await userApi.getProjectConfiguration(project.id, siteUrn);
+      const siteConfig = await userApi.getProjectConfiguration(
+        project.id,
+        siteUrn,
+        context.externalConfig.defaultSiteConfiguration
+      );
       const onCreateConfiguration = setupFunctions?.onCreateConfiguration;
       const tabularZoomTrackingFromSetup =
         isTabularTemplate &&
@@ -235,7 +239,10 @@ export const createNewProject: RouteMiddleware<unknown, CreateProject> = async c
               },
             })
           : configurationOptions.defaults;
-      const mergedConfiguration = deepmerge(siteConfig, defaultsWithSetupOverrides);
+      // Keep early manifest submission inherited unless the project template sets it.
+      const { allowEarlyManifestSubmission: _inheritedEarlySubmission, ...modelPageOptions } =
+        siteConfig.modelPageOptions || {};
+      const mergedConfiguration = deepmerge({ ...siteConfig, modelPageOptions }, defaultsWithSetupOverrides);
       const hookConfiguration = onCreateConfiguration
         ? // @todo add config
           await onCreateConfiguration(mergedConfiguration, { api: userApi, options: template_options })
@@ -246,7 +253,11 @@ export const createNewProject: RouteMiddleware<unknown, CreateProject> = async c
     }
 
     if (duplicateProjectId) {
-      const sourceProjectConfiguration = await userApi.getProjectConfiguration(duplicateProjectId, siteUrn);
+      const sourceProjectConfiguration = await userApi.getProjectConfiguration(
+        duplicateProjectId,
+        siteUrn,
+        context.externalConfig.defaultSiteConfiguration
+      );
       await userApi.saveSiteConfiguration(sourceProjectConfiguration as ProjectConfiguration, {
         project_id: project.id,
       });
