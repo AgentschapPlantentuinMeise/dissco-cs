@@ -8,7 +8,7 @@ import { applyFormLayout, collectMissingRequiredLabels, hasVisibleRequiredField,
 import { Fieldset } from './Fieldset';
 import { FormBlocks } from './FormBlocks';
 import { ModelFields } from './ModelFields';
-import { InvalidFieldsContext } from './invalid-fields';
+import { InvalidFieldsContext, InvalidKind } from './invalid-fields';
 import { FieldErrorText } from '../ui/FormField';
 import { SelectorControls } from './SelectorControl';
 import { Button } from '../ui/Button';
@@ -43,7 +43,7 @@ export interface CaptureModelFormProps {
   layout?: FormLayoutItem[];
   /** The layout's settings per field (e.g. a partial date). */
   fieldOptions?: FormFieldOptionsMap;
-  /** Whether a field holds input that cannot be stored yet (see invalid-fields.ts); the caller skips its autosave meanwhile. */
+  /** Whether a field holds input that cannot be stored yet (a 'date' in invalid-fields.ts); the caller skips its autosave meanwhile. */
   onInvalidChange?: (hasInvalid: boolean) => void;
 }
 
@@ -79,15 +79,15 @@ export function CaptureModelForm({
 
   const current = stack[stack.length - 1];
   const [missingRequired, setMissingRequired] = useState<string[]>([]);
-  // Fields whose typed value cannot be stored yet (see invalid-fields.ts), by their report key.
-  const [invalidKeys, setInvalidKeys] = useState<ReadonlySet<string>>(new Set());
+  // Invalid fields (see invalid-fields.ts): report key -> what is wrong.
+  const [invalidKinds, setInvalidKinds] = useState<ReadonlyMap<string, InvalidKind>>(new Map());
   const [showInvalid, setShowInvalid] = useState(false);
   const reportInvalid = useCallback(
-    (key: string, invalid: boolean) =>
-      setInvalidKeys(prev => {
-        if (prev.has(key) === invalid) return prev;
-        const next = new Set(prev);
-        if (invalid) next.add(key);
+    (key: string, kind: InvalidKind | null) =>
+      setInvalidKinds(prev => {
+        if ((prev.get(key) ?? null) === kind) return prev;
+        const next = new Map(prev);
+        if (kind) next.set(key, kind);
         else next.delete(key);
         return next;
       }),
@@ -96,20 +96,20 @@ export function CaptureModelForm({
   // Once every field is fixed, the message waits for the next submit again, instead of showing
   // while the volunteer is still typing another date. Set during render, as React advises for
   // state that follows other state.
-  if (showInvalid && invalidKeys.size === 0) setShowInvalid(false);
+  if (showInvalid && invalidKinds.size === 0) setShowInvalid(false);
 
   const invalidFields = useMemo(() => ({ report: reportInvalid, showInvalid }), [reportInvalid, showInvalid]);
 
-  const hasInvalid = invalidKeys.size > 0;
+  const kinds = [...invalidKinds.values()];
+  const hasInvalidDate = kinds.includes('date');
+  const hasInvalidFormat = kinds.includes('format');
   useEffect(() => {
-    onInvalidChange?.(hasInvalid);
-  }, [hasInvalid, onInvalidChange]);
+    onInvalidChange?.(hasInvalidDate);
+  }, [hasInvalidDate, onInvalidChange]);
 
-  // A draft holds the last valid value of an invalid field, not what the volunteer sees, so it is
-  // refused like a submit.
   const handleSaveDraft = () => {
-    setShowInvalid(hasInvalid);
-    if (hasInvalid) return;
+    setShowInvalid(hasInvalidDate);
+    if (hasInvalidDate) return;
     onSaveDraft();
   };
 
@@ -141,8 +141,8 @@ export function CaptureModelForm({
     if (!activeModel) return;
     const missing = collectMissingRequiredLabels(activeModel.fields, document);
     setMissingRequired(missing);
-    setShowInvalid(invalidKeys.size > 0);
-    if (missing.length > 0 || invalidKeys.size > 0) return;
+    setShowInvalid(invalidKinds.size > 0);
+    if (missing.length > 0 || invalidKinds.size > 0) return;
     onSubmit();
   };
 
@@ -252,9 +252,10 @@ export function CaptureModelForm({
                 {t('annotate_missing_required', { labels: missingRequired.join(', ') })}
               </p>
             )}
-            {showInvalid && invalidKeys.size > 0 && (
+            {showInvalid && (hasInvalidDate || hasInvalidFormat) && (
               <div className="mb-2">
-                <FieldErrorText>{t('annotate_invalid_dates')}</FieldErrorText>
+                {hasInvalidDate && <FieldErrorText>{t('annotate_invalid_dates')}</FieldErrorText>}
+                {hasInvalidFormat && <FieldErrorText>{t('annotate_invalid_formats')}</FieldErrorText>}
               </div>
             )}
             <div className="flex gap-2 items-center flex-wrap">

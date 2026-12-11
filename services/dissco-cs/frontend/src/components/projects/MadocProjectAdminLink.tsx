@@ -3,7 +3,7 @@ import { LuExternalLink } from 'react-icons/lu';
 import { FormProjectDto } from '@dissco-cs/shared-types';
 import { getSiteSlug } from '../../api/slug';
 import { urlPath } from '../../api/url';
-import { projectLabel } from '../../utility/locale-text';
+import { projectLabel } from '../../utility/localized-text';
 
 // The project's name as a link to its page in Madoc's admin (configuration, tasks, "Duplicate this
 // project"), in a new tab so the admin keeps their place in site management.

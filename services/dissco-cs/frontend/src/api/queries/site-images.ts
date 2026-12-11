@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { SiteImageDto } from '@dissco-cs/shared-types';
 import { siteImagesApi } from '../cs-client/site-images';
-import { readSiteCache, writeSiteCache } from '../../utility/site-cache';
+import { readSiteCache, writeSiteCache } from '../../utility/site-theme';
 import { STATIC } from './freshness';
 
 export const siteImageKeys = {

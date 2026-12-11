@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { SitePageLang } from '@dissco-cs/shared-types';
-import { LANGUAGES } from '../../utility/site-lang-text';
+import { LANGUAGES } from '../../utility/localized-text';
 import { Tabs } from './Tabs';
 
 // The names of site languages in the visitor's language, joined for a message such as "the title

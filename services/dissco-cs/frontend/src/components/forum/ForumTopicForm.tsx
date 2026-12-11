@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Select } from '../ui/Select';
 import { Button } from '../ui/Button';
 import { inputClass } from '../ui/input-styles';
-import { hasDraftChanged } from '../../utility/draft-changes';
+import { hasDraftChanged } from '../../utility/forms';
 import {
   ForumTopicInput,
   forumTopicInputSchema,

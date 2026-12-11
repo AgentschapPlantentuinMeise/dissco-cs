@@ -14,7 +14,7 @@ import { LanguageTabs } from '../../../components/ui/LanguageTabs';
 import { SaveButton } from '../../../components/ui/SaveButton';
 import { SavedNotice } from '../../../components/ui/SavedNotice';
 import { inputClass } from '../../../components/ui/input-styles';
-import { defaultLang } from '../../../utility/site-lang-text';
+import { defaultLang } from '../../../utility/localized-text';
 import { SaveHint } from '../../../components/ui/SaveHint';
 import { useLeftFields } from '../../../hooks/use-left-fields';
 

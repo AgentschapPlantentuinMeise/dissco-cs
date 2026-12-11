@@ -62,7 +62,8 @@ export type FormLayoutDto = {
 
 // A field of the models behind one form name, as the layout editor lists it. A group of fields
 // (an entity) is one field here: it is placed as one block. inProjects counts the projects whose
-// model has the field, so the editor can show that copies of a model differ.
+// model has the field, so the editor can show that copies of a model differ. dependsOn,
+// inputFormat and formatTemplate come from the first model that has the field.
 export type FormLayoutFieldDto = {
   term: string;
   label: string;
@@ -70,6 +71,11 @@ export type FormLayoutFieldDto = {
   required: boolean;
   isEntity: boolean;
   inProjects: number;
+  // The term of the field this one only shows after (see dependsOn in madoc-capture-model).
+  dependsOn?: string;
+  // A text field's input format (see MadocBaseFieldDto.inputFormat).
+  inputFormat?: string;
+  formatTemplate?: string;
 };
 
 export type FormLayoutFieldsDto = {

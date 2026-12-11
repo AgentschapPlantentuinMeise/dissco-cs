@@ -1,20 +1,8 @@
 import { csFetch, csFetchField } from './request';
-import { urlPath, withQuery } from '../url';
-import { MadocCrowdsourcingTaskDto, MadocPagination, MyTaskDto } from '@dissco-cs/shared-types';
+import { urlPath } from '../url';
+import { MadocCrowdsourcingTaskDto, MyTaskDto } from '@dissco-cs/shared-types';
 
 export const tasksApi = {
-  /**
-   * One page of Madoc's task list, asked as the caller: a volunteer only gets their own tasks.
-   * @param page page number, from 1 (default 1)
-   * @param query extra Madoc /api/tasks filters (e.g. type, status, all_tasks), passed on unchecked
-   * Who: logged-in user.
-   * Returns: { tasks, pagination } as Madoc sends it; Madoc's status passed through unchanged.
-   */
-  list: <T = unknown>(page?: number, query: Record<string, unknown> = {}) =>
-    csFetch<{ tasks: T[]; pagination?: MadocPagination }>(
-      withQuery('/tasks', { page: page || 1, ...query })
-    ),
-
   /**
    * All of the caller's own volunteer tasks on this site, in one go, with only the fields the
    * dashboard uses.

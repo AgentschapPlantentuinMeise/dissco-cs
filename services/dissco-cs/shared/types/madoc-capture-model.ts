@@ -24,10 +24,11 @@ export interface MadocBasePropertyDto {
   // The model editor saves a ticked checkbox (required, clearable, ...) as the array ['on'], not
   // as true -- seen in a real model.
   required?: boolean | string[];
-  // The model-editor saves the "depends on" setting under the key "dependent" (American spelling)
-  // on the field itself, even though madoc-ts's own TS types/hooks elsewhere use "dependant" —
-  // an inconsistency in madoc-ts itself. We follow the real wire data, not the TS source.
+  // The term of the sibling field this one depends on: it only shows once that field has a value.
+  // Madoc's model editor saves it under two spellings: "dependent" for field types with their own
+  // editor hook (dropdown, checkbox list), "dependant" for all others. Read it with dependsOn().
   dependent?: string;
+  dependant?: string;
   // Must be set to the submitted revision's id on any field we change — madoc-ts's
   // extract-valid-revision-changes.ts only treats a field as part of a revision (and merges its
   // value into the canonical document) when `field.revision === revision.id`. An untagged change
@@ -45,11 +46,20 @@ export interface MadocBaseFieldDto extends MadocBasePropertyDto {
   // The real shape of the value (text, true/false, a list, { uri, label }, ...) depends on `type`;
   // each field component reads it in its own shape, hence `any`.
   value: any;
+  // On a contribution's own copy of a field: the id of the model's field it replaces. Madoc keeps
+  // the model's field and adds one copy per contribution next to it (see revisionDocument).
+  revises?: string | null;
   // Only set on some field types: the model editor stores them directly on the field.
   dataSource?: string;
   placeholder?: string;
   options?: MadocFieldOptionDto[];
   multiline?: boolean;
+  // A text field's "Input format" in the model editor: a preset id ('number-whole', 'date-dmy', ...),
+  // 'custom' with a pattern in formatTemplate ('MS-####'), an older id ('number', 'time',
+  // 'date-time') or 'text'. allowNegative only applies to the number presets.
+  inputFormat?: string;
+  formatTemplate?: string;
+  allowNegative?: boolean;
 }
 
 // Same entity/properties tree shape as madoc-ts's "Document" type, renamed so it isn't
@@ -65,6 +75,7 @@ export interface MadocAnnotationDocumentDto {
   // the model author — used to decide whether to show a "*" or hide the group conditionally.
   required?: boolean | string[];
   dependent?: string;
+  dependant?: string;
   properties: {
     [term: string]: Array<MadocBaseFieldDto> | Array<MadocAnnotationDocumentDto>;
   };
@@ -80,7 +91,17 @@ export function isRequired(required: boolean | string[] | undefined): boolean {
   return Array.isArray(required) ? required.length > 0 : !!required;
 }
 
-export type MadocNestedModelFields = [string, MadocModelFields];
+/**
+ * The term of the sibling field that a field or group of fields depends on ("Depends on" in Madoc's
+ * model editor), under either spelling Madoc saves it with.
+ * @param entry a field or entity from a capture model document, or undefined when the list is empty
+ * Returns: the sibling's term, or undefined when the entry has no dependency.
+ */
+export function dependsOn(entry: { dependent?: string; dependant?: string } | undefined): string | undefined {
+  return entry?.dependent ?? entry?.dependant;
+}
+
+export type MadocNestedModelFields =[string, MadocModelFields];
 
 export interface MadocModelFields extends Array<string | MadocNestedModelFields> {}
 

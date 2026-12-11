@@ -6,7 +6,7 @@ import { PageSection, PageSectionTone } from '../../components/layout/PageSectio
 import { CardStat } from '../../components/ui/CardStat';
 import { rowHoverClass } from '../../components/ui/list-styles';
 import { Tag } from '../../components/ui/Tag';
-import { formatTimeAgo } from '../../utility/format-date';
+import { formatTimeAgo } from '../../utility/format';
 import { HrefLink } from '../../utility/href-link';
 import { useNavItems } from '../../hooks/use-nav-items';
 

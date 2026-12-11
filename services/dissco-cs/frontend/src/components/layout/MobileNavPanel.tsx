@@ -3,7 +3,7 @@ import { DisclosurePanel } from '@headlessui/react';
 import { useLocation } from 'react-router-dom';
 import { HrefLink } from '../../utility/href-link';
 import { useCurrentUser } from '../../hooks/use-current-user';
-import { LANGUAGES } from '../../utility/site-lang-text';
+import { LANGUAGES } from '../../utility/localized-text';
 import { NavSearch } from './NavSearch';
 import { NavLink, useNavLinks } from './use-nav-links';
 import { BAR_LINK_KEYS, SUPPORT_LINK_KEYS } from './nav-config';

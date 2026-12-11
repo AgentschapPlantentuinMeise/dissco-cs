@@ -6,7 +6,7 @@ import { DeleteIconButton } from '../../components/ui/DeleteIconButton';
 import { Button } from '../../components/ui/Button';
 import { CardStat } from '../../components/ui/CardStat';
 import { Tag } from '../../components/ui/Tag';
-import { formatDate, formatTimeAgo } from '../../utility/format-date';
+import { formatDate, formatTimeAgo } from '../../utility/format';
 import { LuCheck } from 'react-icons/lu';
 
 

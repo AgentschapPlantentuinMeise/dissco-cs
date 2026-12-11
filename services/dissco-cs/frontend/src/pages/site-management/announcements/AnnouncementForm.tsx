@@ -6,7 +6,7 @@ import { ActiveToggleField } from '../../../components/ui/ActiveToggleField';
 import { Select } from '../../../components/ui/Select';
 import { LanguageTabs } from '../../../components/ui/LanguageTabs';
 import { MarkdownToolbar } from '../../../components/ui/MarkdownToolbar';
-import { projectLabel } from '../../../utility/locale-text';
+import { projectLabel } from '../../../utility/localized-text';
 import {
   MAX_ANNOUNCEMENT_DESCRIPTION_LENGTH,
   MAX_ANNOUNCEMENT_TITLE_LENGTH,

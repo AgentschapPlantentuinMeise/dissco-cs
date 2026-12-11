@@ -33,7 +33,9 @@ export const captureModelsApi = {
     }),
 
   /**
-   * One revision with its document -- what a reviewer looks at.
+   * One revision with its document as Madoc filters it for that revision. For submissions saved
+   * before revisionDocument every property comes back empty: show revisionDocument(model.document)
+   * instead, and never send this document back with updateRevision.
    * @param revisionId Madoc's revision id
    * Who: the revision's author, or a reviewer of the project.
    * Returns: MadocCaptureModelRevisionRequestDto; Madoc's status passed through unchanged.
@@ -43,8 +45,9 @@ export const captureModelsApi = {
 
   /**
    * Changes an existing revision (e.g. a reviewer correcting values before accepting).
-   * @param req the full revision request, as returned by getRevision, with the changes;
-   *   passed on to Madoc unchecked
+   * @param req the revision request from getRevision, with `document` replaced by this revision's
+   *   own fields (revisionDocument): Madoc deletes every field tagged with this revision that is
+   *   missing from it. Passed on to Madoc unchecked.
    * @param status optional: overrides req.revision.status
    * Who: the revision's author, or a reviewer of the project.
    * Returns: the updated revision; Madoc's status passed through unchanged.

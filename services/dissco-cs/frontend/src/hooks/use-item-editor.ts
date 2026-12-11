@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SitePageLang } from '@dissco-cs/shared-types';
-import { defaultLang } from '../utility/site-lang-text';
-import { hasDraftChanged } from '../utility/draft-changes';
+import { defaultLang } from '../utility/localized-text';
+import { hasDraftChanged } from '../utility/forms';
 import { useDiscardGuard } from './use-discard-guard';
 
 // Form state for a management page where one item of a list is created or edited at a time in a

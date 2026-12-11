@@ -6,6 +6,7 @@ import {
   canJoinRow,
   dropId,
   dropTerm,
+  isAboveItsSource,
   missingTitleLangs,
   parseDropId,
   moveItem,
@@ -28,6 +29,27 @@ const layout: FormLayoutItem[] = [
   { kind: 'section', title, rows: [{ kind: 'row', terms: ['dateFrom', 'dateTo'] }, { kind: 'row', terms: ['habitat'] }] },
 ];
 const fields = ['scientificName', 'dateFrom', 'dateTo', 'habitat', 'country'].map(term => field(term));
+
+describe('isAboveItsSource', () => {
+  const withDependency = [field('present'), field('count', { dependsOn: 'present' }), field('note'), field('extra', { dependsOn: 'gone' })];
+
+  it('is true only when the dependent field comes in an earlier row', () => {
+    expect(isAboveItsSource([{ kind: 'row', terms: ['count'] }, { kind: 'row', terms: ['present'] }], withDependency, 'count')).toBe(true);
+    expect(isAboveItsSource([{ kind: 'row', terms: ['present'] }, { kind: 'row', terms: ['count'] }], withDependency, 'count')).toBe(false);
+    expect(isAboveItsSource([{ kind: 'row', terms: ['count', 'present'] }], withDependency, 'count')).toBe(false);
+  });
+
+  it('counts rows inside sections, and fields not placed as coming last', () => {
+    const inSection: FormLayoutItem[] = [{ kind: 'section', title, rows: [{ kind: 'row', terms: ['note'] }, { kind: 'row', terms: ['count'] }] }];
+    expect(isAboveItsSource(inSection, withDependency, 'count')).toBe(true);
+    expect(isAboveItsSource([{ kind: 'row', terms: ['present'] }], withDependency, 'count')).toBe(false);
+  });
+
+  it('is false for a field without a dependency, or one whose source is not in the form', () => {
+    expect(isAboveItsSource([], withDependency, 'note')).toBe(false);
+    expect(isAboveItsSource([{ kind: 'row', terms: ['extra'] }], withDependency, 'extra')).toBe(false);
+  });
+});
 
 describe('placeAsNewRow', () => {
   it('adds an unplaced field as a loose row before the given row', () => {

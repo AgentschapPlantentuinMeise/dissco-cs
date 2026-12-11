@@ -1,11 +1,10 @@
-import { FocusEvent, FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { EMPTY_PARTIAL_DATE, PartialDateParts, formatPartialDate, parsePartialDate, partialDateProblem } from '@dissco-cs/shared-types';
 import { Button } from '../../ui/Button';
 import { FieldErrorText } from '../../ui/FormField';
-import { useReportInvalid } from '../invalid-fields';
-import { useLeftFields } from '../../../hooks/use-left-fields';
+import { useShownFieldProblem } from '../use-shown-field-problem';
 
 const boxClass = 'border border-line-strong rounded px-2 py-1 text-[0.9rem]';
 /** A complete ISO date, the only value the browser's date picker shows. */
@@ -48,14 +47,8 @@ export function DateInput({ value, onChange, partial, reportKey, labelSlot }: {
   // only reports an empty value, with validity.badInput set.
   const [pickerInvalid, setPickerInvalid] = useState(false);
   const problem = useBoxes ? partialDateProblem(parts) : pickerInvalid ? 'invalid-date' : null;
-  const formShowsErrors = useReportInvalid(reportKey, problem !== null);
-  // The error shows once the volunteer leaves the whole date (not when moving from day to month), or
-  // when the form refused a save: not while still typing. Switching mode starts over (new scope).
-  const { left, leave } = useLeftFields<'date'>(useBoxes);
-  const shownProblem = problem && (left.date || formShowsErrors) ? problem : null;
-  const onLeave = (e: FocusEvent<HTMLDivElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget)) leave('date')();
-  };
+  // Leaving counts for the whole date, not when moving from day to month. Switching mode starts over.
+  const { shownProblem, onLeave } = useShownFieldProblem(reportKey, 'date', problem, useBoxes);
 
   // Follows a value set from outside (another task loaded, the other end of a period), but not
   // while the boxes hold an invalid date the user is still typing.

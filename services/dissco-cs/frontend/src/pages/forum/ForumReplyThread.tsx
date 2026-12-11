@@ -4,7 +4,7 @@ import { ForumReplyDto, forumReplyInputSchema, MAX_FORUM_BODY_LENGTH } from '@di
 import { FormField } from '../../components/ui/FormField';
 import { useValidatedForm } from '../../hooks/use-validated-form';
 import { DeleteIconButton } from '../../components/ui/DeleteIconButton';
-import { formatDate } from '../../utility/format-date';
+import { formatDate } from '../../utility/format';
 import { inputClass } from '../../components/ui/input-styles';
 import { Button } from '../../components/ui/Button';
 import { QueryState } from '../../components/layout/QueryState';

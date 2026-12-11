@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialIcon } from '../../src/utility/site-icon';
+import { initialIcon } from '../../src/utility/site-theme';
 
 const svgOf = (url: string) => decodeURIComponent(url.replace('data:image/svg+xml,', ''));
 const letterOf = (url: string) => svgOf(url).match(/<text[^>]*>(.*)<\/text>/)?.[1];

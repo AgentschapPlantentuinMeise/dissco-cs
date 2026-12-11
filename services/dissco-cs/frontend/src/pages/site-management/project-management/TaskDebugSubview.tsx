@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { projectQueries } from '../../../api/queries/projects';
 import { Select } from '../../../components/ui/Select';
 import { useAutoSelectFirstSlug } from './use-auto-select-first-slug';
-import { localeText, projectLabel } from '../../../utility/locale-text';
+import { localeText, projectLabel } from '../../../utility/localized-text';
 import { MadocProjectDto } from '@dissco-cs/shared-types';
 import { rowHoverClass } from '../../../components/ui/list-styles';
 import { Table, Td, Th } from '../../../components/ui/Table';
@@ -13,7 +13,7 @@ import { FormField } from '../../../components/ui/FormField';
 import { loadState } from '../../../api/query-state';
 import { LoadingText } from '../../../components/layout/LoadingText';
 import { SectionLoadError } from '../../../components/layout/SectionLoadError';
-import { formatDay } from '../../../utility/format-date';
+import { formatDay } from '../../../utility/format';
 
 function taskDebugStatusLabel(status: number): string {
   switch (status) {

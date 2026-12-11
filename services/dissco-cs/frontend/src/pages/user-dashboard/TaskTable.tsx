@@ -2,16 +2,15 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MyTaskDto } from '@dissco-cs/shared-types';
 import { HrefLink } from '../../utility/href-link';
-import { buildMyTaskLink } from '../../utility/build-task-link';
-import { formatTimeAgo, formatTimeUntil } from '../../utility/format-date';
+import { buildMyTaskLink, msUntilRelease, taskDisplayName } from '../../utility/tasks';
+import { formatTimeAgo, formatTimeUntil } from '../../utility/format';
 import { Button } from '../../components/ui/Button';
 import { IconButton } from '../../components/ui/IconButton';
 import { TaskRevisionView } from './TaskRevisionView';
 import { LuEye } from 'react-icons/lu';
 import { ImagePreviewPopup } from '../../components/iiif/ImagePreviewPopup';
-import { msUntilRelease, TaskSort, TaskTab, taskProjectName, taskStatusBadge } from './dashboard-tasks';
+import { TaskSort, TaskTab, taskProjectName, taskStatusBadge } from './dashboard-tasks';
 import { SortState } from '../../utility/table-sort';
-import { taskDisplayName } from '../../utility/task-display-name';
 import { rowHoverClass, rowNameLinkClass } from '../../components/ui/list-styles';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { SortableTh, Table, Td, Th } from '../../components/ui/Table';
@@ -41,7 +40,7 @@ export function TaskTable({ tasks, userName, variant, onRelease, sort, onSort }:
             <SortableTh column="project" sort={sort} onSort={onSort} label={t('my_tasks_col_project')} className="w-[30%]" />
             <Th width="status">{t('my_tasks_col_status')}</Th>
             <SortableTh column="date" sort={sort} onSort={onSort} label={t('my_tasks_col_modified')} width="date" />
-            <Th width="icon" />
+            <Th width={variant === 'saved' ? 'button' : 'icon'} />
           </>
         }
       >

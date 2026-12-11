@@ -6,8 +6,8 @@ import { projectKeys } from '../../../api/queries/projects';
 import { tasksApi } from '../../../api/cs-client/tasks';
 import { projectsApi } from '../../../api/cs-client/projects';
 import { HrefLink } from '../../../utility/href-link';
-import { buildTaskLink } from '../../../utility/build-task-link';
-import { localeText, projectLabel } from '../../../utility/locale-text';
+import { buildTaskLink } from '../../../utility/tasks';
+import { localeText, projectLabel } from '../../../utility/localized-text';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { Button } from '../../../components/ui/Button';
 import { MadocCrowdsourcingTaskDto } from '@dissco-cs/shared-types';
@@ -18,7 +18,7 @@ import { loadState } from '../../../api/query-state';
 import { LoadingText } from '../../../components/layout/LoadingText';
 import { SectionLoadError } from '../../../components/layout/SectionLoadError';
 import { EmptyText } from '../../../components/layout/EmptyText';
-import { formatDate } from '../../../utility/format-date';
+import { formatDate } from '../../../utility/format';
 
 function statusLabelKey(status: number): string {
   return status === 0 ? 'sm_stuck_tasks_status_not_started' : 'sm_stuck_tasks_status_in_progress';

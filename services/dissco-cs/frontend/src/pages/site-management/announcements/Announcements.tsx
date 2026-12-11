@@ -14,7 +14,7 @@ import { DeleteIconButton } from '../../../components/ui/DeleteIconButton';
 import { IconButton } from '../../../components/ui/IconButton';
 import { ActiveStatusToggle } from '../../../components/ui/ActiveStatusToggle';
 import { LuPencil } from 'react-icons/lu';
-import { siteLangText } from '../../../utility/site-lang-text';
+import { siteLangText } from '../../../utility/localized-text';
 import { useItemEditor } from '../../../hooks/use-item-editor';
 import { announcementsApi } from '../../../api/cs-client/announcements';
 import { AnnouncementForm, toDateInputValue } from './AnnouncementForm';

@@ -110,6 +110,23 @@ describe('collectLayoutFields', () => {
     ]);
   });
 
+  it('passes on what a field depends on, under either spelling, and its input format', () => {
+    const fields = collectLayoutFields([
+      model(['present', 'count', 'code', ['group', ['name']]], {
+        present: [field('Present?', { type: 'checkbox-field' })],
+        count: [field('Count', { dependant: 'present', inputFormat: 'number-whole' })],
+        code: [field('Code', { dependent: 'present', inputFormat: 'custom', formatTemplate: 'MS-####' })],
+        group: [{ id: 'e', type: 'entity', label: 'Group', dependant: 'present', properties: { name: [field('Name')] } }],
+      }),
+    ]);
+    expect(fields.map(f => [f.term, f.dependsOn, f.inputFormat, f.formatTemplate])).toEqual([
+      ['present', undefined, undefined, undefined],
+      ['count', 'present', 'number-whole', undefined],
+      ['code', 'present', 'custom', 'MS-####'],
+      ['group', 'present', undefined, undefined],
+    ]);
+  });
+
   it('merges the models of several projects: counts each field, and required in one means required', () => {
     const fields = collectLayoutFields([
       model(['habitat', 'country'], { habitat: [field('Habitat')], country: [field('Country')] }),

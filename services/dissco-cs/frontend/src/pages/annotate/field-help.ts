@@ -1,4 +1,4 @@
-import { MadocAnnotationDocumentDto, MadocModelFields, MadocNestedModelFields, MadocStructureNodeDto } from '@dissco-cs/shared-types';
+import { MadocAnnotationDocumentDto, MadocModelFields, MadocNestedModelFields, MadocStructureNodeDto, dependsOn } from '@dissco-cs/shared-types';
 import { isDependentSatisfied, isEntityList, resolveSectionModels } from '../../components/capture-model-form/capture-model-rules';
 
 // The help a model author wrote in Madoc's model editor: "Instructions" on a model, "Description"
@@ -70,7 +70,7 @@ function walk(fields: MadocModelFields, document: MadocAnnotationDocumentDto, pa
 
     if (isNested) {
       const entity = isEntityList(list) ? list[0] : undefined;
-      if (!entity || !isDependentSatisfied(entity.dependent, document)) continue;
+      if (!entity || !isDependentSatisfied(dependsOn(entity), document)) continue;
       const nested: FieldHelpGroup = { key, label: entity.label ?? term, intro: text(entity.description), items: [] };
       const nestedGroups: FieldHelpGroup[] = [];
       walk((entry as MadocNestedModelFields)[1], entity, [...path, term], nested, nestedGroups);
@@ -80,7 +80,7 @@ function walk(fields: MadocModelFields, document: MadocAnnotationDocumentDto, pa
 
     const field = !isEntityList(list) ? list[0] : undefined;
     const description = text(field?.description);
-    if (field && description && isDependentSatisfied(field.dependent, document)) {
+    if (field && description && isDependentSatisfied(dependsOn(field), document)) {
       group.items.push({ key, label: field.label, description });
     }
   }

@@ -13,11 +13,10 @@ import { rowHoverClass, rowNameClass, savedRowClass } from '../../../components/
 import { SortableTh, Table, Td, Th } from '../../../components/ui/Table';
 import { useTableRows } from '../../../hooks/use-table-rows';
 import { Pagination } from '../../../components/ui/Pagination';
-import { projectLabel } from '../../../utility/locale-text';
+import { institutionLabel, manualLabel, projectLabel } from '../../../utility/localized-text';
 import { EmptyText } from '../../../components/layout/EmptyText';
 import { LoadingText } from '../../../components/layout/LoadingText';
 import { loadState } from '../../../api/query-state';
-import { institutionLabel, manualLabel } from '../../../utility/site-lang-text';
 import { MadocProjectAdminLink } from '../../../components/projects/MadocProjectAdminLink';
 import { useFormEditor } from './use-form-editor';
 import { FormProjectCounts } from './FormProjectCounts';

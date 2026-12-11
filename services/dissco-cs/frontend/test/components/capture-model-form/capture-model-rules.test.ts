@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MadocAnnotationDocumentDto, MadocBaseFieldDto, MadocStructureNodeDto, isRequired } from '@dissco-cs/shared-types';
+import { MadocAnnotationDocumentDto, MadocBaseFieldDto, MadocStructureNodeDto, dependsOn, isRequired } from '@dissco-cs/shared-types';
 
 import {
   applyFormLayout,
@@ -39,6 +39,15 @@ describe('isFieldEmpty', () => {
   it('counts a checkbox list as filled only when an option is checked', () => {
     expect(isFieldEmpty(field({ value: { a: false, b: false } }))).toBe(true);
     expect(isFieldEmpty(field({ value: { a: false, b: true } }))).toBe(false);
+  });
+});
+
+describe('dependsOn', () => {
+  it("reads both spellings Madoc's model editor saves", () => {
+    expect(dependsOn(field({ dependent: 'kind' }))).toBe('kind');
+    expect(dependsOn(field({ dependant: 'kind' }))).toBe('kind');
+    expect(dependsOn(field({}))).toBeUndefined();
+    expect(dependsOn(undefined)).toBeUndefined();
   });
 });
 

@@ -1,5 +1,5 @@
 import { ReviewTaskDto } from '@dissco-cs/shared-types';
-import { localeText } from '../../utility/locale-text';
+import { localeText } from '../../utility/localized-text';
 
 /**
  * The name of the object a review task is about (a canvas or manifest): its label in the site

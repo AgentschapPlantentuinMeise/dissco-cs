@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import { AnnouncementDto } from '@dissco-cs/shared-types';
-import { siteLangText } from '../../utility/site-lang-text';
+import { siteLangText } from '../../utility/localized-text';
 
 // Compact overrides so the markdown fits the small text of the strip and the megaphone's list, instead
 // of CsMarkdown's full-page heading and paragraph sizes.

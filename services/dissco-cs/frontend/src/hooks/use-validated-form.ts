@@ -2,7 +2,7 @@ import { useForm, get, type DefaultValues, type FieldValues, type Path, type Reg
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
-import { fieldErrorKey, formIssueKey } from '../utility/form-errors';
+import { fieldErrorKey, formIssueKey } from '../utility/forms';
 
 /**
  * A form checked against a zod schema, with our own messages instead of the browser's: a field

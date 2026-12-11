@@ -9,18 +9,17 @@ import { useProjectProgressWithManifests } from '../../hooks/use-project-progres
 import { useCurrentUser } from '../../hooks/use-current-user';
 import { useBackHref } from '../../hooks/use-return-link';
 import { projectsApi } from '../../api/cs-client/projects';
-import { buildTaskLink } from '../../utility/build-task-link';
-import { taskDisplayName } from '../../utility/task-display-name';
+import { buildMyTaskLink, latestTaskPerObject, msUntilRelease, taskDisplayName } from '../../utility/tasks';
 import { HrefLink } from '../../utility/href-link';
 import { LocaleString } from '../../components/ui/LocaleString';
 import { Button } from '../../components/ui/Button';
 import { HeaderImage, PageHeader } from '../../components/layout/PageHeader';
 import { ProjectAboutAside } from './ProjectAboutAside';
-import { PageSection } from '../../components/layout/PageSection';
+import { PageSection, PageSectionTone } from '../../components/layout/PageSection';
 import { PageLoadError } from '../../components/layout/PageLoadError';
 import { SectionLoadError } from '../../components/layout/SectionLoadError';
 import { AboutColumns } from '../../components/layout/AboutColumns';
-import { localeText } from '../../utility/locale-text';
+import { localeText } from '../../utility/localized-text';
 import { projectImageUrl } from '../../utility/project-image-url';
 import { currentLocation, withQuery } from '../../api/url';
 import { ManualModal } from '../../components/manuals/ManualModal';
@@ -32,9 +31,14 @@ import { useNavItems } from '../../hooks/use-nav-items';
 import { Pagination } from '../../components/ui/Pagination';
 import { failedToLoad } from '../../api/query-state';
 import { LoadingText } from '../../components/layout/LoadingText';
+import { formatTimeUntil } from '../../utility/format';
 
 function manualSeenKey(projectSlug: string): string {
   return `project-manual-seen-${projectSlug}`;
+}
+
+function otherTone(tone: PageSectionTone): PageSectionTone {
+  return tone === 'page' ? 'white' : 'page';
 }
 
 export function ProjectDetail() {
@@ -66,10 +70,11 @@ export function ProjectDetail() {
   // The "choose where to start" grid leaves out manifests that are done or have their maximum of
   // volunteers (see projectsApi.getProgress) -- with a maximum of 1 that includes the user's own
   // saved task. This separate query shows those saved tasks instead of letting them disappear.
-  const ownTasksQuery = useQuery({ ...taskQueries.mineSaved(user?.id), enabled: !!project && !!user });
-  const ownTasksData = ownTasksQuery.data;
+  const ownTasksQuery = useQuery({ ...taskQueries.mine(user?.id), enabled: !!project && !!user });
   const ownTasksFailed = failedToLoad(ownTasksQuery);
-  const ownSavedTasks = (ownTasksData?.tasks ?? []).filter(task => task.metadata?.project?.slug === project?.slug);
+  const ownSavedTasks = latestTaskPerObject(ownTasksQuery.data ?? []).filter(
+    task => task.status === 1 && task.project?.slug === project?.slug
+  );
 
   const progressQuery = useProjectProgressWithManifests(project?.id);
   const progress = progressQuery.data;
@@ -130,6 +135,9 @@ export function ProjectDetail() {
   const allTasksTaken = progress?.allTasksTaken ?? false;
   const showManifests = progressError || allTasksTaken || manifests.length > 0;
   const showSavedTasks = ownTasksFailed || ownSavedTasks.length > 0;
+  // The sections alternate page and white, starting below the header; the optional ones shift the rest.
+  const aboutTone: PageSectionTone = showSavedTasks ? 'white' : 'page';
+  const manifestsTone = otherTone(aboutTone);
 
   return (
     <>
@@ -160,7 +168,32 @@ export function ProjectDetail() {
           <div className="h-full bg-white transition-[width] duration-[0.6s] ease-in-out" style={{ width: `${transcribedPercentage}%` }} />
         </div>
       </PageHeader>
-      <PageSection title={t('pdp_about_title')}>
+      {showSavedTasks && (
+        <PageSection title={t('pdp_saved_tasks_title')}>
+          {ownTasksFailed ? (
+            <SectionLoadError />
+          ) : (
+            <div className="border-t border-line-subtle">
+              {ownSavedTasks.map(task => (
+                <HrefLink
+                  key={task.id}
+                  href={buildMyTaskLink(task)}
+                  className={`flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 px-4 py-3 text-[0.9rem] ${rowNameLinkClass} border-b border-line-subtle last:border-b-0 ${rowHoverClass}`}
+                >
+                  {taskDisplayName(task, user!.name)}
+                  {task.modifiedAt && (
+                    <span className="text-[0.78rem] text-muted font-normal">
+                      {t('my_tasks_releases_in', { time: formatTimeUntil(msUntilRelease(task.modifiedAt, new Date()), i18n.language) })}
+                    </span>
+                  )}
+                </HrefLink>
+              ))}
+            </div>
+          )}
+        </PageSection>
+      )}
+
+      <PageSection tone={aboutTone} title={t('pdp_about_title')}>
         <AboutColumns
           text={localeText(project.summary, i18n.language)}
           aside={
@@ -172,7 +205,7 @@ export function ProjectDetail() {
       </PageSection>
 
       {showManifests && (
-        <PageSection tone="white" title={t('pdp_manifests_title')}>
+        <PageSection tone={manifestsTone} title={t('pdp_manifests_title')}>
           {progressError && <SectionLoadError />}
           {allTasksTaken && (
             <p className="m-0 px-5 py-4 bg-attention-50 border border-attention-200 rounded-lg text-attention-800 text-[0.95rem]">
@@ -210,33 +243,10 @@ export function ProjectDetail() {
         </PageSection>
       )}
 
-      {showSavedTasks && (
-        <PageSection title={t('pdp_saved_tasks_title')}>
-          {ownTasksFailed ? (
-            <SectionLoadError />
-          ) : (
-          <div className="border-t border-line-subtle">
-            {ownSavedTasks.map(task => {
-              return (
-                <HrefLink
-                  key={task.id}
-                  href={buildTaskLink(task)}
-                  className={`block px-4 py-3 text-[0.9rem] ${rowNameLinkClass} border-b border-line-subtle last:border-b-0 ${rowHoverClass}`}
-                >
-                  {taskDisplayName(task, user!.name)}
-                </HrefLink>
-              );
-            })}
-          </div>
-          )}
-        </PageSection>
-      )}
-
       {user && (
         <ProjectForumTopics
           projectSlug={project.slug}
-          // The section above it is white only when the saved tasks are missing and the manifests show.
-          tone={!showSavedTasks && showManifests ? 'page' : 'white'}
+          tone={otherTone(showManifests ? manifestsTone : aboutTone)}
         />
       )}
 

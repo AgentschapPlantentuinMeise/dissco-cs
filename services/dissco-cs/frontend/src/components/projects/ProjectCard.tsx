@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useProjectProgress } from '../../hooks/use-project-progress';
 import { useReturnState } from '../../hooks/use-return-link';
 import { projectImageUrl } from '../../utility/project-image-url';
-import { formatNumber } from '../../utility/format-number';
+import { formatNumber } from '../../utility/format';
 import { LocaleString } from '../ui/LocaleString';
 import { CardStat } from '../ui/CardStat';
 import { MadocProjectDto } from '@dissco-cs/shared-types';

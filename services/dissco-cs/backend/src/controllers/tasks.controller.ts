@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 
 import { requestBearerToken, requireSiteAdmin, requireUser } from '../auth/auth.js';
-import { forwardJsonBody, forwardQuery, madocFetch, relayMadocResponse } from '../madoc-client/client.js';
+import { forwardJsonBody, madocFetch, relayMadocResponse } from '../madoc-client/client.js';
 import {
   getMadocUserTasks,
   getStuckMadocTasks,
@@ -55,10 +55,6 @@ export function tasksController(): Hono {
   });
 
   // ---- the user's own tasks ----
-
-  app.get('/', async c => {
-    return relayMadocResponse(await madocFetch(`/api/tasks${forwardQuery(c)}`, requestBearerToken(c)));
-  });
 
   // Registered before /:taskId, which would otherwise take 'mine' for a task id.
   app.get('/mine', async c => {

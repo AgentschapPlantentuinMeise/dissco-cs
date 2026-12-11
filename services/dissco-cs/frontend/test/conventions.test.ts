@@ -213,6 +213,17 @@ const rules: ConventionRule[] = [
     },
   },
   {
+    name: "A block that opens and closes uses our <Disclosure>, not Headless UI's directly",
+    pattern: /import \{[^}]*\bDisclosure(Button|Panel)?\b[^}]*\} from '@headlessui\/react'/,
+    instead: '<Disclosure title> or <Disclosure variant="inline" title> (components/ui/Disclosure.tsx)',
+    allowedIn: {
+      'components/ui/Disclosure.tsx': 'the component itself',
+      'components/layout/AboutColumns.tsx': 'a text cut off under a "read more" button, which must know whether it is open to measure and clip the text',
+      'components/layout/Navbar.tsx': 'the mobile menu: the button sits in the navbar and the panel below it, not one block with a title',
+      'components/layout/MobileNavPanel.tsx': 'the panel of the mobile menu opened from Navbar.tsx',
+    },
+  },
+  {
     name: 'The page title is a PageHeader',
     pattern: /<h1\b/,
     instead: '<PageHeader variant="split-banner" | "compact" | "plain" title ...> (components/layout/PageHeader.tsx)',
@@ -271,10 +282,10 @@ const rules: ConventionRule[] = [
   {
     name: 'One list of site languages',
     pattern: /\bsupportedLanguages\b/,
-    instead: "LANGUAGES from utility/site-lang-text (derived from SITE_PAGE_LANGS in shared)",
+    instead: "LANGUAGES from utility/localized-text (derived from SITE_PAGE_LANGS in shared)",
     allowedIn: {
       'dissco-cs-config.ts': 'defines it from SITE_PAGE_LANGS',
-      'utility/site-lang-text.ts': 'exposes it as LANGUAGES',
+      'utility/localized-text.ts': 'exposes it as LANGUAGES',
       'i18n.ts': 'startup language detection, before React',
     },
   },
@@ -382,13 +393,12 @@ const rules: ConventionRule[] = [
     },
   },
   {
-    name: 'Dates and numbers are formatted in utility/format-date.ts or format-number.ts',
+    name: 'Dates and numbers are formatted in utility/format.ts',
     pattern: /\.(toLocaleString|toLocaleDateString|toLocaleTimeString|toFixed)\(/,
     instead:
       'formatDate, formatDay, formatDayMonth, formatMonth, formatMonthYear, formatTimeAgo or formatNumber (with Intl options for decimals, percent or units)',
     allowedIn: {
-      'utility/format-date.ts': 'the date helpers themselves',
-      'utility/format-number.ts': 'the number helper itself',
+      'utility/format.ts': 'the date and number helpers themselves',
     },
   },
   {
@@ -496,15 +506,15 @@ const rules: ConventionRule[] = [
   {
     name: "Site management shows an institution's name or a manual's title through one helper",
     pattern: /siteLangText\([^)]*`#\$\{/,
-    instead: 'institutionLabel(institution, lang) or manualLabel(manual, lang) (utility/site-lang-text.ts), so a sorted column matches its text',
-    allowedIn: { 'utility/site-lang-text.ts': 'the helpers themselves' },
+    instead: 'institutionLabel(institution, lang) or manualLabel(manual, lang) (utility/localized-text.ts), so a sorted column matches its text',
+    allowedIn: { 'utility/localized-text.ts': 'the helpers themselves' },
   },
   {
     name: "A project's name and a review task's subject go through one helper",
     pattern: /localeText\([\w?.]*\b(project\??|template|subject)\.label/,
-    instead: 'projectLabel(project, lang) (utility/locale-text.ts) or subjectLabel(task, lang) (pages/review/review-task-label.ts), so a sorted or searched column matches its text',
+    instead: 'projectLabel(project, lang) (utility/localized-text.ts) or subjectLabel(task, lang) (pages/review/review-task-label.ts), so a sorted or searched column matches its text',
     allowedIn: {
-      'utility/locale-text.ts': 'projectLabel itself',
+      'utility/localized-text.ts': 'projectLabel itself',
       'pages/review/review-task-label.ts': 'subjectLabel itself',
     },
   },

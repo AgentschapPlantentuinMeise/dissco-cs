@@ -7,6 +7,7 @@ import {
   MadocCaptureModelDto,
   MadocProjectDto,
   MadocStructureNodeDto,
+  dependsOn,
   isRequired,
   madocProjectVisibility,
 } from '@dissco-cs/shared-types';
@@ -136,13 +137,18 @@ export function collectLayoutFields(models: MadocCaptureModelDto[]): FormLayoutF
         known.required ||= required;
         continue;
       }
+      const baseField = isEntity ? undefined : (entry as MadocBaseFieldDto);
       fields.set(term, {
         term,
-        label: (isEntity ? (entry as MadocAnnotationDocumentDto).label : (entry as MadocBaseFieldDto).label) || term,
-        type: isEntity ? 'entity' : (entry as MadocBaseFieldDto).type,
+        label: (isEntity ? (entry as MadocAnnotationDocumentDto).label : baseField?.label) || term,
+        type: baseField ? baseField.type : 'entity',
         required,
         isEntity,
         inProjects: 1,
+        dependsOn: dependsOn(entry),
+        // Madoc keeps the format setting when a field is made multiline, but no longer applies it.
+        inputFormat: baseField?.multiline ? undefined : baseField?.inputFormat,
+        formatTemplate: baseField?.multiline ? undefined : baseField?.formatTemplate,
       });
     }
   }

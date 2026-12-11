@@ -6,7 +6,7 @@ import { SaveButton } from '../../components/ui/SaveButton';
 import { SavedNotice } from '../../components/ui/SavedNotice';
 import { Select } from '../../components/ui/Select';
 import { inputClass } from '../../components/ui/input-styles';
-import { LANGUAGES } from '../../utility/site-lang-text';
+import { LANGUAGES } from '../../utility/localized-text';
 
 export function LanguageForm({ currentLanguage, saving, saved, onSave }: {
   currentLanguage: SitePageLang | null;

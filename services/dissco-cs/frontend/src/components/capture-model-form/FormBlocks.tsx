@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { firstFilledLang } from '@dissco-cs/shared-types';
-import { siteLangText } from '../../utility/site-lang-text';
+import { siteLangText } from '../../utility/localized-text';
 import { FormBlock } from './capture-model-rules';
 import { Fieldset } from './Fieldset';
 import { FieldContext, FieldRows } from './ModelFields';

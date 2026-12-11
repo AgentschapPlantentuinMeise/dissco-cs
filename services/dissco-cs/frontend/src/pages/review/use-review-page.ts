@@ -8,7 +8,8 @@ import { feedbackApi } from '../../api/cs-client/feedback';
 import { ReviewTaskDto, MadocAnnotationDocumentDto } from '@dissco-cs/shared-types';
 import { reportClientError } from '../../api/cs-client/client-errors';
 import { captureModelsApi } from '../../api/cs-client/capture-models';
-import { projectLabel } from '../../utility/locale-text';
+import { revisionDocument } from '../../utility/annotation-document';
+import { projectLabel } from '../../utility/localized-text';
 import { subjectLabel } from './review-task-label';
 import { loadState } from '../../api/query-state';
 import { useTableRows } from '../../hooks/use-table-rows';
@@ -184,18 +185,22 @@ export function useReviewPage() {
 
   const filterBySubmitter = (name: string) => setSearchQuery(name);
 
-  // Accepts one row of a bulk accept: fetches the revision fresh, and replaces its document with
-  // the reviewer's local correction when there is one. structureId and fields come along
-  // unchanged in revisionRequest.revision.
+  // Accepts one row of a bulk accept: sends the reviewer's local correction or else this
+  // submission's own fields (revisionDocument), as shown in the row. Not the revision's document:
+  // Madoc returns that one filtered, so fields can be missing, and Madoc treats a field of this
+  // revision that is missing from the sent document as deleted by the volunteer.
   const acceptOneRow = async (row: ReviewTaskDto, editedDocument: MadocAnnotationDocumentDto | undefined) => {
-    if (!row.revisionId || !row.originalTaskId) {
+    const revisionId = row.revisionId;
+    if (!revisionId || !row.originalTaskId) {
       throw new Error(t('review_bulk_error_no_revision'));
     }
-    const revisionRequest = await captureModelsApi.getRevision(row.revisionId);
+    const revisionRequest = await captureModelsApi.getRevision(revisionId);
+    const document =
+      editedDocument ?? revisionDocument((await captureModelsApi.get(revisionRequest.captureModelId)).document, revisionId);
     await captureModelsApi.updateRevision(
       {
         ...revisionRequest,
-        document: editedDocument ?? revisionRequest.document,
+        document,
         status: 'accepted',
         revision: { ...revisionRequest.revision, accepted: true },
       },

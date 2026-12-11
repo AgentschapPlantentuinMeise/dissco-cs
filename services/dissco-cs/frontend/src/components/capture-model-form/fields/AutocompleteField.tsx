@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FieldProps } from './registry';
 import { reportClientError } from '../../../api/cs-client/client-errors';
+import { CompletionItem, completionText, optionsForLanguage } from './autocomplete-option';
 
-type CompletionItem = { uri: string; label: string; resource_class?: string };
 type AutocompleteValue = { uri: string; label: string; resource_class?: string };
 
 // Mirrors madoc-ts's AutocompleteField: `dataSource` is a URL with a `%` placeholder that gets
@@ -12,6 +13,7 @@ export function AutocompleteField({ field, path, onChange }: FieldProps) {
   const dataSource = field.dataSource;
   const placeholder = field.placeholder;
   const value: AutocompleteValue | undefined = field.value;
+  const { i18n } = useTranslation();
 
   const [query, setQuery] = useState(value?.label ?? '');
   const [options, setOptions] = useState<CompletionItem[]>([]);
@@ -54,11 +56,11 @@ export function AutocompleteField({ field, path, onChange }: FieldProps) {
         const url = dataSource.replace('%', encodeURIComponent(text));
         const res = await fetch(url, { signal: controller.signal });
         const body: { completions: CompletionItem[] } = await res.json();
-        const completions = body.completions ?? [];
+        const completions = optionsForLanguage(body.completions ?? [], i18n.language);
         // Some sources (e.g. Nager.Date's AvailableCountries) ignore the query and always return
         // everything — filter client-side so typing still narrows the list down.
         const filtered = text
-          ? completions.filter(o => o.label.toLowerCase().includes(text.toLowerCase()))
+          ? completions.filter(o => completionText(o, i18n.language).toLowerCase().includes(text.toLowerCase()))
           : completions;
         setOptions(filtered);
       } catch (e) {
@@ -80,7 +82,7 @@ export function AutocompleteField({ field, path, onChange }: FieldProps) {
   };
 
   const selectOption = (option: CompletionItem) => {
-    setQuery(option.label);
+    setQuery(completionText(option, i18n.language));
     setOpen(false);
     onChange(path, { uri: option.uri, label: option.label, resource_class: option.resource_class });
   };
@@ -106,9 +108,12 @@ export function AutocompleteField({ field, path, onChange }: FieldProps) {
                 className="px-2 py-1 text-[0.9rem] cursor-pointer hover:bg-surface-muted"
                 onMouseDown={() => selectOption(option)}
               >
-                {option.label}
+                {completionText(option, i18n.language)}
                 {option.resource_class && (
                   <span className="ml-1 text-[0.78rem] text-muted">({option.resource_class})</span>
+                )}
+                {typeof option.description === 'string' && option.description && (
+                  <div className="text-[0.78rem] text-muted truncate">{option.description}</div>
                 )}
               </li>
             ))}

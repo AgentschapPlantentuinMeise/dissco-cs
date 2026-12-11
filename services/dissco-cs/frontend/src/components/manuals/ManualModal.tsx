@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal } from '../ui/Modal';
 import { projectsApi } from '../../api/cs-client/projects';
 import { useProjectManual } from '../../hooks/use-project-manual';
-import { siteLangText } from '../../utility/site-lang-text';
+import { siteLangText } from '../../utility/localized-text';
 import { ManualContent } from './ManualContent';
 import { attachmentLang } from './manual-sections';
 import { PdfGallery } from './PdfGallery';

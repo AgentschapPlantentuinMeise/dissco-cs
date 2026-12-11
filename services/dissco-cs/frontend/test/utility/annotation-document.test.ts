@@ -3,9 +3,9 @@ import { MadocAnnotationDocumentDto, MadocBaseFieldDto, MadocCaptureModelDto } f
 
 import {
   collectSelectorStates,
-  createBlankDocument,
   getFieldValue,
   pathsEqual,
+  revisionDocument,
   setFieldSelector,
   setFieldValue,
 } from '../../src/utility/annotation-document';
@@ -56,25 +56,64 @@ function fieldAt(document: MadocAnnotationDocumentDto, term: string): MadocBaseF
   return document.properties[term][0] as MadocBaseFieldDto;
 }
 
-describe('createBlankDocument', () => {
-  it('clears values, revision tags and selector state, also in nested entities', () => {
-    const blank = createBlankDocument(makeModel());
+function authorField(document: MadocAnnotationDocumentDto, term: string): MadocBaseFieldDto[] {
+  const author = document.properties.author[0] as MadocAnnotationDocumentDto;
+  return author.properties[term] as MadocBaseFieldDto[];
+}
 
-    const title = fieldAt(blank, 'title');
-    expect(title.value).toBeUndefined();
-    expect(title.revision).toBeUndefined();
-    expect(title.selector).toMatchObject({ state: null, revisionId: null, revises: null });
+describe('revisionDocument', () => {
+  it("forks the model's own field for a new contribution: new id, tag, revises, default value, no region", () => {
+    const [name] = authorField(revisionDocument(makeModel().document, 'r-new'), 'name');
 
-    expect(getFieldValue(blank, ['author', 0, 'name', 0])).toBeUndefined();
+    expect(name.id).not.toBe('f-name');
+    expect(name.revision).toBe('r-new');
+    expect(name.revises).toBe('f-name');
+    expect(name.value).toBe('Jan');
+    expect(name.selector).toMatchObject({ state: null, revisionId: null, revises: null });
+    expect(name.selector?.id).not.toBe('s-name');
   });
 
-  it('keeps the same fields and leaves the model itself untouched', () => {
-    const model = makeModel();
-    const blank = createBlankDocument(model);
+  it("copies an older contribution's field without its value when the model's own field is gone", () => {
+    const title = fieldAt(revisionDocument(makeModel().document, 'r-new'), 'title');
 
-    expect(Object.keys(blank.properties)).toEqual(['title', 'author']);
-    expect(fieldAt(model.document, 'title').value).toBe('previous contribution');
-    expect(fieldAt(model.document, 'title').selector?.state).not.toBeNull();
+    expect(title.id).not.toBe('f-title');
+    expect(title.revision).toBe('r-new');
+    expect(title.value).toBeUndefined();
+  });
+
+  it("finds the contribution's own fields again", () => {
+    const title = fieldAt(revisionDocument(makeModel().document, 'r-old'), 'title');
+
+    expect(title.id).toBe('f-title');
+    expect(title.value).toBe('previous contribution');
+  });
+
+  it("leaves out other contributions' copies", () => {
+    const model = makeModel();
+    const author = model.document.properties.author[0] as MadocAnnotationDocumentDto;
+    (author.properties.note as MadocBaseFieldDto[]).push({ id: 'f-note-2', type: 'text-field', label: 'Note', value: 'other', revision: 'r-2', revises: 'f-note' });
+
+    const note = authorField(revisionDocument(model.document, 'r-new'), 'note');
+
+    expect(note).toHaveLength(1);
+    expect(note[0]).toMatchObject({ revision: 'r-new', revises: 'f-note', value: '' });
+  });
+
+  it('tags every field, keeps entity ids and keeps an empty property empty', () => {
+    const model = makeModel();
+    model.document.properties.empty = [];
+    const document = revisionDocument(model.document, 'r-new');
+
+    expect(document.properties.author[0].id).toBe('e-author');
+    expect(document.properties.empty).toEqual([]);
+    expect([fieldAt(document, 'title'), ...authorField(document, 'name'), ...authorField(document, 'note')].every(f => f.revision === 'r-new')).toBe(true);
+  });
+
+  it('leaves the model itself untouched', () => {
+    const model = makeModel();
+    revisionDocument(model.document, 'r-new');
+
+    expect(model).toEqual(makeModel());
   });
 });
 
@@ -153,7 +192,7 @@ describe('collectSelectorStates', () => {
   });
 
   it('finds nothing in a blank document', () => {
-    expect(collectSelectorStates(createBlankDocument(makeModel()))).toEqual([]);
+    expect(collectSelectorStates(revisionDocument(makeModel().document, 'r-new'))).toEqual([]);
   });
 });
 

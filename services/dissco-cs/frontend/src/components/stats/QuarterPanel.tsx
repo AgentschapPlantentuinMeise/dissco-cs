@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuAward } from 'react-icons/lu';
-import { siteLangText } from '../../utility/site-lang-text';
+import { siteLangText } from '../../utility/localized-text';
 import { HONOUR_BOARD_DEFAULT_THRESHOLD } from '@dissco-cs/shared-types';
 import { useCurrentUser } from '../../hooks/use-current-user';
 import { HonourBoardQuarter } from '../../hooks/use-site-honour-board';
@@ -9,6 +9,7 @@ import { HrefLink } from '../../utility/href-link';
 import { currentLocation, withQuery } from '../../api/url';
 import { YourProgress } from './YourProgress';
 import { QuarterSummary } from './QuarterSummary';
+import { PoolNames } from './PoolNames';
 import { IconCircle } from './IconCircle';
 import { progressToThreshold, quarterLabel } from './honour-board-timeline';
 import { eyebrowClass } from '../ui/text-styles';
@@ -79,6 +80,8 @@ export function QuarterPanel({ quarter }: { quarter: HonourBoardQuarter }) {
       <div className="min-w-0 px-6 py-5">
         <QuarterSummary quarter={quarter} />
       </div>
+      {/* Keyed on the quarter, so the names close again when another quarter is chosen. */}
+      <PoolNames key={quarter.key} quarter={quarter} />
     </div>
   );
 }

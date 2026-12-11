@@ -6,11 +6,10 @@ import './global.css';
 import { App } from './App';
 import { queryClient } from './api/query-client';
 import { listenForUncaughtErrors } from './api/uncaught-errors';
-import { recordVisit } from './utility/record-visit';
-import { reloadAfterRelease } from './utility/reload-after-release';
+import { recordVisit, reloadAfterRelease } from './utility/app-start';
 import { Toast } from './components/layout/Toast';
 import { SiteThemeSync } from './components/layout/SiteThemeSync';
-import { applySiteColors, readCachedSiteColors } from './utility/site-colors';
+import { applySiteColors, readCachedSiteColors } from './utility/site-theme';
 
 listenForUncaughtErrors();
 reloadAfterRelease();

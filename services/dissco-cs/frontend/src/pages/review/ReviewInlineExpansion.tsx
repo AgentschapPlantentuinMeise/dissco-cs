@@ -11,7 +11,7 @@ import { subjectLabel } from './review-task-label';
 import { LuTrash2 } from 'react-icons/lu';
 import { loadState } from '../../api/query-state';
 import { LoadingText } from '../../components/layout/LoadingText';
-import { formatDate } from '../../utility/format-date';
+import { formatDate } from '../../utility/format';
 
 interface ReviewInlineExpansionProps {
   row: ReviewTaskDto;

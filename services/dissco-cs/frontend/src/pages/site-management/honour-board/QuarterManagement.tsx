@@ -12,7 +12,7 @@ import { PrizeForm } from './PrizeForm';
 import { useQuarterManagement } from './use-honour-board-management';
 import { LoadingText } from '../../../components/layout/LoadingText';
 import { EmptyText } from '../../../components/layout/EmptyText';
-import { formatDay } from '../../../utility/format-date';
+import { formatDay } from '../../../utility/format';
 
 // One quarter in management, closed by default: its thank-you (mode 'prize') and its pool, from
 // which the jury chooses the winner once the quarter is over.

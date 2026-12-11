@@ -26,7 +26,7 @@ import { AttachmentFileError, attachmentFileError } from '../../../components/ma
 import { FieldErrorText, FormField } from '../../../components/ui/FormField';
 import { SaveHint } from '../../../components/ui/SaveHint';
 import { useLeftFields } from '../../../hooks/use-left-fields';
-import { formatNumber } from '../../../utility/format-number';
+import { formatNumber } from '../../../utility/format';
 
 export type ManualDraft = {
   title: MultilingualText;

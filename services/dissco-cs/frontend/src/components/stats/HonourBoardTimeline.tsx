@@ -5,7 +5,6 @@ import { SectionLoadError } from '../layout/SectionLoadError';
 import { HonourBoardQuarter } from '../../hooks/use-site-honour-board';
 import { QuarterStrip } from './QuarterStrip';
 import { QuarterPanel } from './QuarterPanel';
-import { PoolNames } from './PoolNames';
 
 /**
  * The honour board band at the bottom of a page: the running quarter and the three before it on one line, with everyone
@@ -40,8 +39,6 @@ export function HonourBoardTimeline({ board }: { board: HonourBoardQuarter[] }) 
     >
       <QuarterStrip board={board} selected={selected} onSelect={setSelected} />
       <QuarterPanel quarter={quarter} />
-      {/* Keyed on the quarter, so the names close again when another quarter is chosen. */}
-      <PoolNames key={quarter.key} quarter={quarter} />
     </PageSection>
   );
 }

@@ -3,7 +3,7 @@ import { LuBookOpen } from 'react-icons/lu';
 import { InstitutionDto } from '@dissco-cs/shared-types';
 import { Button } from '../../components/ui/Button';
 import { HrefLink } from '../../utility/href-link';
-import { siteLangText } from '../../utility/site-lang-text';
+import { siteLangText } from '../../utility/localized-text';
 import { urlPath } from '../../api/url';
 import { institutionsApi } from '../../api/cs-client/institutions';
 import { useNavItems } from '../../hooks/use-nav-items';

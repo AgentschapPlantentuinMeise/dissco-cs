@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { LuAward, LuGift } from 'react-icons/lu';
-import { siteLangText } from '../../utility/site-lang-text';
+import { siteLangText } from '../../utility/localized-text';
 import { HonourBoardQuarter } from '../../hooks/use-site-honour-board';
 import { barHeight, barsInOrder, barTop, progressToThreshold, quarterLabel, showYouLabel } from './honour-board-timeline';
-import { formatDayMonth } from '../../utility/format-date';
+import { formatDayMonth } from '../../utility/format';
 
 // The tallest bar in px; the area above it keeps room for the "you" label.
 const BAR_AREA = 64;

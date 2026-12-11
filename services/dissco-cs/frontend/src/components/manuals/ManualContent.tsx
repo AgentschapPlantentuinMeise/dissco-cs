@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import { ManualDetailDto } from '@dissco-cs/shared-types';
 import { Disclosure } from '../ui/Disclosure';
 import { projectsApi } from '../../api/cs-client/projects';
-import { siteLangText } from '../../utility/site-lang-text';
+import { siteLangText } from '../../utility/localized-text';
 import { ATTACHMENT_MARKER, attachmentLang, splitBodyAroundMarker, splitIntoSections } from './manual-sections';
 import { markdownComponents } from './markdown-components';
 import { PdfGallery } from './PdfGallery';

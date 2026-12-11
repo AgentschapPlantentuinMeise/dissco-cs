@@ -4,7 +4,7 @@ import { InstitutionDto } from '@dissco-cs/shared-types';
 import { PageSection } from '../../components/layout/PageSection';
 import { InstitutionCard } from '../../components/institutions/InstitutionCard';
 import { CardStat } from '../../components/ui/CardStat';
-import { formatNumber } from '../../utility/format-number';
+import { formatNumber } from '../../utility/format';
 import { shareOfTotal } from './dashboard-tasks';
 import { EmptyText } from '../../components/layout/EmptyText';
 

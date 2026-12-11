@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-
-import { formatDate, formatDay, formatDayMonth, formatTimeAgo, formatTimeUntil } from '../../src/utility/format-date';
+import { formatDate, formatDay, formatDayMonth, formatTimeAgo, formatTimeUntil } from '../../src/utility/format';
 
 describe('formatTimeUntil', () => {
   it('counts whole hours, rounded down', () => {

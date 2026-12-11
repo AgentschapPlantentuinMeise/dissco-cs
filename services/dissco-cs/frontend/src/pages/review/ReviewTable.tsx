@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuEye } from 'react-icons/lu';
 import { ReviewTaskDto } from '@dissco-cs/shared-types';
-import { projectLabel } from '../../utility/locale-text';
+import { projectLabel } from '../../utility/localized-text';
 import { subjectLabel } from './review-task-label';
 import { SortKey } from './use-review-page';
 import { SortState } from '../../utility/table-sort';
@@ -11,7 +11,7 @@ import { rowHoverClass } from '../../components/ui/list-styles';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { SortableTh, Table, Td, Th } from '../../components/ui/Table';
 import { IconButton } from '../../components/ui/IconButton';
-import { formatDate } from '../../utility/format-date';
+import { formatDate } from '../../utility/format';
 
 interface ReviewTableProps {
   visibleRows: ReviewTaskDto[];

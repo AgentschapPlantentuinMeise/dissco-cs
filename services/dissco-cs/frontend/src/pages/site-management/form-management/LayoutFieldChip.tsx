@@ -7,13 +7,15 @@ import { IconButton } from '../../../components/ui/IconButton';
 import { Tag } from '../../../components/ui/Tag';
 import { FormField } from '../../../components/ui/FormField';
 import { inputClass } from '../../../components/ui/input-styles';
-import { fieldOptionChoices, setFieldOptions } from './form-layout-editor';
+import { resolveTextFormat, textFormatLabel } from '../../../components/capture-model-form/text-format';
+import { fieldOptionChoices, isAboveItsSource, setFieldOptions } from './form-layout-editor';
 import type { LayoutEditing } from './LayoutDropZones';
 
 // A field of the layout editor that can be dragged, with mouse or keyboard (space to pick up,
 // arrows to move, space to drop). It says when the field is not in every project of the form, or
 // not in the form at all (the layout may be a copy made for another form). A field with settings
-// (partial date, "Not stated" value) gets a button that opens them below the field.
+// (partial date, "Not stated" value) gets a button that opens them below the field. Tags name the
+// field it depends on (orange when it sits above that field on the form) and its input format.
 export function LayoutFieldChip({ term, editing }: { term: string; editing: LayoutEditing }) {
   const { t } = useTranslation('dissco-cs');
   const [open, setOpen] = useState(false);
@@ -24,6 +26,12 @@ export function LayoutFieldChip({ term, editing }: { term: string; editing: Layo
   const options = fieldOptions[term] ?? {};
   const choices = field ? fieldOptionChoices(field.type) : null;
   const hasChoices = !!choices && (choices.partialDate || choices.notStatedValue);
+  const showOptionTags = hasChoices && !open && !!(options.partialDate || options.notStatedValue);
+  const source = field?.dependsOn;
+  // A source field that is not in the form (another copy of the model) is shown by its term.
+  const sourceLabel = source && (editing.fields.find(candidate => candidate.term === source)?.label ?? source);
+  const aboveSource = isAboveItsSource(editing.items, editing.fields, term);
+  const format = field && resolveTextFormat(field);
   const onOptionsChange = (next: FormFieldOptions) => field && onFieldOptionsChange(setFieldOptions(fieldOptions, term, field.type, next));
 
   return (
@@ -58,10 +66,16 @@ export function LayoutFieldChip({ term, editing }: { term: string; editing: Layo
         )}
       </div>
 
-      {hasChoices && !open && (options.partialDate || options.notStatedValue) && (
+      {(showOptionTags || sourceLabel || format) && (
         <span className="flex flex-wrap gap-1 mt-1 pl-6">
-          {options.partialDate && <Tag>{t('sm_form_layouts_option_partial_date')}</Tag>}
-          {options.notStatedValue && <Tag>{t('sm_form_layouts_option_not_stated_tag', { value: options.notStatedValue })}</Tag>}
+          {sourceLabel && (
+            <Tag tone={aboveSource ? 'attention' : undefined}>
+              {t(aboveSource ? 'sm_form_layouts_above_source' : 'sm_form_layouts_depends_on', { label: sourceLabel })}
+            </Tag>
+          )}
+          {format && <Tag>{t('sm_form_layouts_field_format', { format: textFormatLabel(format, key => t(key)) })}</Tag>}
+          {showOptionTags && options.partialDate && <Tag>{t('sm_form_layouts_option_partial_date')}</Tag>}
+          {showOptionTags && options.notStatedValue && <Tag>{t('sm_form_layouts_option_not_stated_tag', { value: options.notStatedValue })}</Tag>}
         </span>
       )}
 

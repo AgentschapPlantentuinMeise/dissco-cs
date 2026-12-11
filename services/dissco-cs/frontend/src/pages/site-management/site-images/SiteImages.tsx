@@ -20,7 +20,7 @@ import { rowHoverClass } from '../../../components/ui/list-styles';
 import { inputClass } from '../../../components/ui/input-styles';
 import { FieldErrorText } from '../../../components/ui/FormField';
 import { useSiteName } from '../../../hooks/use-site-name';
-import { currentInitialIcon } from '../../../utility/site-icon';
+import { currentInitialIcon } from '../../../utility/site-theme';
 
 const LABEL_KEY: Record<SiteImageKey, string> = {
   logo: 'sm_site_images_logo',

@@ -8,7 +8,7 @@ import { forumApi } from '../../api/cs-client/forum';
 import { reportClientError } from '../../api/cs-client/client-errors';
 import { useCurrentUser } from '../../hooks/use-current-user';
 import { useDiscardGuard } from '../../hooks/use-discard-guard';
-import { localeText } from '../../utility/locale-text';
+import { localeText } from '../../utility/localized-text';
 import { pageCount, pageOfItem, pageSlice } from '../../utility/paging';
 import { MadocProjectDto, ForumTopicDto, ForumReplyDto, ForumTopicInput } from '@dissco-cs/shared-types';
 import { FORUM_FILTERS, ForumFilter, countByFilter, filterTopics, sortByLastActivity, withReplyAdded, withReplyRemoved } from '../../components/forum/forum-topics';

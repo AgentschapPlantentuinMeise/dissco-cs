@@ -9,8 +9,8 @@ import { manualKeys } from '../../../api/queries/manuals';
 import { formsApi } from '../../../api/cs-client/forms';
 import { useDiscardGuard } from '../../../hooks/use-discard-guard';
 import { useSavedFlash } from '../../../hooks/use-saved-flash';
-import { hasDraftChanged } from '../../../utility/draft-changes';
-import { defaultLang } from '../../../utility/site-lang-text';
+import { hasDraftChanged } from '../../../utility/forms';
+import { defaultLang } from '../../../utility/localized-text';
 
 // A null layout means the form shows Madoc's own field order; fieldOptions then mean nothing and
 // are not stored.

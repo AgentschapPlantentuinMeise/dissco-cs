@@ -13,7 +13,7 @@ import { LuPencil } from 'react-icons/lu';
 import { CancelButton } from '../../../components/ui/CancelButton';
 import { DiscardDialog } from '../../../components/ui/DiscardDialog';
 import { useDiscardGuard } from '../../../hooks/use-discard-guard';
-import { hasDraftChanged } from '../../../utility/draft-changes';
+import { hasDraftChanged } from '../../../utility/forms';
 import { ListWithPanel } from '../../../components/layout/ListWithPanel';
 import { useSavedFlash } from '../../../hooks/use-saved-flash';
 import { IconButton } from '../../../components/ui/IconButton';
@@ -28,7 +28,7 @@ import {
   NavItemKey,
   SitePageLang,
 } from '@dissco-cs/shared-types';
-import { LANGUAGES, defaultLang } from '../../../utility/site-lang-text';
+import { LANGUAGES, defaultLang } from '../../../utility/localized-text';
 import { LanguageTabs } from '../../../components/ui/LanguageTabs';
 import { useNavItems } from '../../../hooks/use-nav-items';
 import { MarkdownToolbar } from '../../../components/ui/MarkdownToolbar';

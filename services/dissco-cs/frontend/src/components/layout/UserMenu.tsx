@@ -8,7 +8,7 @@ import { HrefLink } from '../../utility/href-link';
 import { getSiteSlug } from '../../api/slug';
 import { withQuery } from '../../api/url';
 import { getCurrentUser } from '../../api/jwt';
-import { LANGUAGES } from '../../utility/site-lang-text';
+import { LANGUAGES } from '../../utility/localized-text';
 import { changeLanguage } from '../../utility/change-language';
 import { SUPPORT_LINK_KEYS } from './nav-config';
 import { useNavLinks } from './use-nav-links';

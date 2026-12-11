@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { cloneModelDocument, createBlankDocument, setFieldValue, setFieldSelector, collectSelectorStates, pathsEqual, DocumentPath } from '../../utility/annotation-document';
+import { revisionDocument, setFieldValue, setFieldSelector, collectSelectorStates, pathsEqual, DocumentPath } from '../../utility/annotation-document';
 import { MadocAnnotationDocumentDto, MadocBoxSelectorState, MadocCaptureModelDto, MadocPrepareClaimDto, MadocStructureNodeDto } from '@dissco-cs/shared-types';
 
 // The document the volunteer fills in: field values and regions drawn on the image. Every change
@@ -34,15 +34,14 @@ export function useAnnotationDocument({
     setDrawingPath(null);
   }, [projectId, manifestId, prepared]);
 
+  // The model's document is shared per manifest and holds every contribution; this task works on
+  // its own (see revisionDocument): a resumed claim finds its saved copies, a new claim gets fresh
+  // ones. Relies on the claim effect in use-task-claim, which runs before this one, having already
+  // set the revision id for this `prepared`.
   useEffect(() => {
     if (!model || !prepared) return;
-    // Resuming your own active claim (status >= 1): keep the current document as-is. A genuinely
-    // new claim starts blank instead — the model's own `document` is shared per manifest and may
-    // still carry values from a previous, possibly abandoned, contribution by anyone.
-    const existingStatus = prepared.claim?.status as number | undefined;
-    const isResuming = existingStatus !== undefined && existingStatus >= 1;
-    setAnnotationDocument(isResuming ? cloneModelDocument(model) : createBlankDocument(model));
-  }, [model, prepared]);
+    setAnnotationDocument(revisionDocument(model.document, revisionId()));
+  }, [model, prepared]); // eslint-disable-line react-hooks/exhaustive-deps -- revisionId reads a ref, set together with `prepared`
 
   const setValue = (path: DocumentPath, value: unknown) => {
     setAnnotationDocument(doc => (doc ? setFieldValue(doc, path, value, revisionId()) : doc));

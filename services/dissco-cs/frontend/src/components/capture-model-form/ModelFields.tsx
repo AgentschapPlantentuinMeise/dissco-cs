@@ -1,5 +1,5 @@
 import React from 'react';
-import { FormFieldOptionsMap, MadocModelFields, MadocNestedModelFields, MadocAnnotationDocumentDto, isRequired } from '@dissco-cs/shared-types';
+import { FormFieldOptionsMap, MadocModelFields, MadocNestedModelFields, MadocAnnotationDocumentDto, dependsOn, isRequired } from '@dissco-cs/shared-types';
 import { DocumentPath } from '../../utility/annotation-document';
 import { FieldRow, groupRangeFields, isDependentSatisfied, isEntityList } from './capture-model-rules';
 import { Fieldset } from './Fieldset';
@@ -33,7 +33,7 @@ export function FieldRows({ rows, ...context }: FieldContext & { rows: FieldRow[
     const list = document.properties[term] ?? [];
     const fieldList = !isEntityList(list) ? list : [];
     return fieldList.flatMap((field, idx) =>
-      isDependentSatisfied(field.dependent, document)
+      isDependentSatisfied(dependsOn(field), document)
         ? [
             <FieldInput
               key={field.id ?? `${term}-${idx}`}
@@ -52,7 +52,7 @@ export function FieldRows({ rows, ...context }: FieldContext & { rows: FieldRow[
   const renderEntity = ([term, nestedFields]: MadocNestedModelFields) => {
     const list = document.properties[term] ?? [];
     const entities = isEntityList(list) ? list : [];
-    if (!isDependentSatisfied(entities[0]?.dependent, document)) return null;
+    if (!isDependentSatisfied(dependsOn(entities[0]), document)) return null;
     return (
       <Fieldset key={term} label={entities[0]?.label ?? term} required={isRequired(entities[0]?.required)} collapsible={false}>
         {entities.map((entity, idx) => (

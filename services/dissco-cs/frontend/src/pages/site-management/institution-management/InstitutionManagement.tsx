@@ -16,7 +16,7 @@ import { ActiveStatusToggle } from '../../../components/ui/ActiveStatusToggle';
 import { LuPencil } from 'react-icons/lu';
 import { institutionsApi } from '../../../api/cs-client/institutions';
 import { InstitutionDto, InstitutionInput, SitePageLang, SITE_PAGE_LANGS } from '@dissco-cs/shared-types';
-import { siteLangText } from '../../../utility/site-lang-text';
+import { siteLangText } from '../../../utility/localized-text';
 import { useItemEditor } from '../../../hooks/use-item-editor';
 import { InstitutionDraft, InstitutionForm } from './InstitutionForm';
 import { rowHoverClass, savedRowClass } from '../../../components/ui/list-styles';

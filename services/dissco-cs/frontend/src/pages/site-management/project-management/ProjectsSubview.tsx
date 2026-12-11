@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Select } from '../../../components/ui/Select';
-import { projectLabel } from '../../../utility/locale-text';
-import { institutionLabel, manualLabel } from '../../../utility/site-lang-text';
+import { institutionLabel, manualLabel, projectLabel } from '../../../utility/localized-text';
 import { useTableRows } from '../../../hooks/use-table-rows';
 import { Pagination } from '../../../components/ui/Pagination';
 import { FormDto, MadocProjectDto, InstitutionDto, ManualSummaryDto } from '@dissco-cs/shared-types';

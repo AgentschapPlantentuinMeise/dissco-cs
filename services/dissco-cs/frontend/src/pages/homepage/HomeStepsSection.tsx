@@ -4,7 +4,7 @@ import { homeStepQueries } from '../../api/queries/home-steps';
 import { PageSection } from '../../components/layout/PageSection';
 import { SectionLoadError } from '../../components/layout/SectionLoadError';
 import { NumberedSteps } from '../../components/ui/NumberedSteps';
-import { siteLangText } from '../../utility/site-lang-text';
+import { siteLangText } from '../../utility/localized-text';
 import { failedToLoad } from '../../api/query-state';
 
 // "How it works" on Home, with the steps set in page management. Left out when there are none.

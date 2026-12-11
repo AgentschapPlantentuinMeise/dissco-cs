@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { taskQueries } from '../../api/queries/tasks';
 import { captureModelQueries } from '../../api/queries/capture-models';
-import { cloneModelDocument } from '../../utility/annotation-document';
+import { revisionDocument } from '../../utility/annotation-document';
 import { SubmissionFieldsForm } from '../../components/capture-models/SubmissionFieldsForm';
 import { SectionLoadError } from '../../components/layout/SectionLoadError';
 import { loadState } from '../../api/query-state';
@@ -36,7 +36,7 @@ export function TaskRevisionView({ taskId }: TaskRevisionViewProps) {
 
   return (
     <div className="px-1 py-3">
-      <SubmissionFieldsForm model={model} document={cloneModelDocument(model)} readOnly />
+      <SubmissionFieldsForm model={model} document={revisionDocument(model.document, revisionId)} readOnly />
     </div>
   );
 }

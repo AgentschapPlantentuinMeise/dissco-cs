@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { LuAward } from 'react-icons/lu';
 import { HONOUR_BOARD_DEFAULT_THRESHOLD } from '@dissco-cs/shared-types';
-import { siteLangText } from '../../utility/site-lang-text';
+import { siteLangText } from '../../utility/localized-text';
 import { HonourBoardQuarter } from '../../hooks/use-site-honour-board';
 import { eyebrowClass } from '../ui/text-styles';
 import { NumberedSteps } from '../ui/NumberedSteps';
 import { quarterLabel } from './honour-board-timeline';
 import { IconCircle } from './IconCircle';
-import { formatDayMonth } from '../../utility/format-date';
+import { formatDayMonth } from '../../utility/format';
 
 const THRESHOLD_STEP = { title: 'honour_board_step_threshold_title', text: 'honour_board_step_threshold_text' } as const;
 // With a thank-you a jury chooses from the pool; as recognition only, being in the pool is the point.

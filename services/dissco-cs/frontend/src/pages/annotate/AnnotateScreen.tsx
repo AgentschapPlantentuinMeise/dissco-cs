@@ -20,7 +20,7 @@ import { AnnotateLayout } from './AnnotateLayout';
 import { OpenSeadragonViewer } from '../../components/iiif/OpenSeadragonViewer';
 import { CaptureModelForm } from '../../components/capture-model-form/CaptureModelForm';
 import { DocumentPath } from '../../utility/annotation-document';
-import { getImageServiceId } from '../../utility/get-image-service-id';
+import { getImageServiceId } from '../../utility/madoc-ids';
 import { isContributorLimitReached } from './claim-errors';
 import { useTaskClaim } from './use-task-claim';
 import { useAnnotationDocument } from './use-annotation-document';

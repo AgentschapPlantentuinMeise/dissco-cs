@@ -22,7 +22,7 @@ import { PageHeader } from '../../../components/layout/PageHeader';
 import { PageBody } from '../../../components/layout/PageBody';
 import { ManageLoadError } from '../ManageLoadError';
 import { failedToLoad } from '../../../api/query-state';
-import { defaultLang } from '../../../utility/site-lang-text';
+import { defaultLang } from '../../../utility/localized-text';
 import { inputClass } from '../../../components/ui/input-styles';
 import { panelClass } from '../../../components/ui/panel-styles';
 import { EmptyText } from '../../../components/layout/EmptyText';

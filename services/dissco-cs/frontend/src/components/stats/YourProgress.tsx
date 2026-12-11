@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuCheck } from 'react-icons/lu';
-import { formatNumber } from '../../utility/format-number';
+import { formatNumber } from '../../utility/format';
 import { progressToThreshold } from './honour-board-timeline';
 import { IconCircle } from './IconCircle';
 

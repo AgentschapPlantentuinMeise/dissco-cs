@@ -45,10 +45,22 @@ export function partialDateProblem(parts: PartialDateParts): PartialDateProblem 
   if (!/^\d{1,2}$/.test(month) || monthNumber < 1 || monthNumber > 12) return 'invalid-date';
   if (day === '') return null;
   const dayNumber = Number(day);
-  // Day 0 of the next month is the last day of this one; Date.UTC handles leap years.
-  const daysInMonth = new Date(Date.UTC(Number(year), monthNumber, 0)).getUTCDate();
-  if (!/^\d{1,2}$/.test(day) || dayNumber < 1 || dayNumber > daysInMonth) return 'invalid-date';
+  if (!/^\d{1,2}$/.test(day) || dayNumber < 1 || dayNumber > daysInMonth(Number(year), monthNumber)) return 'invalid-date';
   return null;
+}
+
+/**
+ * The number of days in a month, leap years included.
+ * @param year the full year, also a historical one with three digits (e.g. 812)
+ * @param month 1 to 12
+ * Returns: 28 to 31.
+ */
+export function daysInMonth(year: number, month: number): number {
+  // Day 0 of the next month is the last day of this one. setUTCFullYear, not Date.UTC: Date.UTC
+  // reads a year below 100 as 19xx.
+  const date = new Date(0);
+  date.setUTCFullYear(year, month, 0);
+  return date.getUTCDate();
 }
 
 /**

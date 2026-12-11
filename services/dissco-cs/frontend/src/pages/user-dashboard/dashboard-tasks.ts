@@ -1,7 +1,7 @@
-import { CLAIM_EXPIRY_HOURS, MyTaskDto, MyTaskProjectDto } from '@dissco-cs/shared-types';
-import { projectLabel } from '../../utility/locale-text';
+import { MyTaskDto, MyTaskProjectDto } from '@dissco-cs/shared-types';
+import { projectLabel } from '../../utility/localized-text';
 import { StatusBadgeTone } from '../../components/ui/StatusBadge';
-import { taskDisplayName } from '../../utility/task-display-name';
+import { latestTaskPerObject, taskDisplayName } from '../../utility/tasks';
 import { SortDir, sortRows } from '../../utility/table-sort';
 
 export interface ProjectTaskCount {
@@ -33,16 +33,7 @@ export function summarizeTasks(tasks: MyTaskDto[]): TaskSummary {
     return true;
   });
 
-  const realTasks = uniqueTasks.filter(task => task.status !== 0 && task.status !== -1);
-  const latestPerSubject = new Map<string, MyTaskDto>();
-  for (const task of realTasks) {
-    const key = `${task.subject ?? task.id}|${task.rootTask ?? ''}`;
-    const existing = latestPerSubject.get(key);
-    if (!existing || (task.modifiedAt ?? '') > (existing.modifiedAt ?? '')) {
-      latestPerSubject.set(key, task);
-    }
-  }
-  const contributedTasks = Array.from(latestPerSubject.values());
+  const contributedTasks = latestTaskPerObject(uniqueTasks);
 
   const projectTaskCounts = new Map<string, ProjectTaskCount>();
   for (const task of contributedTasks) {
@@ -239,17 +230,6 @@ export function taskStatusBadge(status: number): { label: string; tone: StatusBa
   if (status === 3 || status === 2 || status === 5) return { label: 'my_tasks_status_done', tone: 'done' };
   if (status === -1) return { label: 'my_tasks_status_rejected', tone: 'rejected' };
   return { label: 'my_tasks_status_draft', tone: 'waiting' };
-}
-
-/**
- * How long a saved task stays reserved for the user: the backend releases it CLAIM_EXPIRY_HOURS
- * after its last change, and saving again starts that time over.
- * @param modifiedAt the task's last change, in milliseconds since 1970 (MyTaskDto.modifiedAt)
- * @param now the current time, a parameter so it can be tested
- * Returns: the milliseconds left, never below 0.
- */
-export function msUntilRelease(modifiedAt: number, now: Date): number {
-  return Math.max(0, modifiedAt + CLAIM_EXPIRY_HOURS * 60 * 60 * 1000 - now.getTime());
 }
 
 // ---- "Institutions you helped" ----

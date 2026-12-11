@@ -10,7 +10,7 @@ import { HonourBoardTimeline } from '../../components/stats/HonourBoardTimeline'
 import { useSiteHonourBoard } from '../../hooks/use-site-honour-board';
 import { disscoCSConfig } from '../../dissco-cs-config';
 import { useSiteStats } from '../../hooks/use-site-stats';
-import { formatNumber } from '../../utility/format-number';
+import { formatNumber } from '../../utility/format';
 
 export function Homepage() {
   const [isClient, setIsClient] = useState(false);

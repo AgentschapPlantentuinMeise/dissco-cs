@@ -9,7 +9,7 @@ import { inputClass } from '../../components/ui/input-styles';
 import { MAX_FEEDBACK_BODY_LENGTH } from '@dissco-cs/shared-types';
 import { loadState } from '../../api/query-state';
 import { LoadingText } from '../../components/layout/LoadingText';
-import { formatDate } from '../../utility/format-date';
+import { formatDate } from '../../utility/format';
 
 // An opened feedback thread: its messages and a reply box.
 export function FeedbackThreadDetail({ threadId }: { threadId: number }) {

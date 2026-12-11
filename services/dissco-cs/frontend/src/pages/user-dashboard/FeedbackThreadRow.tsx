@@ -9,7 +9,7 @@ import { LuTrash2 } from 'react-icons/lu';
 import { FeedbackThreadDto } from '@dissco-cs/shared-types';
 import { FeedbackThreadDetail } from './FeedbackThreadDetail';
 import { rowHoverClass } from '../../components/ui/list-styles';
-import { formatDate } from '../../utility/format-date';
+import { formatDate } from '../../utility/format';
 
 // One feedback thread in the dashboard's feedback tab; click to open it, trash icon to delete it.
 export function FeedbackThreadRow({

@@ -1,4 +1,5 @@
-import { MadocCaptureModelDto, MadocAnnotationDocumentDto, MadocBaseFieldDto, MadocBoxSelectorState } from '@dissco-cs/shared-types';
+import { MadocAnnotationDocumentDto, MadocBaseFieldDto, MadocBoxSelectorState } from '@dissco-cs/shared-types';
+import { generateUUID } from './madoc-ids';
 
 /** A path into the document tree: alternating property name and instance index, e.g. ['author', 0, 'name', 0]. */
 export type DocumentPath = Array<string | number>;
@@ -7,40 +8,49 @@ function isField(entry: MadocBaseFieldDto | MadocAnnotationDocumentDto): entry i
   return (entry as MadocAnnotationDocumentDto).type !== 'entity';
 }
 
-/** Starting point for a new revision: a deep clone of the model's own document, so editing it never mutates the model. */
-export function cloneModelDocument(model: MadocCaptureModelDto): MadocAnnotationDocumentDto {
-  return JSON.parse(JSON.stringify(model.document));
-}
-
-/** Clears every field's value/selector state and revision tags on a cloned document tree, in place. */
-function blankEntity(entity: MadocAnnotationDocumentDto): void {
-  for (const list of Object.values(entity.properties)) {
-    for (const item of list) {
-      if (isField(item)) {
-        item.value = undefined;
-        delete item.revision;
-        if (item.selector) {
-          item.selector.state = null;
-          item.selector.revisionId = null;
-          item.selector.revises = null;
-        }
-      } else {
-        blankEntity(item);
-      }
-    }
+// A contribution's own copy of a field: a new id, tagged with the revision, `revises` pointing at
+// the field it replaces, no drawn region. The model's own (canonical) field keeps its value, which is
+// the model author's default; a copy of another contribution's field starts empty.
+function forkField(field: MadocBaseFieldDto, revisionId: string): MadocBaseFieldDto {
+  const fork: MadocBaseFieldDto = JSON.parse(JSON.stringify(field));
+  fork.id = generateUUID();
+  fork.revision = revisionId;
+  fork.revises = field.revision ? field.revises ?? null : field.id;
+  if (field.revision) fork.value = undefined;
+  if (fork.selector) {
+    fork.selector = { ...fork.selector, id: generateUUID(), state: null, revisionId: null, revises: null };
   }
+  return fork;
 }
 
 /**
- * Same shape as the model's document (same fields/entities), but with every value and selector
- * state cleared — used for a genuinely new claim, since the model's own `document` may still carry
- * values from a previous, possibly abandoned, contribution (capture models are shared per manifest,
- * not per user).
+ * The document of one contribution (revision), the way Madoc's own editor builds it (forkDocument in
+ * madoc-ts), reduced to what our forms use: no model roots, no adding entries. The model's document
+ * holds the model's own fields plus a copy per contribution; this keeps, per property, only the
+ * copies of this revision. A property without one gets a new copy (see forkField) of the model's
+ * own field, or of the first entry when an older contribution overwrote that field in place.
+ * Every field of the result is tagged, so Madoc stores the whole contribution, also the fields
+ * left empty, and never touches the model's own fields or other contributions. Entities keep their
+ * id: Madoc then adds the copies inside the existing entity.
+ * @param document the capture model's document (MadocCaptureModelDto.document); left untouched
+ * @param revisionId the contribution's revision id (the claim's revision id, ReviewTaskDto.revisionId)
+ * Returns: a new document with the same properties, each holding this revision's entries.
  */
-export function createBlankDocument(model: MadocCaptureModelDto): MadocAnnotationDocumentDto {
-  const clone: MadocAnnotationDocumentDto = JSON.parse(JSON.stringify(model.document));
-  blankEntity(clone);
-  return clone;
+export function revisionDocument(document: MadocAnnotationDocumentDto, revisionId: string): MadocAnnotationDocumentDto {
+  const properties: MadocAnnotationDocumentDto['properties'] = {};
+  for (const [term, list] of Object.entries(document.properties)) {
+    const entries: Array<MadocBaseFieldDto | MadocAnnotationDocumentDto> = list;
+    const entities = entries.filter((entry): entry is MadocAnnotationDocumentDto => !isField(entry));
+    if (entities.length > 0) {
+      properties[term] = entities.map(entity => revisionDocument(entity, revisionId));
+      continue;
+    }
+    const fields = entries.filter(isField);
+    const own = fields.filter(field => field.revision === revisionId);
+    const template = fields.find(field => !field.revision) ?? fields[0];
+    properties[term] = own.length > 0 ? JSON.parse(JSON.stringify(own)) : template ? [forkField(template, revisionId)] : [];
+  }
+  return { ...document, properties };
 }
 
 /** Shared by setFieldValue/setFieldSelector: walks to the field at `path` and replaces it with `updateField`'s result. */

@@ -63,3 +63,9 @@ export function formatTimeAgo(iso: string, language: string, now: Date = new Dat
   if (elapsed < DAY) return relative.format(-Math.round(elapsed / HOUR), 'hour');
   return relative.format(-Math.round(elapsed / DAY), 'day');
 }
+
+// options: Intl.NumberFormat options, e.g. { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 }.
+// A number inside a translated sentence is formatted by the translation instead ({{count, number}}).
+export function formatNumber(n: number, language: string, options?: Intl.NumberFormatOptions): string {
+  return n.toLocaleString(language, options);
+}

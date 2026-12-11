@@ -4,8 +4,7 @@ import { FormProjectDto, InstitutionDto, ManualSummaryDto } from '@dissco-cs/sha
 import { Select } from '../../../components/ui/Select';
 import { FormField } from '../../../components/ui/FormField';
 import { inputClass } from '../../../components/ui/input-styles';
-import { institutionLabel, manualLabel } from '../../../utility/site-lang-text';
-import { projectLabel } from '../../../utility/locale-text';
+import { institutionLabel, manualLabel, projectLabel } from '../../../utility/localized-text';
 import { manualHasContent } from '../../../components/manuals/manual-content';
 import { FormDraft } from './use-form-editor';
 

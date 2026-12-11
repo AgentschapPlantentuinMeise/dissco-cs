@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { PageSection } from '../../components/layout/PageSection';
-import { formatNumber } from '../../utility/format-number';
+import { formatMonth, formatMonthYear, formatNumber } from '../../utility/format';
 import { bestMonth, MonthCount, nextMilestone } from './dashboard-tasks';
 import { EmptyText } from '../../components/layout/EmptyText';
-import { formatMonth, formatMonthYear } from '../../utility/format-date';
 
 const factClass = 'flex flex-col border-l-[3px] border-cs-primary pl-3.5';
 const factValueClass = 'text-[1.35rem] font-semibold leading-tight text-strong';

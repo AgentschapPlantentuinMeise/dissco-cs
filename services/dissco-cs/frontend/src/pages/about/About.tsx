@@ -11,7 +11,7 @@ import { StatItems } from '../../components/ui/StatBanner';
 import { useSiteStats } from '../../hooks/use-site-stats';
 import { useNavItems } from '../../hooks/use-nav-items';
 import { useSiteName } from '../../hooks/use-site-name';
-import { formatNumber } from '../../utility/format-number';
+import { formatNumber } from '../../utility/format';
 
 export function About() {
   const { t, i18n } = useTranslation('dissco-cs');

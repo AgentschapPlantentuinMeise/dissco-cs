@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import { LuChevronDown } from 'react-icons/lu';
-import { LANGUAGES } from '../../utility/site-lang-text';
+import { LANGUAGES } from '../../utility/localized-text';
 import { changeLanguage } from '../../utility/change-language';
 import { menuItemClass, menuItemsClass } from './nav-styles';
 

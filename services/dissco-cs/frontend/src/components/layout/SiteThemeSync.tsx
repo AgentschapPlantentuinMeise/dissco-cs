@@ -3,8 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { siteThemeQueries } from '../../api/queries/site-theme';
 import { siteImageQueries } from '../../api/queries/site-images';
 import { siteImagesApi } from '../../api/cs-client/site-images';
-import { applySiteColors, cacheSiteColors } from '../../utility/site-colors';
-import { currentInitialIcon } from '../../utility/site-icon';
+import { applySiteColors, cacheSiteColors, currentInitialIcon } from '../../utility/site-theme';
 import { useSiteName } from '../../hooks/use-site-name';
 
 // Keeps the page in line with the site's own palette, name and icon: on load, and right after an

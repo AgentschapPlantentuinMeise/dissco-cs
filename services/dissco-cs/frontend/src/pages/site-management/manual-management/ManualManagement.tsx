@@ -18,8 +18,7 @@ import { ListWithPanel } from '../../../components/layout/ListWithPanel';
 import { useItemEditor } from '../../../hooks/use-item-editor';
 import { EMPTY_MANUAL_DRAFT, ManualDraft, ManualForm } from './ManualForm';
 import { manualHasContent } from '../../../components/manuals/manual-content';
-import { projectLabel } from '../../../utility/locale-text';
-import { manualLabel } from '../../../utility/site-lang-text';
+import { manualLabel, projectLabel } from '../../../utility/localized-text';
 import { ManualSummaryDto, SITE_PAGE_LANGS, SitePageLang, manualSaveSchema } from '@dissco-cs/shared-types';
 import { rowHoverClass, rowNameClass, savedRowClass } from '../../../components/ui/list-styles';
 import { SortableTh, Table, Td, Th } from '../../../components/ui/Table';
@@ -28,7 +27,7 @@ import { Pagination } from '../../../components/ui/Pagination';
 import { SavedNotice } from '../../../components/ui/SavedNotice';
 import { useSavedFlash } from '../../../hooks/use-saved-flash';
 import { EmptyText } from '../../../components/layout/EmptyText';
-import { formatDay } from '../../../utility/format-date';
+import { formatDay } from '../../../utility/format';
 
 type ManualSort = 'title' | 'linked' | 'updated';
 

@@ -6,6 +6,7 @@ import {
   MadocNestedModelFields,
   MadocStructureNodeDto,
   MultilingualText,
+  dependsOn,
   isRequired,
 } from '@dissco-cs/shared-types';
 
@@ -24,8 +25,8 @@ export function isEntityEmpty(entity: MadocAnnotationDocumentDto): boolean {
   );
 }
 
-// Mirrors madoc-ts's useResolvedDependant: a field/entity with `dependent: '<term>'` only shows
-// once the sibling property named `<term>` (at the same document level) has a value.
+// Mirrors madoc-ts's useResolvedDependant: a field/entity that depends on `<term>` (see dependsOn)
+// only shows once the sibling property named `<term>` (at the same document level) has a value.
 export function isDependentSatisfied(dependent: string | undefined, document: MadocAnnotationDocumentDto): boolean {
   if (!dependent) return true;
 
@@ -62,12 +63,12 @@ export function hasVisibleRequiredField(fields: MadocModelFields, document: Mado
     if (isNested) {
       const [, nestedFields] = entry as MadocNestedModelFields;
       const entities = isEntityList(list) ? list : [];
-      if (!isDependentSatisfied(entities[0]?.dependent, document)) return false;
+      if (!isDependentSatisfied(dependsOn(entities[0]), document)) return false;
       return isRequired(entities[0]?.required) || entities.some(entity => hasVisibleRequiredField(nestedFields, entity));
     }
 
     const fieldList = !isEntityList(list) ? list : [];
-    return fieldList.some(field => isDependentSatisfied(field.dependent, document) && isRequired(field.required));
+    return fieldList.some(field => isDependentSatisfied(dependsOn(field), document) && isRequired(field.required));
   });
 }
 
@@ -83,7 +84,7 @@ export function collectMissingRequiredLabels(fields: MadocModelFields, document:
     if (isNested) {
       const [, nestedFields] = entry as MadocNestedModelFields;
       const entities = isEntityList(list) ? list : [];
-      if (!isDependentSatisfied(entities[0]?.dependent, document)) continue;
+      if (!isDependentSatisfied(dependsOn(entities[0]), document)) continue;
       if (isRequired(entities[0]?.required) && entities.every(isEntityEmpty)) {
         labels.push(entities[0]?.label ?? term);
       }
@@ -93,7 +94,7 @@ export function collectMissingRequiredLabels(fields: MadocModelFields, document:
 
     const fieldList = !isEntityList(list) ? list : [];
     fieldList.forEach(field => {
-      if (isDependentSatisfied(field.dependent, document) && isRequired(field.required) && isFieldEmpty(field)) {
+      if (isDependentSatisfied(dependsOn(field), document) && isRequired(field.required) && isFieldEmpty(field)) {
         labels.push(field.label);
       }
     });

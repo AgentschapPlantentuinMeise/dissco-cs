@@ -132,6 +132,22 @@ export function placedTerms(items: FormLayoutItem[]): Set<string> {
   return new Set(items.flatMap(item => (item.kind === 'row' ? item.terms : item.rows.flatMap(row => row.terms))));
 }
 
+/**
+ * Whether a field that only shows once another field has a value (dependsOn) comes before that
+ * field on the form: ticking the other field would then make it appear above where the volunteer
+ * is working. The form's order is the placed rows, then the fields not placed (see applyFormLayout);
+ * side by side in one row is fine. False when the other field is not in the form.
+ */
+export function isAboveItsSource(items: FormLayoutItem[], fields: FormLayoutFieldDto[], term: string): boolean {
+  const source = fields.find(field => field.term === term)?.dependsOn;
+  if (!source || !fields.some(field => field.term === source)) return false;
+  const rows = items.flatMap(item => (item.kind === 'row' ? [item.terms] : item.rows.map(row => row.terms)));
+  const placed = new Set(rows.flat());
+  const unplaced = fields.filter(field => !placed.has(field.term)).map(field => [field.term]);
+  const rowOf = new Map([...rows, ...unplaced].flatMap((terms, index) => terms.map(t => [t, index] as const)));
+  return rowOf.get(term)! < rowOf.get(source)!;
+}
+
 /** The languages in which at least one section still has no title. */
 export function missingTitleLangs(items: FormLayoutItem[]): SitePageLang[] {
   const sections = items.filter(item => item.kind === 'section');
